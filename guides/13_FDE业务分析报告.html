@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>FDE 业务分析报告 · 资产盘点、开展流程与问题诊断（2026-10-23）</title>
+<style>
+  :root { --ink:#0f2d52; --line:#d7dde6; --soft:#eef3fa; --accent:#1e6fd9;
+          --ok:#1f8a4c; --warn:#c8871b; --stop:#b4322c; --muted:#5a6472;
+          --p1:#b4322c; --p2:#c8871b; --p3:#5a6472; }
+  * { box-sizing:border-box; }
+  body { font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; margin:0;
+         background:#f5f7fa; color:#1a2233; line-height:1.75; font-size:14.5px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+  header { background:var(--ink); color:#fff; border-radius:12px; padding:24px 28px; }
+  header h1 { margin:0 0 8px; font-size:26px; letter-spacing:.5px; }
+  header .meta { font-size:13px; opacity:.86; line-height:1.9; }
+  h2 { font-size:20px; color:var(--ink); margin:34px 0 12px; padding:8px 0 8px 14px;
+       border-left:5px solid var(--accent); background:linear-gradient(90deg,#eef3fa,#fff); }
+  h3 { font-size:16px; color:#14406e; margin:20px 0 8px; }
+  p { margin:7px 0; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); font-size:13.3px; margin:10px 0 14px; }
+  th,td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:var(--ink); white-space:nowrap; }
+  tbody tr:nth-child(even) td { background:#fafbfd; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:12px 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card .k { font-size:27px; font-weight:700; color:var(--ink); }
+  .card .t { font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; background:#fff; font-size:13.5px; }
+  .box.key { border-left:5px solid var(--accent); background:#f8fbff; }
+  .box.red { border-left:5px solid var(--stop); background:#fdf4f3; }
+  .box.gold { border-left:5px solid var(--warn); background:#fffbf2; }
+  .box.green { border-left:5px solid var(--ok); background:#f4faf6; }
+  .tag { display:inline-block; padding:1px 10px; border-radius:11px; font-size:12px; margin-right:6px; white-space:nowrap; }
+  .t1 { background:#fbe9e7; color:var(--stop); } .t2 { background:#fdf3e0; color:#a06b0a; } .t3 { background:#eef1f5; color:var(--muted); }
+  .pill-ok { background:#e5f4ea; color:var(--ok); } .pill-no { background:#fbe9e7; color:var(--stop); } .pill-part { background:#fdf3e0; color:#a06b0a; }
+  svg { display:block; margin:14px auto; max-width:100%; }
+  .figcap { text-align:center; color:var(--muted); font-size:12.5px; margin:-4px 0 14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .prob { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+  .prob .hd { font-weight:700; color:var(--ink); margin-bottom:5px; }
+  .prob .ft { color:var(--muted); font-size:12.8px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
+  ol, ul { margin:6px 0 6px 22px; padding:0; } li { margin:4px 0; }
+  .foot { margin-top:36px; color:var(--muted); font-size:12.5px; border-top:1px solid var(--line); padding-top:12px; line-height:1.9; }
+  @media (max-width:880px){ .cards{grid-template-columns:repeat(2,1fr);} .grid2{grid-template-columns:1fr;} }
+  @media print { body{background:#fff;} h2{page-break-after:avoid;} .card,table,.prob{page-break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>FDE 业务分析报告</h1>
+  <div class="meta">
+    盘点范围：F:\网易龙虾\个人身份标签\个人OPC&FDE\FDE业务（9 个子目录，约 240 个文件）<br>
+    分析口径：资产盘点 × 开展流程 × 问题诊断 × 行动建议 ｜ 分析人：钟广锐 / mzatun（小爪 协作）<br>
+    报告日期：2026-10-23 ｜ 数据基准：四案例交付包实测数字 + 各技能包 README/SKILL 原文
+  </div>
+</header>
+
+<h2>一、资产全景：一张地图看清 FDE 业务家底</h2>
+<p>FDE（Field Delivery Engineer，驻场交付工程师）业务经过 10 月 8 日至 23 日十五天的密集建设，已经形成<b>「方法层 — 获客层 — 情报层 — 交付层」四层资产结构</b>。盘点结果如下：</p>
+
+<div class="cards">
+  <div class="card"><div class="k">4</div><div class="t">实战交付案例（恒声 / 食品标签 / 跨境物流 / 培训运营），全部 L2 形态、自检全绿</div></div>
+  <div class="card"><div class="k">2+1</div><div class="t">获客诊断技能（ai-fde-diagnosis 企业级 + post-ai-diagnosis 岗位级）+ 联动模板</div></div>
+  <div class="card"><div class="k">22 件</div><div class="t">方法层资产（实战指导书 v1：语义表模板 / 建库工作流 / 选型手册 / 90 天行动）</div></div>
+  <div class="card"><div class="k">8+5</div><div class="t">岗位调研工具与样例 8 件 + 微信情报资产 5 件（日报技能 / 深度研究 / 四层模型）</div></div>
+</div>
+
+<svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei,sans-serif">
+  <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f2d52">FDE 业务资产地图（四层结构 × 六大板块）</text>
+  <!-- 方法层 -->
+  <rect x="20" y="46" width="310" height="170" rx="10" fill="#eef3fa" stroke="#1e6fd9" stroke-width="1.5"/>
+  <text x="175" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f2d52">① 方法层 · FDE实战指导书v1（22件）</text>
+  <rect x="38" y="84" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="175" y="103" text-anchor="middle" font-size="12" fill="#1a2233">语义表模板 v0.1（schema + validate + render）</text>
+  <rect x="38" y="118" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="175" y="137" text-anchor="middle" font-size="12" fill="#1a2233">语义库建库工作流 v0.1（四段抽取 + 台账校验）</text>
+  <rect x="38" y="152" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="175" y="171" text-anchor="middle" font-size="12" fill="#1a2233">交付形态选型手册 v1.0（五变量 × L0—L3）</text>
+  <rect x="38" y="186" width="274" height="22" rx="5" fill="#fff" stroke="#d7dde6"/><text x="175" y="201" text-anchor="middle" font-size="12" fill="#1a2233">FDE 总结与 90 天行动（指导书 v1.0）</text>
+  <!-- 获客层 -->
+  <rect x="345" y="46" width="310" height="170" rx="10" fill="#f4faf6" stroke="#1f8a4c" stroke-width="1.5"/>
+  <text x="500" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">② 获客层 · 诊断与调研（15件）</text>
+  <rect x="363" y="84" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="500" y="103" text-anchor="middle" font-size="12" fill="#1a2233">ai-fde-opc-toolkit（企业级四阶段诊断 + 三层级联动）</text>
+  <rect x="363" y="118" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="500" y="137" text-anchor="middle" font-size="12" fill="#1a2233">post-ai-diagnosis（岗位级三件事 + 8 级阶梯）</text>
+  <rect x="363" y="152" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="500" y="171" text-anchor="middle" font-size="12" fill="#1a2233">FDE岗位调研 8 件（手册 + 采集表 v0.9 + 2 行业诊断书）</text>
+  <rect x="363" y="186" width="274" height="22" rx="5" fill="#fff" stroke="#d7dde6"/><text x="500" y="201" text-anchor="middle" font-size="12" fill="#1a2233">示例：电商订单核对诊断 / 食品·无人机·创客行业样例</text>
+  <!-- 情报层 -->
+  <rect x="670" y="46" width="310" height="170" rx="10" fill="#fffbf2" stroke="#c8871b" stroke-width="1.5"/>
+  <text x="825" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a5208">③ 情报层 · 微信聊天记录（5件）</text>
+  <rect x="688" y="84" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="825" y="103" text-anchor="middle" font-size="12" fill="#1a2233">linyuebanzi-group-daily 群聊日报技能（白标位）</text>
+  <rect x="688" y="118" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="825" y="137" text-anchor="middle" font-size="12" fill="#1a2233">AI 落地熟人沙龙深度研究报告（L2 实测）</text>
+  <rect x="688" y="152" width="274" height="28" rx="5" fill="#fff" stroke="#d7dde6"/><text x="825" y="171" text-anchor="middle" font-size="12" fill="#1a2233">聊天记录价值挖掘方法论（L1→L4 四层模型）</text>
+  <rect x="688" y="186" width="274" height="22" rx="5" fill="#fff" stroke="#d7dde6"/><text x="825" y="201" text-anchor="middle" font-size="12" fill="#1a2233">chat-scene-analysis / family-piyao 两个技能包</text>
+  <!-- 交付层（通栏） -->
+  <rect x="20" y="236" width="960" height="170" rx="10" fill="#f8fbff" stroke="#1e6fd9" stroke-width="1.5"/>
+  <text x="500" y="260" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f2d52">④ 交付层 · 四个实战案例（约 180 个文件，全部通过六项交付自检）</text>
+  <rect x="40" y="274" width="222" height="118" rx="8" fill="#fff" stroke="#d7dde6"/>
+  <text x="151" y="296" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2d52">恒声电子 · 退货判定</text>
+  <text x="151" y="318" text-anchor="middle" font-size="11.5" fill="#5a6472">客户抽屉型依据（协议分档）</text>
+  <text x="151" y="337" text-anchor="middle" font-size="11.5" fill="#5a6472">五变量 9 分 ｜ 首期 36,000</text>
+  <text x="151" y="356" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">20 单 90% → 修复后 100%</text>
+  <text x="151" y="378" text-anchor="middle" font-size="11" fill="#8a93a2">2026-10-12 · 50.0h</text>
+  <rect x="279" y="274" width="222" height="118" rx="8" fill="#fff" stroke="#d7dde6"/>
+  <text x="390" y="296" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2d52">食品标签 · 合规审核放行</text>
+  <text x="390" y="318" text-anchor="middle" font-size="11.5" fill="#5a6472">公开法规型依据（32 条快照）</text>
+  <text x="390" y="337" text-anchor="middle" font-size="11.5" fill="#5a6472">五变量 9 分 ｜ 首期 42,000</text>
+  <text x="390" y="356" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">26 单 · 硬指标误放行 0 例</text>
+  <text x="390" y="378" text-anchor="middle" font-size="11" fill="#8a93a2">2026-10-20 · 交付包最全（70 文件）</text>
+  <rect x="518" y="274" width="222" height="118" rx="8" fill="#fff" stroke="#d7dde6"/>
+  <text x="629" y="296" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2d52">跨境物流 · 异常索赔判定</text>
+  <text x="629" y="318" text-anchor="middle" font-size="11.5" fill="#5a6472">公开渠道型（30 快照 + 作废源处置）</text>
+  <text x="629" y="337" text-anchor="middle" font-size="11.5" fill="#5a6472">五变量 8 分（可枚举度 1）｜ 39,000</text>
+  <text x="629" y="356" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">24 单 79.2% → 修复后 0 错判</text>
+  <text x="629" y="378" text-anchor="middle" font-size="11" fill="#8a93a2">2026-10-18 · 54.0h · 过渡期当日发版</text>
+  <rect x="757" y="274" width="222" height="118" rx="8" fill="#fff" stroke="#d7dde6"/>
+  <text x="868" y="296" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2d52">培训运营 · 活动编排（内部）</text>
+  <text x="868" y="318" text-anchor="middle" font-size="11.5" fill="#5a6472">内部制度型依据（红线 + 时限闸口）</text>
+  <text x="868" y="337" text-anchor="middle" font-size="11.5" fill="#5a6472">五变量 9 分 ｜ 内部结算 32,000</text>
+  <text x="868" y="356" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">24 单 83.3% → 修复后 0 错判</text>
+  <text x="868" y="378" text-anchor="middle" font-size="11" fill="#8a93a2">2026-10-23 · 单主体角色披露</text>
+</svg>
+<div class="figcap">图 1　FDE 业务资产地图：方法层定义"怎么想"，获客层定义"怎么进"，情报层定义"从哪发现需求"，交付层定义"怎么交付"</div>
+
+<div class="box key"><b>盘点结论</b>：FDE 业务已经完成"从 0 到 1"的方法论闭环——四层资产齐备、四个案例覆盖三种依据形态（客户抽屉型 / 公开渠道型 / 内部制度型）、每个案例都有可复算的评测与可自检的交付包。<b>短板不在资产，在资产之间的连接</b>（详见第六节问题诊断）。</div>
+
+<h2>二、业务开展方式：双引擎驱动的一条主干道</h2>
+<p>FDE 业务的开展方式可以概括为<b>「获客引擎 + 交付引擎」双驱动</b>：获客引擎负责把"模糊的 AI 焦虑"变成"结构化的岗位需求"，交付引擎负责把"结构化需求"变成"可自检、可移交、可维护的语义表系统"。两个引擎的接口是<b>五变量打分</b>——它是获客的退出条件，也是交付的进入条件。</p>
+
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei,sans-serif">
+  <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f2d52">FDE 业务主流程（九环节 · 双引擎 · 五道闸）</text>
+  <!-- 获客引擎框 -->
+  <rect x="16" y="42" width="964" height="150" rx="10" fill="#f4faf6" stroke="#1f8a4c" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="36" y="64" font-size="13" font-weight="bold" fill="#14532d">获客引擎（资产：toolkit + post-ai-diagnosis + 岗位调研表 + 群聊情报）</text>
+  <rect x="36" y="76" width="288" height="52" rx="8" fill="#fff" stroke="#1f8a4c"/>
+  <text x="180" y="96" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#14532d">E1 需求发现</text>
+  <text x="180" y="114" text-anchor="middle" font-size="11" fill="#5a6472">群聊情报 L1/L2 · 培训钩子 · 转介绍 · 30 分钟免费诊断</text>
+  <rect x="356" y="76" width="288" height="52" rx="8" fill="#fff" stroke="#1f8a4c"/>
+  <text x="500" y="96" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#14532d">E2 结构化诊断</text>
+  <text x="500" y="114" text-anchor="middle" font-size="11" fill="#5a6472">ai-fde-diagnosis 四阶段（diagnosis→prototype→launch→handoff）</text>
+  <rect x="676" y="76" width="288" height="52" rx="8" fill="#fff" stroke="#1f8a4c"/>
+  <text x="820" y="96" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#14532d">E3 岗位深诊</text>
+  <text x="820" y="114" text-anchor="middle" font-size="11" fill="#5a6472">post-ai-diagnosis 三件事 + 8 级阶梯 · 岗位调研表 v0.9 现场采集</text>
+  <rect x="36" y="138" width="928" height="40" rx="8" fill="#fffaf0" stroke="#c8871b"/>
+  <text x="500" y="163" text-anchor="middle" font-size="12" fill="#7a5208" font-weight="bold">闸口 T1｜五变量打分 ≥7 分才立项（术语歧义 / 可枚举 / 输出稳定 / 复用半径 / 变更频率）→ 判 L0—L3 形态 → 报价（工具 5k–30k / 项目 20k–80k / 系统 50k–150k）</text>
+  <!-- 交付引擎框 -->
+  <rect x="16" y="204" width="964" height="200" rx="10" fill="#f8fbff" stroke="#1e6fd9" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="36" y="226" font-size="13" font-weight="bold" fill="#0f2d52">交付引擎（资产：语义表模板 + 建库工作流 + 四案例校验工具链）</text>
+  <rect x="36" y="238" width="180" height="56" rx="8" fill="#fff" stroke="#1e6fd9"/>
+  <text x="126" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f2d52">E4 现场调研</text>
+  <text x="126" y="276" text-anchor="middle" font-size="10.5" fill="#5a6472">六~八类信源清点 · 跟岗计时</text>
+  <text x="126" y="289" text-anchor="middle" font-size="10.5" fill="#5a6472">A—H 调研材料落档</text>
+  <rect x="230" y="238" width="180" height="56" rx="8" fill="#fff" stroke="#1e6fd9"/>
+  <text x="320" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f2d52">E5 分源抽取</text>
+  <text x="320" y="276" text-anchor="middle" font-size="10.5" fill="#5a6472">四段提示词 P1—P4（外部依据型加</text>
+  <text x="320" y="289" text-anchor="middle" font-size="10.5" fill="#5a6472">P5 跨源互校）→ 候选规则表</text>
+  <rect x="424" y="238" width="180" height="56" rx="8" fill="#fff" stroke="#1e6fd9"/>
+  <text x="514" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f2d52">E6 七部件汇编</text>
+  <text x="514" y="276" text-anchor="middle" font-size="10.5" fill="#5a6472">规则主体 / 对象字段 / 例外 / 闸口</text>
+  <text x="514" y="289" text-anchor="middle" font-size="10.5" fill="#5a6472">/ 兜底 / 频次耗时 / 反例 → 台账</text>
+  <rect x="618" y="238" width="180" height="56" rx="8" fill="#fff" stroke="#1e6fd9"/>
+  <text x="708" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f2d52">E7 上下文四问</text>
+  <text x="708" y="276" text-anchor="middle" font-size="10.5" fill="#5a6472">换场景 / 换人 / 换客户 / 换时间</text>
+  <text x="708" y="289" text-anchor="middle" font-size="10.5" fill="#5a6472">→ 落字段 · 拆对象 · 集中回访</text>
+  <rect x="812" y="238" width="152" height="56" rx="8" fill="#fff" stroke="#1e6fd9"/>
+  <text x="888" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f2d52">E8 语义表定稿</text>
+  <text x="888" y="276" text-anchor="middle" font-size="10.5" fill="#5a6472">YAML 唯一事实源</text>
+  <text x="888" y="289" text-anchor="middle" font-size="10.5" fill="#5a6472">→ 三视图（评审/JSON/CSV）</text>
+  <rect x="36" y="304" width="928" height="40" rx="8" fill="#fffaf0" stroke="#c8871b"/>
+  <text x="500" y="329" text-anchor="middle" font-size="12" fill="#7a5208" font-weight="bold">闸口 T2｜校验链：validate（结构）→ validate_conflicts（台账+跨引用+空指代）→ render（三视图）→ package（快照引用核+指纹）→ 00_交付自检（六组）</text>
+  <!-- 移交与维护框 -->
+  <rect x="16" y="416" width="964" height="128" rx="10" fill="#fdfaf7" stroke="#c8871b" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="36" y="438" font-size="13" font-weight="bold" fill="#7a5208">移交与维护（资产：交付说明一页 + 双手册 + 操作案例 5 则 + 责任划分条款 + 变更流程）</text>
+  <rect x="36" y="450" width="222" height="52" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="147" y="470" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7a5208">E9a 历史单评测</text>
+  <text x="147" y="488" text-anchor="middle" font-size="11" fill="#5a6472">20—26 单基准回放 · 错判修复留档 · 硬指标</text>
+  <rect x="274" y="450" width="222" height="52" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="385" y="470" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7a5208">E9b 三件套移交</text>
+  <text x="385" y="488" text-anchor="middle" font-size="11" fill="#5a6472">工具+文档+Skill · 双手册 A4 PDF · 案例页</text>
+  <rect x="512" y="450" width="222" height="52" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="623" y="470" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7a5208">E9c 闸口与责任条款</text>
+  <text x="623" y="488" text-anchor="middle" font-size="11" fill="#5a6472">三~五处签字 · "提示不构成责任转移"</text>
+  <rect x="750" y="450" width="214" height="52" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="857" y="470" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7a5208">E10 维护与反哺</text>
+  <text x="857" y="488" text-anchor="middle" font-size="11" fill="#5a6472">变更五/六步 · 月度/季度复盘 → 反哺指导书</text>
+  <text x="500" y="532" text-anchor="middle" font-size="12.5" fill="#5a6472">四个案例的实测迭代路径：v1.0 初版 → 评测抓出错判（阈值抄错 / 版本过期 / 假源 / 字段缺） → 修复发版 → 变更流程首次真实触发</text>
+</svg>
+<div class="figcap">图 2　FDE 业务主流程：E1—E3 获客引擎（绿色）→ 闸口 T1 五变量打分 → E4—E8 交付引擎（蓝色）→ 闸口 T2 校验链 → E9—E10 移交维护（黄色）</div>
+
+<div class="grid2">
+  <div class="box green"><b>已被四案例验证的三个强项</b>：① 五变量打分真实起到了"划边界"作用——跨境案例可枚举度 1 分直接推导出"两不判"范围声明，避免了过度承诺；② 校验链四道闸在四个案例共拦下<b>结构类错误 9 处</b>（版本格式、字段改名改一半、basis 为空、空指代、台账指向不存在规则等）；③ 历史单评测是唯一的语义级错误探测器——四个案例共 <b>13 处语义错判全部由评测抓出</b>（阈值抄错、版本过期、AI 假源、分支缺失、字段缺口），无一来自人工审阅。</div>
+  <div class="box gold"><b>方法论的三个层级跃迁（四案例自然形成）</b>：恒声 = <b>客户抽屉型</b>（依据全在协议里，无外部快照层，变更五步）；食品标签 = <b>公开法规型</b>（32 条快照 + 分级核验 + 90 天巡检，变更六步）；跨境物流 = <b>公开渠道+高风险型</b>（叠加作废源处置、生效日期强制输出、过渡期双口径）。同一套 L2 骨架，三种依据形态——这是指导书 v2 最该写进去的分化。</div>
+</div>
+
+<h2>三、四个实战案例横向对照</h2>
+<table>
+<tr><th>维度</th><th>恒声 · 退货判定</th><th>食品标签 · 审核放行</th><th>跨境物流 · 索赔判定</th><th>培训运营 · 活动编排</th></tr>
+<tr><th>依据形态</th><td>客户抽屉型（3 份协议）</td><td>公开法规型（32 快照）</td><td>公开渠道型（30 快照）</td><td>内部制度型（SOP+红线）</td></tr>
+<tr><th>五变量</th><td>9/10</td><td>9/10</td><td><b>8/10（可枚举度 1）</b></td><td>9/10</td></tr>
+<tr><th>规则规模</th><td>8 生效 + 1 retired</td><td>20 生效 + 3 retired</td><td>11 生效 + 2 retired</td><td>20 生效 + 2 retired</td></tr>
+<tr><th>评测规模</th><td>20 单</td><td>26 单</td><td>24 单</td><td>24 单</td></tr>
+<tr><th>修复前 → 后</th><td>90% → 100%</td><td>硬指标误放行 0 例</td><td>79.2% → 0 错判</td><td>83.3% → 0 错判</td></tr>
+<tr><th>标志性发现</th><td>阈值逐字核数字（2%vs3%）</td><td>26.4 万只包材敞口前置拦截</td><td>AI 生成假源 + 生效日期强制</td><td>红线执行率 52.1% 的"规则未受控"</td></tr>
+<tr><th>首期结算</th><td>36,000</td><td>42,000</td><td>39,000</td><td>32,000（内部）</td></tr>
+<tr><th>实际工时</th><td>50.0h</td><td>58.0h</td><td>54.0h</td><td>55.5h</td></tr>
+<tr><th>闸口数</th><td>3</td><td>5</td><td>4</td><td>5</td></tr>
+<tr><th>依据核验动作</th><td>逐字比数字</td><td>32 条分级 + 负清单</td><td>分级 + 假源作废 + 双处独立记载</td><td>V1 内部受控 + 法规 10 条</td></tr>
+<tr><th>变更流程</th><td>五步</td><td>六步</td><td>六步（+过渡期双口径）</td><td>六步</td></tr>
+</table>
+
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei,sans-serif">
+  <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f2d52">四案例定价 × 工时 × 规则规模对照</text>
+  <!-- 工时条 -->
+  <text x="30" y="60" font-size="12.5" fill="#0f2d52" font-weight="bold">实际工时（h）</text>
+  <rect x="170" y="46" width="330" height="18" rx="4" fill="#1e6fd9"/><text x="508" y="60" font-size="11.5" fill="#0f2d52">恒声 50.0</text>
+  <rect x="170" y="70" width="382" height="18" rx="4" fill="#1e6fd9"/><text x="560" y="84" font-size="11.5" fill="#0f2d52">食品 58.0</text>
+  <rect x="170" y="94" width="356" height="18" rx="4" fill="#1e6fd9"/><text x="534" y="108" font-size="11.5" fill="#0f2d52">跨境 54.0</text>
+  <rect x="170" y="118" width="365" height="18" rx="4" fill="#1e6fd9"/><text x="543" y="132" font-size="11.5" fill="#0f2d52">培训 55.5</text>
+  <!-- 报价条 -->
+  <text x="30" y="176" font-size="12.5" fill="#0f2d52" font-weight="bold">首期结算（元）</text>
+  <rect x="170" y="162" width="238" height="18" rx="4" fill="#1f8a4c"/><text x="416" y="176" font-size="11.5" fill="#14532d">恒声 36,000</text>
+  <rect x="170" y="186" width="278" height="18" rx="4" fill="#1f8a4c"/><text x="456" y="200" font-size="11.5" fill="#14532d">食品 42,000</text>
+  <rect x="170" y="210" width="258" height="18" rx="4" fill="#1f8a4c"/><text x="436" y="224" font-size="11.5" fill="#14532d">跨境 39,000</text>
+  <rect x="170" y="234" width="212" height="18" rx="4" fill="#8a93a2"/><text x="390" y="248" font-size="11.5" fill="#5a6472">培训 32,000（内部结算，非对外价）</text>
+  <text x="30" y="284" font-size="12" fill="#5a6472">读法：四案例工时集中在 50—58h（说明建库成本可预估），报价 3.2—4.2 万全部落在 OPC 三层级的「工具层级」上端——系统层级（5—15 万）尚无案例支撑。</text>
+</svg>
+<div class="figcap">图 3　四案例量化对照：工时可预估、报价集中于工具层级、外部依据型岗位工时上浮 10%—15% 的校准值已由两案例验证</div>
+
+<h2>四、获客引擎的漏斗结构：企业级 → 岗位级 → 工具级</h2>
+<p>两个诊断技能 + 联动模板构成了一个天然的<b>三级漏斗</b>，这是 FDE 业务获客方式的核心设计：</p>
+<svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei,sans-serif">
+  <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f2d52">三级诊断漏斗（从"想用 AI"到"可交付的语义表系统"）</text>
+  <polygon points="180,50 820,50 660,130 340,130" fill="#eef3fa" stroke="#1e6fd9" stroke-width="1.5"/>
+  <text x="500" y="82" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f2d52">企业级 · ai-fde-diagnosis 四阶段诊断</text>
+  <text x="500" y="104" text-anchor="middle" font-size="11.5" fill="#5a6472">diagnosis（哪里适合 AI）→ prototype（先做哪个）→ launch（上线边界）→ handoff（交接资产）</text>
+  <text x="500" y="122" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">产出：高价值场景优先级列表 · 不承诺 ROI/周期/替代岗位</text>
+  <line x1="500" y1="130" x2="500" y2="152" stroke="#5a6472" stroke-width="2" marker-end="url(#ar)"/>
+  <polygon points="250,154 750,154 620,232 380,232" fill="#f4faf6" stroke="#1f8a4c" stroke-width="1.5"/>
+  <text x="500" y="184" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#14532d">岗位级 · post-ai-diagnosis 三件事 + 8 级阶梯</text>
+  <text x="500" y="206" text-anchor="middle" font-size="11.5" fill="#5a6472">这个岗位要做哪些判断？要掌握哪些 AI 工作流？要对哪些结果负责？</text>
+  <text x="500" y="224" text-anchor="middle" font-size="11.5" fill="#1f8a4c" font-weight="bold">产出：3000—5000 字《岗位 AI 驾驭诊断报告》，Level 1—8 精确定位落地方式</text>
+  <line x1="500" y1="232" x2="500" y2="254" stroke="#5a6472" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="270" y="256" width="460" height="52" rx="10" fill="#f8fbff" stroke="#1e6fd9" stroke-width="1.5"/>
+  <text x="500" y="278" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f2d52">工具级 · 语义表系统交付（本次四个案例的位置）</text>
+  <text x="500" y="298" text-anchor="middle" font-size="11.5" fill="#5a6472">五变量打分 ≥7 → L2 语义表 + 判定技能 + 台账入口 + 校验链 + 评测</text>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5a6472"/></marker></defs>
+</svg>
+<div class="figcap">图 4　三级漏斗：企业级圈场景 → 岗位级定深度 → 工具级做交付。联动模板（模板 A—D）把漏斗每一级对应到 OPC 三层级报价</div>
+<div class="box key"><b>漏斗现状评估</b>：企业级与岗位级技能已开源化（ai-fde-opc-toolkit.zip 可分发、安全审计 LOW），模板 A—D 齐备且有电商订单核对诊断的完整填写样例；<b>但漏斗的入口流量还没有接上</b>——四案例中只有培训运营一单来自自有业务，其余三单为方法论演示性质的自建案例（虚构客户）。<b>获客引擎"造好了枪"，实弹还不够。</b></div>
+
+<h2>五、情报层：微信聊天记录的四层价值模型与现状</h2>
+<p>微信情报资产（群聊日报技能 + 深度研究报告 + 方法论）给出了聊天记录价值的四层模型，这也是 FDE 获客的长期引擎：</p>
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei,sans-serif">
+  <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f2d52">聊天记录价值四层模型（L1 情报 → L4 资产）</text>
+  <polygon points="500,46 900,266 100,266" fill="none" stroke="#c8871b" stroke-width="1.5"/>
+  <polygon points="500,120 700,266 300,266" fill="#fdf3e0"/>
+  <polygon points="500,190 606,266 394,266" fill="#f7dfae"/>
+  <rect x="330" y="60" width="340" height="46" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="500" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a5208">L4 资产层 —— 可复用的需求模式库</text>
+  <text x="500" y="98" text-anchor="middle" font-size="11" fill="#a06b0a">FDE 价值四要素结构化沉淀 · 变现主战场　【状态：未启动】</text>
+  <rect x="290" y="130" width="420" height="46" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="500" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a5208">L3 诊断层 —— 结构化需求（调查表 / 诊断书）</text>
+  <text x="500" y="168" text-anchor="middle" font-size="11" fill="#a06b0a">FDE 价值四要素采集（岗位/输入/规则/结果）　【状态：工具已备，未接线】</text>
+  <rect x="250" y="200" width="500" height="46" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="500" y="220" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a5208">L2 研究层 —— 深度决策报告</text>
+  <text x="500" y="238" text-anchor="middle" font-size="11" fill="#a06b0a">AI 落地熟人沙龙深度研究（2026-10-17 实测）　【状态：已到天花板——深而不产】</text>
+  <rect x="210" y="252" width="580" height="40" rx="8" fill="#fff" stroke="#c8871b"/>
+  <text x="500" y="270" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a5208">L1 情报层 —— 群聊日报（白标位）　【状态：技能已建成，产出选题信号】</text>
+</svg>
+<div class="figcap">图 5　四层价值模型：方法论文件自我诊断的结论——"上一轮测试已摸到 L2 天花板，报告发完需求没有进入采集表，没有变成商品"</div>
+<div class="box key"><b>接线方案（L2 → L3 的一步）</b>：群聊日报与深度研究中出现的业务卡点（如"丘波四轮追问"类对话），用 <b>FDE 价值四要素（具体岗位 / 输入材料 / 业务规则 / 交付结果）</b>直接映射到《FDE现场采集在线填写表 v0.9》的字段，再触发岗位级诊断——聊天记录就这样从"读出来"变成"采进来"。这一步不需要写新代码，只需要一张映射表和一个例行动作。</div>
+
+<h2>六、问题诊断：十个真实存在的问题</h2>
+<p>以下问题全部来自本次盘点的<b>实证观察</b>（文件实存核对 + 四案例数字交叉），按严重度排序：</p>
+
+<div class="prob"><div class="hd"><span class="tag t1">P1 · 高</span>校验工具四份物理副本，无单一源</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">validate / validate_conflicts / render / package 在四个案例包各存一份（共 16 个文件）。所有案例都声明"复用同一实现未作改动"，但这靠纪律不靠机制——本次食品标签案例的台账校验器就因缺失空指代检查等差异而在三项目间出现过能力不同步（恒声包直到本次改版才补上 validate_conflicts.py）。一旦某一份修了 bug，其余三份就是隐患。</div>
+<div class="ft">修法：把四个脚本收敛为 FDE实战指导书 下的<b>唯一源</b>（单点维护），案例包内副本由打包脚本从唯一源拷贝并写指纹，指纹校验失败即提示"请从唯一源重新同步"。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t1">P2 · 高</span>获客引擎与交付引擎之间没有字段级接口</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">toolkit 模板 A—D、岗位调研采集表 v0.9、四案例的调研材料 A—H，三者各说各话：模板 A 的"流程链路 + 卡点"字段与语义表的对象字段、案例的八类信源清点表之间<b>没有映射表</b>。后果是每接一单，调研材料结构都要现场重设计（六个案例分别用了 6/8/6/8/7/8 类信源，信源分类法至今没有定版）。</div>
+<div class="ft">修法：定版一份《FDE 信源分类标准》（建议 8 类：制度文本 / 外部规则 / 表单 / 日志 / 语音 / 会议 / 往来函件 / 外部快照），让采集表、模板 A、调研材料目录三者共用同一套类目与字段名。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t1">P3 · 高</span>客户侧遗留事项无跟踪机制，依赖诚信兑现</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">四案例共登记遗留事项 19 项（T-01 至 T-06 不等），其中决定工具价值兑现的关键项——恒声 MES 加字段（兜底率 35%→10%）、食品台账三列、跨境 ERP 四字段——全部在<b>客户手里</b>，且没有任何跟踪台账。6 个月后这些工具的实际效果将无从评估，维护续费也没有依据。</div>
+<div class="ft">修法：建一张《FDE 项目健康度台账》（项目 / 遗留项 / 责任方 / 约定期 / 状态），每月底对照巡检一次；逾期的直接写进月度复盘报告，作为续费谈判的依据或降级的理由。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t2">P4 · 中</span>情报层停在 L2 天花板，"深而不产"</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">方法论文件已自我诊断：深度研究证明了 L2 可行，但报告发完需求没有进入采集表、没有变成商品。L3（诊断）与 L4（需求资产库）缺的不是能力是动作——采集表 v0.9 与四要素框架都是现成的。</div>
+<div class="ft">修法：给群聊日报与深度研究增加一个固定出口——每期报告末尾附"本期 FDE 价值四要素卡"（结构化字段），命中即填采集表并触发岗位诊断；季度汇总成需求模式库。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t2">P5 · 中</span>报价全部挤在工具层级，系统层级无案例支撑</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">四案例结算 3.2—4.2 万元，全部落在三层级报价表（工具 5k—30k / 项目 20k—80k / 系统 50k—150k）的工具层上端。系统层级的交付形态（L3 决策引擎）在两个案例里都只以《附录 A 可行性评估》形式存在——四个 P-01 至 P-04 前置条件（字段级台账、回访覆盖率、书面裁定、回写留痕）无一启动。</div>
+<div class="ft">修法：把某个现有客户的 L2.5 升级（字段级导入 + 回写留痕，跨境案例估 6,000 元）做成第一个"L2→L3 通道"的真实台阶，既是增购收入，也是系统层级的敲门砖。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t2">P6 · 中</span>评测集规模小且无跨案例回归</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">四案例评测集为 20/26/24/24 单，跨境头程仅 3 票不足以评测（已如实写进边界）。更关键的是：四个案例各自回归各自的集，<b>没有一张跨案例的"方法论回归清单"</b>——比如"逐字核数字""核生效日期""跨源互校覆盖模型自带引用"这三条纪律，只在各自报告里出现过，没有形成每次建库必跑的标准检查单。</div>
+<div class="ft">修法：把四案例沉淀的 6 条核验纪律（逐字核数字 / 核生效日期 / 跨源互校全覆盖 / 双处独立记载 / 假源语境标注 / 分级降级 V2）合并为《建库检查单 v1》进指导书，建库完跑一遍打勾留档。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t2">P7 · 中</span>目录结构与编号体系三案例三样</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">语义表目录编号恒声=03、跨境=04、食品与培训=05；信源目录"源材料"与"调研材料"混用；案例目录名前缀"案例"与"交付"混用；评测 CSV 一份中文表头一份英文表头（本次自检被迫做列名兼容）。每次新开一包都要重新适配自检脚本。</div>
+<div class="ft">修法：定版《FDE 交付包目录规范 v1》（00 自检 / 01 调研材料 A—H / 02 来源分级 / 03 诊断 / 04 实施 / 05 语义模型 / 06 工程文档 / 07 手册 / 08 部署包 / 09 案例 / 10 总览），存量包改版时逐步迁移，新包一律按规范。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t3">P8 · 低</span>维护收入是否实际发生无记录</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">恒声与食品、跨境的维护包（1,800 / 2,600 / 2,400 元每月）与巡检费已写入协议，但月度误判复盘、季度巡检是否按期执行、客户是否按期续费，目录内无任何执行痕迹。维护是 FDE 长期现金流的核心，"卖了没交付"比"没卖"更伤口碑。</div>
+<div class="ft">修法：维护动作的产出（复盘报告 / 巡检报告）按"项目名_维护_YYYYMM"归档进各案例目录，自检脚本增加维护件存在性检查。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t3">P9 · 低</span>岗位调研资产的行业样例与工具表版本脱节</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">采集表有 v0.9 两个行业样例（食品咨询 / 在线填写表），但无人机配件（docx）、青少年创客（v1.0 诊断书）、生产技术类调查表各是独立格式，字段互不相同；且 docx 无法进自检与版本管理。</div>
+<div class="ft">修法：行业样例统一收敛到"采集表 v0.9 字段 + 行业附加段"的格式，docx 转 md 归档。</div></div>
+
+<div class="prob"><div class="hd"><span class="tag t3">P10 · 低</span>对外身份口径需统一到交付包</div>
+<div class="hd" style="font-weight:400;font-size:13.3px">四案例的署名、角色披露（单主体声明）、保密口径已统一（本次改版完成），但对外分发件（toolkit 分享包 README、指导书 HTML）仍写着旧日期与旧目录引用（如恒声 README 曾引用"FDE实战指导书_20261022"的外部相对路径，交付包自带核对工具后该引用已失效）。</div>
+<div class="ft">修法：对外件统一"当前日期 + 自包含"原则——包内脚本不引用包外路径。</div></div>
+
+<h2>七、90 天行动建议（对齐指导书 v1.0 的行动框架）</h2>
+<table>
+<tr><th>#</th><th>行动</th><th>解决的问题</th><th>判定标准</th></tr>
+<tr><td>A1</td><td><b>校验工具收敛唯一源</b>：四脚本收进指导书包，四案例副本由 package.py 从唯一源同步并写指纹</td><td>P1</td><td>修改任一脚本后一处提交、四处生效，指纹校验可检出旧副本</td></tr>
+<tr><td>A2</td><td><b>定版《FDE 交付包目录规范 v1》+《信源分类标准 v1》+《建库检查单 v1》</b>，写进指导书 v1.1</td><td>P2 / P6 / P7</td><td>下一单新项目按规范开包，自检脚本零适配直接跑通</td></tr>
+<tr><td>A3</td><td><b>建《FDE 项目健康度台账》</b>：19 项遗留项入表，每月底巡检一次并出月报</td><td>P3 / P8</td><td>连续 3 个月有月报；客户侧逾期项在续费谈判前完成催办</td></tr>
+<tr><td>A4</td><td><b>打通 L2→L3 情报接线</b>：深度研究与群聊日报每期附"四要素卡"，命中即填采集表触发岗位诊断；季度产出需求模式库 v1</td><td>P4</td><td>第一份《需求模式库》落地，含 ≥5 个结构化需求条目</td></tr>
+<tr><td>A5</td><td><b>做通第一个 L2.5 增购</b>（建议跨境案例：字段级台账导入 + 回写留痕，约 6,000 元）</td><td>P5</td><td>系统层级获得首个付费台阶；附录 A 的 P-01 前置条件关闭</td></tr>
+</table>
+
+<h2>八、结语</h2>
+<p>十五天、四个案例、约 240 个文件，FDE 业务完成了罕见的事：<b>方法论、获客工具、实战案例、评测体系在同一个月内互相验证并全部跑通自检</b>。三个案例的评测还各自贡献了独有的方法论增量——恒声的"逐字核数字"、跨境的"核生效日期与假源处置"、培训的"规则未受控"诊断——这些已经反哺进指导书。</p>
+<p>接下来的主要矛盾已经从"会不会做"转为"有没有人来买、买了能不能续"：<b>P1—P3 三个高严重度问题的共同本质是"连接缺失"</b>——工具之间缺连接（P1）、获客与交付缺连接（P2）、交付与维护缺连接（P3）。90 天行动建议 A1—A5 分别对应这三条连接线，完成后 FDE 业务将从"能力已验证"进入"可复制、可续费"的阶段。</p>
+
+<div class="foot">
+<b>数据来源</b>：四案例交付包 README 与验收报告实测数字（恒声 20 单 90%/36,000/50.0h；食品标签 26 单/42,000/32 快照/58.0h；跨境物流 24 单 79.2%/39,000/30 快照/54.0h；培训运营 24 单 83.3%/32,000/55.5h）；ai-fde-opc-toolkit 与 post-ai-diagnosis 技能包 SKILL.md 原文；微信聊天记录方法论（四层模型原文）；FDE岗位调研目录 8 件；FDE实战指导书 v1 目录 22 件。<br>
+<b>口径声明</b>：四案例客户与数据均按保密协议脱敏（恒声=HS、食品=KWSW、跨境=JM、培训=TNB 内部线）；本报告为内部业务分析，不构成对外承诺；问题清单基于文件实存核对与数字交叉验证，未做客户回访验证。
+</div>
+</div>
+</body>
+</html>

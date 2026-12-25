@@ -1,0 +1,4729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智创工坊·区域青少年科创中心（35人中小型机构脱敏对比版）· FDE 2.5D 诊断演示台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --accent: #2563eb;
+    }
+
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-card: rgba(30, 41, 59, 0.94);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active { cursor: grabbing; }
+
+    #label-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .node-label-card {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 4px 8px;
+      min-width: 92px;
+      max-width: 152px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(8px);
+      transition: transform 0.14s ease, opacity 0.18s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      will-change: left, top, opacity;
+    }
+    .node-label-card:hover {
+      z-index: 50 !important;
+      transform: translate(-50%, -104%) scale(1.04);
+      border-color: var(--accent);
+    }
+    .node-label-card.selected {
+      z-index: 60 !important;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), var(--shadow-card);
+    }
+    .node-label-card.dimmed {
+      opacity: 0.22 !important;
+    }
+    .node-label-card.status-blocked {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22), var(--shadow-card);
+    }
+    .node-label-card.status-alert {
+      border-color: #f59e0b;
+    }
+    .node-label-card.compact {
+      padding: 4px 8px;
+      min-width: 84px;
+    }
+    .node-label-card.compact .nl-meta,
+    .node-label-card.compact .nl-bar-wrap {
+      display: none;
+    }
+
+    .nl-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .nl-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .nl-badge {
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .nl-bar-wrap {
+      margin-top: 4px;
+      height: 3.5px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.26);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .nl-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .zone-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .view-tab {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .view-tab.active {
+      background: var(--accent);
+      color: #ffffff !important;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .filter-chip {
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    html.dark .filter-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .pulse-blocked { animation: pulseRing 1.8s infinite; }
+
+    /* Presentation mode adjustments */
+    body.presentation-mode #top-controls-extra,
+    body.presentation-mode #legend-box,
+    body.presentation-mode #camera-dock {
+      display: none !important;
+    }
+    body.presentation-mode .node-label-card .nl-head {
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Viewport & Projected Labels -->
+  <div id="canvas-container"></div>
+  <svg id="leader-svg" class="fixed inset-0 w-full h-full pointer-events-none" style="z-index:4;"></svg>
+  <div id="label-layer"></div>
+
+  <!-- Top Header & Executive KPI Strip -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+          智创
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">智创工坊（35人区域创客机构·脱敏版）· FDE 运行态与岗位诊断</h1>
+            <span id="state-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              现状诊断 As-Is
+            </span>
+          </div>
+          <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            区域3校区+6所合作中小学课后服务 · 27全职+8高校兼职助教 · 微信/Excel轻量化运营（脱敏对比案例）
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode & Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- As-Is / To-Be Switch -->
+        <div class="flex items-center p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-xs font-semibold">
+          <button id="btn-asis" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+            现状 As-Is
+          </button>
+          <button id="btn-tobe" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            AI 升级 To-Be
+          </button>
+        </div>
+
+        <button id="btn-play-flow" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <span id="play-icon">▶</span><span id="play-text">演示数据链</span>
+        </button>
+
+        <button id="btn-present" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5" title="快捷键 P">
+          <span>🎬</span><span id="present-text">演示模式</span>
+        </button>
+
+        <div id="top-controls-extra" class="flex items-center gap-1.5">
+          <button id="btn-matrix" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1" title="查看全厂部门×岗位 AI 赋能清单表">
+            <span>📋</span><span>岗位清单表</span>
+          </button>
+          <button id="btn-import" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="支持导入原版 HTML 或 JSON">
+            导入数据
+          </button>
+          <button id="btn-theme" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="切换浅色投影 / 深色指挥舱">
+            🌙 深色
+          </button>
+          <button id="btn-fullscreen" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition flex items-center gap-1" title="全屏演示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>全屏</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row: 7 View Tabs + Flow Layer Filters + Executive KPI Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      <!-- 7 Views -->
+      <nav id="view-tabs" class="glass-panel rounded-xl p-1 flex items-center gap-1 overflow-x-auto scrollbar-thin max-w-full"></nav>
+
+      <!-- KPI Summary Pills -->
+      <div id="kpi-bar" class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs overflow-x-auto scrollbar-thin">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">节点</span>
+          <strong id="kpi-nodes" class="font-extrabold text-sm">0</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-bottleneck-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="点击筛选瓶颈与预警节点">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">瓶颈/预警</span>
+          <strong id="kpi-alerts" class="font-extrabold text-sm text-red-600 dark:text-red-400">0</strong>
+        </button>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">运行成熟度</span>
+          <strong id="kpi-progress" class="font-extrabold text-sm text-blue-600 dark:text-sky-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">AI 覆盖</span>
+          <strong id="kpi-ai" class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-demo-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="查看 Demo 候选与核实进度">
+          <span class="text-slate-500 dark:text-slate-400">Demo候选</span>
+          <strong id="kpi-demo" class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">0</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- Third Row: Flow Layer Filter Chips -->
+    <div id="filter-bar" class="flex items-center gap-1.5 flex-wrap pointer-events-auto">
+      <button data-layer="all" class="filter-chip active glass-panel px-2.5 py-1 rounded-lg text-[11.5px]">全部通道</button>
+      <button data-layer="business" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-blue-500 inline-block"></span>业务流
+      </button>
+      <button data-layer="data" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-cyan-500 inline-block"></span>数据/协同流
+      </button>
+      <button data-layer="finance" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-amber-500 inline-block"></span>资金流
+      </button>
+      <button data-layer="exception" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-rose-500 inline-block"></span>异常/变更流
+      </button>
+      <button id="btn-only-bottleneck" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1">
+        <span>⚠</span>仅看瓶颈
+      </button>
+      <select id="flow-selector" class="glass-panel px-2.5 py-1 rounded-lg text-[11.5px] font-semibold outline-none cursor-pointer"></select>
+    </div>
+  </header>
+
+  <!-- Right Detail Drawer (Readable Meeting-Room Width) -->
+  <aside id="detail-drawer" class="fixed top-28 right-3 bottom-4 w-[360px] sm:w-[440px] max-w-[calc(100vw-24px)] z-30 glass-panel rounded-2xl flex flex-col overflow-hidden translate-x-[120%] transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span id="d-dept" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white bg-slate-600">部门</span>
+          <span id="d-status" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">正常运行</span>
+          <span id="d-ai-tag" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800">人机共做</span>
+        </div>
+        <h2 id="d-title" class="text-lg font-extrabold leading-snug">节点名称</h2>
+        <p id="d-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">职责副标题</p>
+      </div>
+      <button id="btn-close-drawer" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center text-slate-500 text-base font-bold shrink-0">✕</button>
+    </div>
+
+    <div class="p-5 overflow-y-auto scrollbar-thin flex-1 space-y-4 text-sm">
+      <!-- Maturity / Progress -->
+      <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">流程数字化与运行进展</span>
+          <span id="d-progress-val" class="font-extrabold text-blue-600 dark:text-sky-400">78%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="d-progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 78%"></div>
+        </div>
+        <div id="d-kpi-note" class="mt-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </div>
+
+      <!-- Responsibility & FDE Diagnosis -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">核心责权与业务说明</h3>
+        <p id="d-desc" class="text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-200"></p>
+      </div>
+
+      <div id="d-pain-box" class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60">
+        <h3 class="text-xs font-bold text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1.5">
+          <span>🔍</span>FDE 诊断痛点 / 瓶颈定位
+        </h3>
+        <p id="d-pain" class="text-[13px] leading-relaxed text-rose-900 dark:text-rose-100"></p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-blue-50/90 dark:bg-sky-950/35 border border-blue-200 dark:border-sky-800/60">
+        <h3 class="text-xs font-bold text-blue-700 dark:text-sky-300 mb-1 flex items-center gap-1.5">
+          <span>🤖</span>AI 与人工分工建议
+        </h3>
+        <p id="d-ai-desc" class="text-[13px] leading-relaxed text-slate-800 dark:text-slate-100"></p>
+      </div>
+
+      <!-- FDE Role-Level IPO AI Empowerment Section -->
+      <div id="d-fde-section" class="space-y-3 pt-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            <span>🎯</span>岗位 AI 赋能链路（输入→决策→输出）
+          </h3>
+          <span id="d-role-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">0 岗位</span>
+        </div>
+        <!-- Role Selector Pills (for departments with multiple roles) -->
+        <div id="d-role-tabs" class="flex flex-wrap gap-1.5"></div>
+        <!-- Active Role IPO Cards -->
+        <div id="d-role-cards" class="space-y-3"></div>
+      </div>
+
+      <!-- Upstream & Downstream Lineage -->
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">上游输入（点击聚焦）</h3>
+          <div id="d-upstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">下游输出（点击聚焦）</h3>
+          <div id="d-downstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Collapsible Legend -->
+  <div id="legend-box" class="fixed bottom-4 left-3 z-20 glass-panel rounded-2xl p-3 max-w-[260px] text-xs transition-all">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="font-bold text-slate-700 dark:text-slate-200">图例与状态语义</span>
+      <button id="btn-toggle-legend" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold">收起</button>
+    </div>
+    <div id="legend-body" class="space-y-2.5">
+      <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>正常</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>预警</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>阻塞</div>
+      </div>
+      <div id="legend-depts" class="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+      <div class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+        左键旋转 · 右键平移 · 滚轮缩放 · 点击节点看上下游
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Camera Control Dock -->
+  <div id="camera-dock" class="fixed bottom-4 right-3 z-20 glass-panel rounded-2xl p-1.5 flex items-center gap-1 text-xs font-semibold">
+    <button id="cam-iso" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="45°标准等轴视角">2.5D 等轴</button>
+    <button id="cam-top" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="俯视平面视角">正俯视</button>
+    <button id="cam-low" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="低角度立体视角">立体低角</button>
+    <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-0.5"></div>
+    <button id="cam-zoom-in" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">+</button>
+    <button id="cam-zoom-out" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">−</button>
+    <button id="cam-reset" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 transition">归位</button>
+  </div>
+
+  <!-- Presentation Mode Storyboard Bar (Hidden by Default) -->
+  <div id="presentation-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[min(880px,calc(100vw-24px))] glass-panel rounded-2xl p-4 sm:p-5 hidden">
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span id="pres-step-badge" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-extrabold">第 1 / 8 讲</span>
+          <span id="pres-view-tag" class="text-xs font-bold text-blue-600 dark:text-sky-400">① 组织架构</span>
+        </div>
+        <h3 id="pres-title" class="text-lg sm:text-xl font-extrabold leading-snug">汇报主旨标题</h3>
+        <p id="pres-narration" class="mt-1.5 text-sm sm:text-[15.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+          讲解词内容
+        </p>
+      </div>
+      <button id="btn-exit-present" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+        退出 (ESC)
+      </button>
+    </div>
+    <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+      <div id="pres-dots" class="flex items-center gap-1.5 overflow-x-auto"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pres-prev" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">← 上一步</button>
+        <button id="pres-next" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">下一步 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">导入原版 HTML 或 WF_DATA JSON</h3>
+        <button id="btn-close-import" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold">✕</button>
+      </div>
+      <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        支持直接选择您原有的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">某制造业企业_组织与业务运行态.html</code> 文件（自动提取内嵌的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">WF_DATA</code> 基准数据），或上传标准 JSON 配置文件，立即在 2.5D 升级版引擎中呈现。
+      </p>
+      <label class="block border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 transition">
+        <input id="file-input" type="file" accept=".html,.htm,.json" class="hidden" />
+        <div class="text-2xl mb-1">📂</div>
+        <div class="text-sm font-bold">点击选择 HTML / JSON 文件</div>
+        <div class="text-xs text-slate-400 mt-1">纯浏览器本地解析，数据不上传外部服务器</div>
+      </label>
+      <div class="flex items-center justify-between pt-2">
+        <button id="btn-export-json" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+          导出当前 JSON 基准
+        </button>
+        <button id="btn-reset-default" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-600 hover:underline">
+          恢复内置 7 视图基准
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Factory FDE Role AI Empowerment Matrix Modal -->
+  <div id="matrix-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-2xl w-full max-w-6xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold">智创工坊（35人区域创客机构）· 10岗位 FDE 诊断清单（含一人多岗/外采器材混用/兼职助教/零重型IT约束）</h3>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">岗位优先诊断法</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            点击行内「核实状态」可现场切换 〔H〕待验证 / ✓已核实 / ★Demo候选 / ✕减法剔除；点击岗位名可在 2.5D 视图中定位。
+          </p>
+        </div>
+        <button id="btn-close-matrix" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold text-base">✕</button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
+        <div id="matrix-dept-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <select id="matrix-status-filter" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-semibold outline-none">
+            <option value="all">全部核实状态</option>
+            <option value="demo">★ Demo 候选</option>
+            <option value="verified">✓ 已核实</option>
+            <option value="H">〔H〕待现场核实</option>
+            <option value="excluded">✕ 减法剔除</option>
+          </select>
+          <span id="matrix-summary" class="font-bold text-slate-600 dark:text-slate-300"></span>
+          <button id="btn-export-all-a4" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1" title="将当前筛选的全部岗位合并导出为逐页分页的 A4 调研表合集（支持打印/存PDF）">
+            <span>🖨</span><span>批量导出A4调研表</span>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-auto scrollbar-thin flex-1 p-4">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">部门 / 岗位</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📥 输入材料</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">⚙️ 关键判断与决策分析</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📤 输出交付物 & 下游</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">🤖 潜在 AI 切入点</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap text-center">核实状态</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap text-center">现场调研表</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ENTERPRISE FDE DATASET (Injected by build_fde_workbench.py)
+    // =========================================================================
+    const DEPT_COLORS = {
+  "创始人与总校办": "#1e293b",
+  "教研与白名单赛事组": "#d97706",
+  "校区教学与兼职助教团": "#4f46e5",
+  "市场地推与课程顾问组": "#ec4899",
+  "教务前台与教具兼管组": "#0d9488",
+  "行政财务与外部代账": "#64748b",
+  "AI 可独立完成": "#0d9488",
+  "人机共做": "#2563eb",
+  "必须人做": "#b45309"
+};
+
+    const FLOW_LAYER_COLORS = {
+      business: 0x2563eb,
+      data: 0x06b6d4,
+      finance: 0xd97706,
+      exception: 0xe11d48
+    };
+
+    const VERIFY_STATES = {
+      H:        { label: '〔H〕待现场核实', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', next: 'verified' },
+      verified: { label: '✓ 已核实/有披露', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', next: 'demo' },
+      demo:     { label: '★ Demo候选',     cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300', next: 'excluded' },
+      excluded: { label: '✕ 减法剔除',     cls: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300', next: 'H' }
+    };
+
+    const FDE_ROLES_DB = [
+  {
+    "id": "sm_founder",
+    "dept": "创始人与总校办",
+    "role": "创始人兼总校长（兼跑中小学进校BD与现金流）",
+    "linkedNodes": [
+      "o_boss",
+      "f_b2g_bid",
+      "c_boss1",
+      "s_boss",
+      "rd_boss",
+      "a_hu3"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_boss",
+        "title": "区域中小学课后服务/科技节招投标快速出方案与3校区月度盈亏把关",
+        "verifyStatus": "H",
+        "localContext": "[一人多岗+无专职BD团队] 35人机构没有独立B/G端大客户部，全靠创始人靠本地人脉跑学校、谈科技节和课后延时服务；每次写进校申报书、拼课表和算报价都要熬夜自己改PPT，且3个校区真实满班率与现金流要等月底出纳手工汇完表才知道。",
+        "inputs": [
+          "本地中小学教导处/科技老师发来的课后社团或科技节需求微信聊天记录",
+          "机构现有外采课程目录（乐高/开源硬件/Scratch/Python/无人机）与报价底表",
+          "3校区校宝/小麦助教导出的月度消课、收款与房租课酬Excel"
+        ],
+        "decisions": [
+          "判断该校课后服务是“赚课时费”还是“保本引流转C端”，决定派全职主讲还是主讲+兼职助教配比",
+          "识别3校区中哪家满班率跌破盈亏线，决定调整投放或暂停某低效时段班型"
+        ],
+        "outputs": [
+          "《XX小学课后科创社团/科技节定制申报PPT与报价单》",
+          "《3校区周度现金流与满班率一页纸经营简报》"
+        ],
+        "downstream": "流向中小学校长/教导处、教学主管（备课配器材）与出纳行政",
+        "aiHook": "粘贴学校微信需求 → AI 5分钟套用机构案例库生成申报PPT大纲与保本测算；每周导入校宝Excel一键出3校盈亏简报",
+        "humanRole": "维护本地中小学校长与教育局人脉、现场谈价签单、拍板校区扩张或收缩",
+        "aiRole": "快速组装申报书与课表报价单、自动汇总校宝导出的3校经营指标并标红现金流风险",
+        "feedback": "〔H〕待现场核实：创始人每周花在写进校材料和看报表上的时间占比是多少？是否使用校宝/小麦助教？"
+      }
+    ]
+  },
+  {
+    "id": "sm_acad_head",
+    "dept": "教研与白名单赛事组",
+    "role": "教学主管兼白名单赛事总教练（兼外采课改编）",
+    "linkedNodes": [
+      "o_acad",
+      "f_rd",
+      "f_comp",
+      "q_curr",
+      "q_comp",
+      "c_acad1",
+      "c_acad2",
+      "rd_acad",
+      "a_hy4"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_acad",
+        "title": "外采/开源课程本地化改编 + 教育部白名单赛事（WRC/蓝桥杯/NOC）尖子班预审",
+        "verifyStatus": "demo",
+        "localContext": "[无独立教研院+名师单点瓶颈] 小机构买不起自研硬件和庞大教研院，通常混合采购乐高/国产积木/Micro:bit/Arduino/开源编程课再二次改编；教学主管一人身兼教研、新师培训与全部白名单赛事总教练，赛前批改代码和改答辩PPT严重透支，一旦离职机构竞赛线直接瘫痪。",
+        "inputs": [
+          "外采原版教案/开源硬件教程 + 合作中小学45分钟课后服务大纲要求",
+          "年度教育部白名单赛项规则PDF与集训学员提交的代码/搭建图/科创项目申报书",
+          "历年本校省市赛/国赛获奖作品档案"
+        ],
+        "decisions": [
+          "将外采90分钟商业课程精简改编为适合本地小学生45分钟进校大班课的实操脚本",
+          "按官方评分细则预判学员参赛作品的扣分项与结构/代码短板，锁定冲奖优先级"
+        ],
+        "outputs": [
+          "《本校标准化45分/90分改编教案与助教5分钟速成卡》",
+          "《白名单参赛学员作品预审打分与修改清单》"
+        ],
+        "downstream": "流向12名全职主讲、8名高校兼职助教与白名单参赛学员家庭",
+        "aiHook": "上传外采PDF/官方赛规 → AI 一键改写45分钟进校教案+助教速成卡，并按赛规自动预审学员代码与答辩PPT",
+        "humanRole": "把控课程趣味性与硬件实操可行性、带尖子生赛前真机联调与现场抗压指导",
+        "aiRole": "多学时教案改写、赛规新旧条款比对、学员源码静态检错与答辩稿结构润色",
+        "feedback": "〔H〕待现场核实：机构目前外采了哪几套课程体系？白名单赛事集训客单价与带班上限是多少？"
+      }
+    ]
+  },
+  {
+    "id": "sm_teacher",
+    "dept": "校区教学与兼职助教团",
+    "role": "全职创客/机器人/编程主讲（兼家校+走课+续费）",
+    "linkedNodes": [
+      "o_tchr",
+      "f_teach",
+      "f_b2g_teach",
+      "c_tchr1",
+      "s_tchr",
+      "rd_tchr",
+      "a_hy3"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_tchr",
+        "title": "周末满课后微信群1对1图文成长反馈 + 续费前阶段成果总结",
+        "verifyStatus": "demo",
+        "localContext": "[极度一人多岗+微信轻工具] 区域小机构没有复杂APP，家长全看微信群照片和老师点评；主讲老师工作日15:30要骑车去中小学走课、周末连上5-6节小班，晚上还要在微信给20-30个家长写不重样的课堂反馈并配合顾问催续费，极易倦怠离职。",
+        "inputs": [
+          "本节课搭建主题/编程知识点（如齿轮减速/超声波避障/循环结构）",
+          "课间手机随手拍的学员作品照/10秒演示视频 + 老师15秒微信语音简评",
+          "学员近期出勤与作品进步记录"
+        ],
+        "decisions": [
+          "提炼每个孩子本节课最打动家长的1个具体亮点与1个下阶段提升目标",
+          "在续费前4周挑选代表性作品，向家长自然引出升阶（机器人→Python/白名单赛事）建议"
+        ],
+        "outputs": [
+          "可直接复制发微信群/私聊的《1对1图文课堂成长点评》",
+          "续费节点《学员学期作品集与能力进步长图》"
+        ],
+        "downstream": "流向家长微信、课程顾问（续费跟单依据）与朋友圈口碑素材库",
+        "aiHook": "微信发作品照+15秒语音 → AI 20秒输出带专业科创术语的温暖1对1点评，学期末一键拼出成长长图",
+        "humanRole": "课堂高能互动、手把手教孩子排查硬件与逻辑故障、用真诚关心赢得孩子喜爱与家长信任",
+        "aiRole": "语音转结构化亮点点评、规避模板化雷同文案、自动沉淀学员个人作品成长册",
+        "feedback": "〔H〕待现场核实：目前老师周末写完一个班6-8个孩子的微信点评平均耗时多久？"
+      }
+    ]
+  },
+  {
+    "id": "sm_pt_ta",
+    "dept": "校区教学与兼职助教团",
+    "role": "高校兼职助教（周末/进校高峰顶班，高流动）",
+    "linkedNodes": [
+      "o_tchr",
+      "f_b2g_teach",
+      "q_ta",
+      "c_tchr2",
+      "s_ta",
+      "rd_ta",
+      "a_ai2"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_ta",
+        "title": "兼职大学生助教课前5分钟速成备课与课堂高频硬件/代码排错助手",
+        "verifyStatus": "demo",
+        "localContext": "[岗位特殊性：高流动低经验] 区域20-50人机构养不起全职满编，普遍雇佣本地高校计算机/自动化专业大学生做周末和15:30进校助教；兼职助教每学期换一批、没时间精读长教案，遇到中小学45分钟大班30个孩子同时举手问“电机不转/舵机抖动/Scratch卡死”极易手忙脚乱。",
+        "inputs": [
+          "当日授课主题名称与使用的硬件套件型号（乐高/Micro:bit/Arduino/掌控板）",
+          "教学主管沉淀的课堂常见报错与零件装反案例",
+          "兼职助教课中手机拍照或文字提问的实时故障现象"
+        ],
+        "decisions": [
+          "课前快速掌握本节课3个核心卡点、搭建易装反步骤与45分钟时间切分",
+          "课中10秒内定位学生作品常见软硬件故障原因，协助主讲稳住课堂秩序"
+        ],
+        "outputs": [
+          "《5分钟手机端速成备课卡（含搭建防踩坑红字提示）》",
+          "《课堂硬件/代码常见故障10秒排错速查卡片》"
+        ],
+        "downstream": "直接赋能兼职助教本人，保障中小学大班课与周末小班教学下限",
+        "aiHook": "教案自动提炼手机版《5分钟速成卡》+ 微信内置科创排错问答助手（拍照/文字10秒给排查步骤）",
+        "humanRole": "课堂巡场帮低龄孩子插拔积木与连线、维护纪律、协助清点回收器材箱",
+        "aiRole": "把长教案压缩为极简行动卡、7×24即时解答硬件接线与代码报错、记录高频卡点反哺教研",
+        "feedback": "〔H〕待现场核实：目前兼职助教占总授课人力的比例是多少？新助教上手需要带几节课？"
+      }
+    ]
+  },
+  {
+    "id": "sm_cc",
+    "dept": "市场地推与课程顾问组",
+    "role": "课程顾问兼本地社群运营（地推/进校转C）",
+    "linkedNodes": [
+      "o_mkt",
+      "f_lead",
+      "f_renew",
+      "c_mkt1",
+      "s_cc",
+      "rd_cc",
+      "a_hy1"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_cc",
+        "title": "进校体验生/老带新线索微信精细跟进与「孩子专属成长规划图」速出",
+        "verifyStatus": "demo",
+        "localContext": "[无昂贵公域买量+强口碑转介绍] 区域小机构投不起高价信息流，命脉是“合作中小学社团转C + 商场/社区地推 + 老家长朋友圈转介绍”；顾问常同时维护几百个微信好友，靠脑子记谁试听过、谁下月到期，漏跟率极高且说不清白名单赛事怎么规划。",
+        "inputs": [
+          "地推/进校科技节收集的家长微信号、孩子年级与兴趣记录",
+          "试听课老师发来的作品照与30秒评价语音",
+          "本地重点中学科技特长生政策与年度白名单赛事日历"
+        ],
+        "decisions": [
+          "区分“纯兴趣启蒙”与“冲白名单/升学特长”两类家长，定制不同试听转化话术",
+          "识别试听后48小时未成单与剩余<8课时未续费的重点家庭，确定跟进切入点"
+        ],
+        "outputs": [
+          "《孩子专属1-2年科创与本地升学/白名单规划长图》",
+          "《每日微信必跟进Top10家长清单与朋友圈喜报文案》"
+        ],
+        "downstream": "流向家长微信、校区全能教务（排班入班）与创始人（周度招生复盘）",
+        "aiHook": "试听照+语音 → AI 30秒生成适合手机转发的《个人科创赛事规划图》，叠加微信跟进防遗忘清单",
+        "humanRole": "校区面对面接待、与本地家长拉近信任关系、处理价格异议与促成老带新转介绍",
+        "aiRole": "线索意向分级、自动生成可视化规划图与本地赛事政策问答库、提醒沉默客户回访",
+        "feedback": "〔H〕待现场核实：目前新签学员中，中小学课后服务转化、老带新和地推各自占比大约是多少？"
+      }
+    ]
+  },
+  {
+    "id": "sm_ops_desk",
+    "dept": "教务前台与教具兼管组",
+    "role": "校区全能教务前台（兼排课+消课+多品牌器材箱）",
+    "linkedNodes": [
+      "o_ops",
+      "f_b2g_kit",
+      "f_kit_loss",
+      "q_kit",
+      "c_ops1",
+      "s_ops",
+      "rd_ops",
+      "a_ai1"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_ops",
+        "title": "校宝排课防冲突（校区+进校+助教）与多品牌乐高/开源硬件器材箱防丢核验",
+        "verifyStatus": "demo",
+        "localContext": "[极度一人多岗+多品牌混箱] 每个小校区仅配1名全能教务前台，既要前台接待、校宝点名排补课，又要管乐高/国产积木/Micro:bit/无人机等七八种混装器材箱；进校走课借走20箱器材，回来少了几个主控板或传感器根本来不及数，下周末开课才发现缺件炸锅。",
+        "inputs": [
+          "校宝/小麦助教导出的周课表、讲师/助教空闲时间与6所中小学走课时间表",
+          "学员微信请假补课消息",
+          "器材箱出借登记表与归还时手机顶拍照片"
+        ],
+        "decisions": [
+          "排查“全职主讲+兼职助教+合作小学路程+器材箱数量”四重冲突，并给请假生匹配同进度插班补课",
+          "核对归还器材箱核心电子件（主控/舵机/传感器/充电器）是否齐全，锁定缺件责任班级"
+        ],
+        "outputs": [
+          "《零冲突周度校区+进校总排班与器材出库单》",
+          "《器材箱缺件补领清单与请假插班通知文案》"
+        ],
+        "downstream": "流向全体主讲与助教、课程顾问（补课沟通）与行政出纳（耗材补采）",
+        "aiHook": "导入校宝课表自动查冲突+推插班补课方案；器材箱归还手机拍一张顶视图 → AI 自动圈出缺失核心电子件",
+        "humanRole": "前台微笑接待与家长突发情绪安抚、手动物料整理充电、处理临时暴雨/学校调课沟通",
+        "aiRole": "多约束冲突检测与插班推荐、拍照识缺件记台账、一键群发课前提醒与补课通知",
+        "feedback": "〔H〕待现场核实：目前3个校区之间是否频繁跨校调借机器人器材箱？每年零件补采费用大概多少？"
+      }
+    ]
+  },
+  {
+    "id": "sm_school_lead",
+    "dept": "校区教学与兼职助教团",
+    "role": "中小学课后服务驻校协调员（资深主讲兼任）",
+    "linkedNodes": [
+      "o_tchr",
+      "f_b2g_show",
+      "c_sch1",
+      "s_school",
+      "rd_sch_lead",
+      "a_hy5"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_schlead",
+        "title": "合作中小学45分钟社团考勤汇总、学期科技节展演策划与校内种子生转C",
+        "verifyStatus": "H",
+        "localContext": "[部门重叠+转化断层] 小机构没有专职进校运营部，由带课资深老师兼任驻校联络员；每学期帮学校做考勤总结、拍社团简报、办期末科技展很费精力，且优秀学生家长只知道学校有社团，不知道机构有进阶赛事班，导致高潜生源白白流失。",
+        "inputs": [
+          "每节进校课后服务签到表与课堂作品照片/短视频",
+          "学校教导处要求的学期社团总结模板与科技节展演节点",
+          "校内表现突出的动手/编程潜力学生名单"
+        ],
+        "decisions": [
+          "汇总符合学校宣传调性的公众号推文与学期结课验收报告",
+          "筛选每班前15%高潜学员，通过颁发电子荣誉证书与公益赛事测评自然引导至本校区"
+        ],
+        "outputs": [
+          "《XX中小学课后科创社团学期图文结课验收报告》",
+          "《校内电子荣誉证书（含扫码领作品集）》与高潜线索回流表"
+        ],
+        "downstream": "流向合作中小学教导处（保障下学期续签）与课程顾问组（低成本获客）",
+        "aiHook": "上传平时课堂照片+考勤表 → AI 一键生成学校公众号推文/结课报告，并批量生成带作品二维码的电子荣誉证书",
+        "humanRole": "与校方科技老师/教导处建立日常默契、现场组织科技节展演与选拔校队苗子",
+        "aiRole": "自动排版学校验收简报与推文、批量生成个性化电子证书并统计扫码线索",
+        "feedback": "〔H〕待现场核实：目前合作学校是否允许向社团家长发放机构电子作品集或免费赛事测评邀请？"
+      }
+    ]
+  },
+  {
+    "id": "sm_comp_admin",
+    "dept": "教研与白名单赛事组",
+    "role": "赛事报名与考级联络员（教务主管兼任）",
+    "linkedNodes": [
+      "o_acad",
+      "f_comp_chk",
+      "q_comp",
+      "c_comp2",
+      "rd_comp_adm",
+      "a_ai4"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_compadm",
+        "title": "白名单赛事与青少年编程/机器人考级材料微信收集、防错核验与喜报生成",
+        "verifyStatus": "H",
+        "localContext": "[兼岗高峰拥堵+零容错红线] 每年3-6月与9-11月白名单赛事及等级考试扎堆，兼任联络员要在微信群向100-300名家长收集身份证/学籍照片/作品视频，手工核对年龄组别极易眼花填错，一旦报废资格会毁掉区域小机构最看重的本地口碑。",
+        "inputs": [
+          "家长通过微信/问卷星提交的证件照、学籍信息与参赛作品包",
+          "WRC/蓝桥杯/NOC/信息素养大赛等白名单官方报名表模板与年龄组别红线",
+          "赛后官方发布的获奖公示名单PDF"
+        ],
+        "decisions": [
+          "逐条校验出生日期与报名组别是否匹配、指导老师名额是否超限、文件命名是否合规",
+          "赛后第一时间匹配本校获奖名单，区分国奖/省奖/市奖批量产出宣传喜报"
+        ],
+        "outputs": [
+          "《零差错官方格式报名汇总表》与缺件家长定向提醒清单",
+          "《本校白名单获奖喜报海报与朋友圈文案合集》"
+        ],
+        "downstream": "流向赛事官方平台、参赛家庭微信与市场新媒体专员",
+        "aiHook": "批量识别证件/表单自动校验年龄组别与命名规范；赛后导入官方公示PDF 1分钟生成全部获奖学员喜报",
+        "humanRole": "对接本地赛区组委会、比赛当天带队签到与现场突发状况协调",
+        "aiRole": "自动化报名合规体检、截止前精准催交缺件、赛后一键批量生成获奖喜报",
+        "feedback": "〔H〕待现场核实：机构一年组织多少人次参加白名单赛事和等级考试？目前用微信群接龙还是表单收集？"
+      }
+    ]
+  },
+  {
+    "id": "sm_mkt_local",
+    "dept": "市场地推与课程顾问组",
+    "role": "本地新媒体与异业地推专员（1人全包）",
+    "linkedNodes": [
+      "o_mkt",
+      "f_lead",
+      "c_mkt2",
+      "s_cc",
+      "rd_mkt",
+      "a_ai5"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_mkt",
+        "title": "本地抖音/小红书同城短视频脚本批量产出与寒暑假/科技节地推物料制作",
+        "verifyStatus": "H",
+        "localContext": "[1人市场部约束] 35人机构通常只有1名市场专员，既要剪抖音/小红书本地探店与学员作品短视频、写公众号喜报，又要谈周边商场/托管班异业合作，产能极度受限导致账号常断更。",
+        "inputs": [
+          "讲师课间随手拍的机器人运行/孩子讲解作品原始手机短视频",
+          "近期白名单获奖成果、寒暑假集训营课表与本地升学科技热点",
+          "过往同城高咨询爆款笔记数据"
+        ],
+        "decisions": [
+          "筛选最具视觉冲击力的孩子作品片段，匹配本地家长焦虑点（专注力/逻辑/白名单证书）定选题",
+          "决定每周3条小红书图文+2条同城短视频的发布节奏与留资钩子（如免费领白名单备考包）"
+        ],
+        "outputs": [
+          "《同城小红书/抖音短视频口播脚本、字幕与封面文案》",
+          "《商场体验课/异业合作活动海报文案与邀约话术》"
+        ],
+        "downstream": "流向同城抖音/小红书/视频号矩阵与课程顾问微信承接端",
+        "aiHook": "导入课堂原始素材与获奖喜报 → AI 批量生成同城高转化小红书笔记、短视频分镜脚本与家长转发文案",
+        "humanRole": "现场拍摄孩子真实高光瞬间、洽谈周边商场/小学周边托管班异业联名活动",
+        "aiRole": "基于本地热点批量产出多平台文案脚本、自动改写喜报战报、复盘高留资内容特征",
+        "feedback": "〔H〕待现场核实：目前同城小红书/抖音每月能带来多少有效到店试听线索？"
+      }
+    ]
+  },
+  {
+    "id": "sm_fin_hr",
+    "dept": "行政财务与外部代账",
+    "role": "出纳行政兼课酬核算员（对接外部代账）",
+    "linkedNodes": [
+      "o_fin",
+      "f_settle",
+      "f_refund",
+      "c_fin1",
+      "rd_fin",
+      "a_hu4"
+    ],
+    "scenarios": [
+      {
+        "id": "sc_sm_fin",
+        "title": "「全职课时+进校走课补贴+兼职助教时薪+退费核算」月度一键对账与代账整理",
+        "verifyStatus": "verified",
+        "localContext": "[无专职财务部+兼职薪酬复杂] 35人机构通常1名行政出纳兼管收银核对、耗材采购和工资表，税务外包给代账公司；每月最头疼的是汇总27名全职（底薪+小班课消提成+进校走课费+续费奖金）与8名大学生兼职时薪，手工核对校宝消课与微信转账极易算错引发老师不满。",
+        "inputs": [
+          "校宝/小麦助教导出的月度讲师消课明细与助教考勤打卡表",
+          "微信/支付宝/POS收款流水、退费申请单与6所中小学进校回款记录",
+          "机构薪酬提成规则表（阶梯满班率课酬+进校补贴+续费提点）"
+        ],
+        "decisions": [
+          "核对每名老师与兼职助教的跨校/进校课时差异，标红手工补录或异常退费扣减项",
+          "整理合规票据与预收费监管台账，确保交给外部代账公司的账目清晰无漏税风险"
+        ],
+        "outputs": [
+          "《全职+兼职助教月度明细工资与课酬核对表（自动拆发确认条）》",
+          "《3校区收支流水与外部代账交接包》"
+        ],
+        "downstream": "流向创始人（薪酬与退费终审）、全体全职/兼职老师与外部代理记账公司",
+        "aiHook": "校宝消课Excel+考勤表+薪酬规则 → AI 自动算清全职阶梯课酬与兼职时薪并标红异常退费，核算从3天缩至2小时",
+        "humanRole": "银行网银打款与现金保管、与外部代账对接税务申报、大额退费提交创始人终签",
+        "aiRole": "复杂阶梯课酬公式自动核算、三方收款流水自动勾稽、生成个体薪资核对条与异常预警",
+        "feedback": "✓ 区域小机构出纳兼课酬核算对接代账为行业常态；〔H〕待核实：目前每月算工资和核对校宝流水耗时几天？"
+      }
+    ]
+  }
+];
+
+    const DEFAULT_WF_DATA = {
+  "views": [
+    {
+      "id": "org",
+      "label": "① 35人扁平组织全景",
+      "layout": "org_hierarchy",
+      "desc": "【脱敏对比版】对比上市连锁机构：35人区域创客机构无独立教研院与自研硬件工厂，呈现极度扁平、一人多岗与「全职+高校兼职助教」混合交付架构，标红四大生死阻塞。",
+      "zones": [
+        {
+          "label": "核心决策与教研赛事中枢（极度兼岗）",
+          "x": -5.4,
+          "z": -1.6,
+          "w": 9.0,
+          "d": 4.4,
+          "color": "#d97706"
+        },
+        {
+          "label": "3校区交付与本地增长前线",
+          "x": 5.2,
+          "z": -1.6,
+          "w": 9.4,
+          "d": 4.4,
+          "color": "#4f46e5"
+        },
+        {
+          "label": "轻量教务器材与外部代账底座",
+          "x": 0.0,
+          "z": 4.2,
+          "w": 18.2,
+          "d": 4.0,
+          "color": "#0d9488"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "o_boss",
+          "label": "创始人兼总校长",
+          "sub": "兼跑6所中小学进校+现金流",
+          "dept": "创始人与总校办",
+          "shape": "octa",
+          "x": 0,
+          "z": -6.2,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "human",
+          "desc": "统筹3个直营小校区与6所中小学课后服务，亲自跑本地教育人脉、谈进校并盯现金流。",
+          "pain": "没有专职B/G端团队，写标书方案与看3校盈亏报表耗费大量精力。",
+          "aiDesc": "必须人做：本地关系与战略拍板；AI 5分钟出进校方案初稿+周度盈亏简报。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "o_acad",
+          "label": "教研与白名单赛事组",
+          "sub": "教学主管1人兼总教练/改课",
+          "dept": "教研与白名单赛事组",
+          "shape": "box",
+          "x": -6.8,
+          "z": -1.6,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "无独立教研院，负责将外采/开源课程本地化改编，并主导全部白名单赛事集训与考级。",
+          "pain": "核心名师单点瓶颈严重，改编进校教案+人工预审参赛代码作品严重超负荷。",
+          "aiDesc": "一期Demo：外采课一键改45分进校版+白名单赛规比对与作品预审。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "o_mkt",
+          "label": "市场地推与顾问组(6人)",
+          "sub": "5顾问+1新媒体/地推全包",
+          "dept": "市场地推与课程顾问组",
+          "shape": "box",
+          "x": -1.8,
+          "z": -1.6,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "靠本地中小学引流、商场社区地推、小红书同城与老家长微信转介绍获客。",
+          "pain": "靠微信手工记单漏跟严重，试听后缺乏专业白名单规划图，1人新媒体常断更。",
+          "aiDesc": "一期Demo：30秒生成个人科创赛事规划长图+微信防漏跟清单。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "o_tchr",
+          "label": "教学与高校兼职助教团",
+          "sub": "12全职主讲+8兼职大学生",
+          "dept": "校区教学与兼职助教团",
+          "shape": "box",
+          "x": 4.2,
+          "z": -1.6,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "全职兼顾周末小班、家校微信点评与工作日15:30中小学走课；兼职助教高峰顶班。",
+          "pain": "周末写几十条个性点评精疲力竭；兼职助教流动快、进校大班排错手忙脚乱。",
+          "aiDesc": "一期Demo：15秒语音转微信点评+助教5分钟速成卡与排错助手。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "o_ops",
+          "label": "全能教务前台与器材组(3人)",
+          "sub": "每校1人兼排课/消课/管器材",
+          "dept": "教务前台与教具兼管组",
+          "shape": "cyl",
+          "x": -4.6,
+          "z": 4.2,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "依托校宝/小麦助教管排课点名，同时兼管乐高/Micro:bit/Arduino等多品牌混装器材箱。",
+          "pain": "校区+进校+助教极易撞课，器材箱借去小学回来丢零件来不及数。",
+          "aiDesc": "一期Demo：校宝课表冲突检测+器材箱顶拍AI识缺件。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "o_fin",
+          "label": "出纳行政兼课酬(1人+代账)",
+          "sub": "全职/兼职算薪+外部代账",
+          "dept": "行政财务与外部代账",
+          "shape": "cyl",
+          "x": 4.6,
+          "z": 4.2,
+          "value": 68,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "1人兼管收银核对、耗材采购、27全职+8兼职复杂课酬核算，税务外包代账公司。",
+          "pain": "阶梯课酬、进校补贴、退费扣减与兼职时薪手工核对耗时3天易出错。",
+          "aiDesc": "校宝导表一键自动算薪对账，大额退费保留创始人终签。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "o_boss",
+          "to": "o_acad",
+          "layer": "business"
+        },
+        {
+          "from": "o_boss",
+          "to": "o_mkt",
+          "layer": "business"
+        },
+        {
+          "from": "o_boss",
+          "to": "o_tchr",
+          "layer": "business"
+        },
+        {
+          "from": "o_acad",
+          "to": "o_tchr",
+          "layer": "data"
+        },
+        {
+          "from": "o_mkt",
+          "to": "o_tchr",
+          "layer": "business"
+        },
+        {
+          "from": "o_ops",
+          "to": "o_tchr",
+          "layer": "exception"
+        },
+        {
+          "from": "o_ops",
+          "to": "o_acad",
+          "layer": "exception"
+        },
+        {
+          "from": "o_tchr",
+          "to": "o_mkt",
+          "layer": "data"
+        },
+        {
+          "from": "o_ops",
+          "to": "o_fin",
+          "layer": "finance"
+        },
+        {
+          "from": "o_mkt",
+          "to": "o_fin",
+          "layer": "finance"
+        },
+        {
+          "from": "o_boss",
+          "to": "o_fin",
+          "layer": "finance"
+        }
+      ],
+      "flows": [
+        {
+          "name": "C端微信口碑获客→教学点评→白名单赛事→续费",
+          "path": [
+            "o_mkt",
+            "o_tchr",
+            "o_acad",
+            "o_mkt"
+          ]
+        },
+        {
+          "name": "创始人进校签约→教务配器材排助教→走课结算",
+          "path": [
+            "o_boss",
+            "o_ops",
+            "o_tchr",
+            "o_fin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "label": "② 轻量微信-进校-赛事流",
+      "layout": "pipeline",
+      "desc": "还原区域小机构真实生态：没有重型自研IT，业务围绕「微信群+校宝Excel+多品牌外采器材」运转，呈现C端口碑链、B/G进校引流链与防丢防退费支线。",
+      "zones": [
+        {
+          "label": "C端：本地地推/转介绍 → 外采改编课 → 微信图文点评 → 白名单冲奖 → 续费",
+          "x": 0.0,
+          "z": -3.8,
+          "w": 22.0,
+          "d": 3.4,
+          "color": "#4f46e5"
+        },
+        {
+          "label": "B/G端：创始人谈进校 → 多品牌混装箱 → 主讲+兼职助教走课 → 科技节转C → 算薪",
+          "x": 0.0,
+          "z": 0.5,
+          "w": 22.0,
+          "d": 3.4,
+          "color": "#0d9488"
+        },
+        {
+          "label": "小机构生存底线：防退费流失 / 器材箱防丢件 / 报名零差错",
+          "x": 0.0,
+          "z": 4.8,
+          "w": 18.0,
+          "d": 3.0,
+          "color": "#e11d48"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "f_lead",
+          "label": "地推/同城/转介绍试听",
+          "sub": "微信私域承接",
+          "dept": "市场地推与课程顾问组",
+          "x": -9.0,
+          "z": -3.8,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "依赖本地商场体验课、进校转C与老家长朋友圈推荐。",
+          "pain": "微信手记线索漏跟，试听后缺乏专业规划图。",
+          "aiDesc": "30秒出孩子科创赛事规划长图+微信跟进提醒。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_rd",
+          "label": "外采/开源课本地改编",
+          "sub": "乐高/开源硬件/Python",
+          "dept": "教研与白名单赛事组",
+          "x": -4.6,
+          "z": -3.8,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "教学主管将外采教案与开源教程改编为本校标准课与45分进校版。",
+          "pain": "1人兼管改编极慢，兼职助教看不懂长教案。",
+          "aiDesc": "AI一键出45分进校版+助教5分钟速成卡。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_teach",
+          "label": "周末小班与微信点评",
+          "sub": "1对1图文成长反馈",
+          "dept": "校区教学与兼职助教团",
+          "x": 0.0,
+          "z": -3.8,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "主讲+助教周末连轴上小班，课后在微信给家长发图文作品点评。",
+          "pain": "每周写几十条不重样点评严重透支主讲精力。",
+          "aiDesc": "微信发图+15秒语音自动生成温暖个性化点评。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_comp",
+          "label": "白名单赛事冲奖集训",
+          "sub": "WRC/蓝桥杯/NOC",
+          "dept": "教研与白名单赛事组",
+          "x": 4.6,
+          "z": -3.8,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "教学主管亲带尖子班冲刺白名单省市赛与国赛，打响本地招牌。",
+          "pain": "名师精力被改代码/改答辩PPT初稿占满。",
+          "aiDesc": "AI按官方评分表预审代码与答辩稿，释放总教练。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_renew",
+          "label": "朋友圈喜报与续费转介绍",
+          "sub": "口碑裂变核心引擎",
+          "dept": "市场地推与课程顾问组",
+          "x": 9.0,
+          "z": -3.8,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "凭借白名单获奖喜报与学期作品长图撬动续费与老带新。",
+          "pain": "学期成果整理慢、喜报制作依赖1名市场手P。",
+          "aiDesc": "自动汇总学期作品长图+1分钟批量出获奖喜报。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_b2g_bid",
+          "label": "创始人谈中小学进校",
+          "sub": "6所小学课后社团",
+          "dept": "创始人与总校办",
+          "x": -8.4,
+          "z": 0.5,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "靠本地人脉对接中小学校长与科技老师，承接课后延时社团。",
+          "pain": "创始人亲自熬夜拼申报PPT与报价表。",
+          "aiDesc": "粘贴校方微信需求5分钟自动生成申报方案初稿。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_b2g_kit",
+          "label": "多品牌器材箱出库",
+          "sub": "乐高/掌控板/无人机混装",
+          "dept": "教务前台与教具兼管组",
+          "x": -4.2,
+          "z": 0.5,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "全能教务按进校班级配齐外采多品牌器材箱与充电电池。",
+          "pain": "借去学校高频丢零件、电池没电导致课堂尴尬。",
+          "aiDesc": "归还顶拍照片AI自动圈出缺失核心电子件。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_b2g_teach",
+          "label": "15:30主讲+兼职助教走课",
+          "sub": "45分钟30人大班课",
+          "dept": "校区教学与兼职助教团",
+          "x": 0.0,
+          "z": 0.5,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "全职主讲带高校兼职助教赴小学上社团课，大班控场挑战大。",
+          "pain": "兼职助教经验浅，遇到学生器材报错手足无措。",
+          "aiDesc": "助教5分钟速成卡+微信拍照10秒硬件排错助手。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_b2g_show",
+          "label": "校园科技节与校内转C",
+          "sub": "电子证书扫码引流",
+          "dept": "校区教学与兼职助教团",
+          "x": 4.2,
+          "z": 0.5,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "期末协助学校办科技节展演，筛选种子选手引流至本校区深造。",
+          "pain": "结课总结费精力，优秀社团生与顾问微信脱节。",
+          "aiDesc": "一键出校方结课报告+带二维码电子荣誉证书转C。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_settle",
+          "label": "全职/兼职算薪与代账",
+          "sub": "校宝导表自动核算",
+          "dept": "行政财务与外部代账",
+          "x": 8.4,
+          "z": 0.5,
+          "value": 68,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "月底出纳核对27全职阶梯课酬、8兼职时薪与进校回款，交外包代账。",
+          "pain": "手工算薪3天易出错，引发全职/兼职老师抱怨。",
+          "aiDesc": "校宝Excel一键自动算薪对账，2小时搞定。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_refund",
+          "label": "3校区退费与停课预警",
+          "sub": "连续缺勤2次标红",
+          "dept": "行政财务与外部代账",
+          "x": -5.4,
+          "z": 4.8,
+          "value": 56,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "监控校宝导出考勤中连续缺勤与低消课学员，提前联系家长。",
+          "pain": "小机构现金流脆弱，集中退费冲击极大。",
+          "aiDesc": "每周导表自动标红退费风险学员直推校长与顾问。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_kit_loss",
+          "label": "多品牌器材散件防损",
+          "sub": "拍照识缺/责任到班",
+          "dept": "教务前台与教具兼管组",
+          "x": 0.0,
+          "z": 4.8,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "防止昂贵主控板、传感器、积木散件在进校走课中无声流失。",
+          "pain": "小机构器材全靠外采，每年丢件直接吃掉纯利。",
+          "aiDesc": "归还顶拍视觉识缺+自动生成低库存补采单。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "f_comp_chk",
+          "label": "白名单报名零差错核验",
+          "sub": "微信收表自动体检",
+          "dept": "教研与白名单赛事组",
+          "x": 5.4,
+          "z": 4.8,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "校验百余名参赛学员学籍、出生日期组别与作品命名规范。",
+          "pain": "兼职联络员手工核微信表极易填错毁本地口碑。",
+          "aiDesc": "自动核验报名合规红线并定向催交缺件。",
+          "toBeValue": 96,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "f_lead",
+          "to": "f_rd",
+          "layer": "business"
+        },
+        {
+          "from": "f_rd",
+          "to": "f_teach",
+          "layer": "business"
+        },
+        {
+          "from": "f_teach",
+          "to": "f_comp",
+          "layer": "business"
+        },
+        {
+          "from": "f_comp",
+          "to": "f_renew",
+          "layer": "finance"
+        },
+        {
+          "from": "f_b2g_bid",
+          "to": "f_b2g_kit",
+          "layer": "business"
+        },
+        {
+          "from": "f_b2g_kit",
+          "to": "f_b2g_teach",
+          "layer": "business"
+        },
+        {
+          "from": "f_b2g_teach",
+          "to": "f_b2g_show",
+          "layer": "business"
+        },
+        {
+          "from": "f_b2g_show",
+          "to": "f_lead",
+          "layer": "data"
+        },
+        {
+          "from": "f_b2g_show",
+          "to": "f_settle",
+          "layer": "finance"
+        },
+        {
+          "from": "f_renew",
+          "to": "f_settle",
+          "layer": "finance"
+        },
+        {
+          "from": "f_teach",
+          "to": "f_refund",
+          "layer": "exception"
+        },
+        {
+          "from": "f_b2g_teach",
+          "to": "f_kit_loss",
+          "layer": "exception"
+        },
+        {
+          "from": "f_comp",
+          "to": "f_comp_chk",
+          "layer": "exception"
+        }
+      ],
+      "flows": [
+        {
+          "name": "C端本地口碑主链：地推/转C → 微信点评 → 白名单 → 续费",
+          "path": [
+            "f_lead",
+            "f_rd",
+            "f_teach",
+            "f_comp",
+            "f_renew"
+          ]
+        },
+        {
+          "name": "B/G端进校引流链：创始人签约 → 混装箱 → 助教走课 → 科技节转C",
+          "path": [
+            "f_b2g_bid",
+            "f_b2g_kit",
+            "f_b2g_teach",
+            "f_b2g_show",
+            "f_lead"
+          ]
+        },
+        {
+          "name": "小机构风控止损链：防退费 / 防丢器材 / 防错报赛事",
+          "path": [
+            "f_teach",
+            "f_refund",
+            "f_kit_loss",
+            "f_comp_chk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collab",
+      "label": "③ 一人多岗重叠协同泳道",
+      "layout": "swimlane",
+      "desc": "6条泳道清晰暴露35人小机构的“兼岗死结”：创始人、教学主管、主讲老师和教务前台每人同时横跨2-3条业务线，信息全靠微信口头传，极易掉链子。",
+      "lanes": [
+        "创始人（兼进校BD）",
+        "市场地推与顾问组",
+        "教研与赛事总教练（兼改课）",
+        "全职主讲 + 高校兼职助教",
+        "全能教务前台（兼管器材）",
+        "出纳行政（对接代账）"
+      ],
+      "nodes": [
+        {
+          "id": "c_boss1",
+          "label": "谈妥中小学社团进校",
+          "sub": "敲定课表与预算",
+          "dept": "创始人与总校办",
+          "lane": 0,
+          "col": 0,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "创始人签下中小学课后延时服务，临时拉群通知开课。",
+          "pain": "签单前难秒算3校空余师资和器材缺口。",
+          "aiDesc": "5分钟出申报书+自动校验现有师资器材余量。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_mkt1",
+          "label": "试听转化与微信跟单",
+          "sub": "承接进校+地推线索",
+          "dept": "市场地推与课程顾问组",
+          "lane": 1,
+          "col": 0,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "微信私域跟进家长，结合孩子试听表现推报长课。",
+          "pain": "手工记微信容易漏跟、规划图粗糙。",
+          "aiDesc": "30秒生成个人科创赛事规划长图。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_mkt2",
+          "label": "同城短视频与喜报裂变",
+          "sub": "1人市场全包宣传",
+          "dept": "市场地推与课程顾问组",
+          "lane": 1,
+          "col": 3,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "把课堂高光与白名单获奖成果做成小红书/朋友圈素材。",
+          "pain": "1人产能见顶，账号断更、喜报出得慢。",
+          "aiDesc": "AI批量产出同城脚本与1分钟全套获奖喜报。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_acad1",
+          "label": "外采课改45分进校版",
+          "sub": "同步出助教速成卡",
+          "dept": "教研与白名单赛事组",
+          "lane": 2,
+          "col": 1,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "把外采商业课改编为适合中小学45分钟大班课的版本。",
+          "pain": "教学主管一个人改课根本来不及。",
+          "aiDesc": "AI一键生成精简版教案与5分钟助教速成卡。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_acad2",
+          "label": "白名单赛规拆解预审",
+          "sub": "尖子班冲奖辅导",
+          "dept": "教研与白名单赛事组",
+          "lane": 2,
+          "col": 2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "教学主管兼任总教练，负责WRC/蓝桥杯等白名单备赛。",
+          "pain": "初审代码与答辩稿占满名师全部晚间时间。",
+          "aiDesc": "AI先按评分表初审扣分项，总教练专注真机调优。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_comp2",
+          "label": "百人报名核验与带队",
+          "sub": "教务主管兼任联络",
+          "dept": "教研与白名单赛事组",
+          "lane": 2,
+          "col": 3,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "微信收齐参赛资料并核验学籍年龄组别。",
+          "pain": "人工核微信群表格易出错毁口碑。",
+          "aiDesc": "自动体检报名合规项+精准催交缺件。",
+          "toBeValue": 96,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_tchr1",
+          "label": "周末小班+微信图文点评",
+          "sub": "主讲兼续费与家校",
+          "dept": "校区教学与兼职助教团",
+          "lane": 3,
+          "col": 1,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "周末高频上课并逐一在微信群发孩子成长点评。",
+          "pain": "写点评耗光休息时间，敷衍群发直接掉续费。",
+          "aiDesc": "拍照+15秒语音自动生成温暖1对1微信点评。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_tchr2",
+          "label": "15:30主讲+助教进校走课",
+          "sub": "高校兼职助教顶班",
+          "dept": "校区教学与兼职助教团",
+          "lane": 3,
+          "col": 2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "主讲带大学生兼职助教赴合作中小学上大班课。",
+          "pain": "助教流动快、大班器材报错现场救火忙不过来。",
+          "aiDesc": "手机5分钟速成卡+微信拍照10秒排错助手。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_sch1",
+          "label": "校园科技节结课转C",
+          "sub": "资深讲师兼驻校联络",
+          "dept": "校区教学与兼职助教团",
+          "lane": 3,
+          "col": 3,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "期末帮学校出总结报告并引导高潜生到校区试听。",
+          "pain": "做结课PPT耗时、高潜学生转C断层。",
+          "aiDesc": "一键出校方验收简报+带作品码电子荣誉证书。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_ops1",
+          "label": "校宝排课与器材箱盘点",
+          "sub": "全能前台防撞/防丢",
+          "dept": "教务前台与教具兼管组",
+          "lane": 4,
+          "col": 1,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "排定3校+6小学+兼职助教课表，并管多品牌器材箱借还。",
+          "pain": "人撞课、箱缺件，靠手工肉眼数零件根本不现实。",
+          "aiDesc": "导表自动查冲突+顶拍照片AI识缺件。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "c_fin1",
+          "label": "全职/兼职算薪与代账",
+          "sub": "1人出纳月底对账",
+          "dept": "行政财务与外部代账",
+          "lane": 5,
+          "col": 3,
+          "value": 68,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "核对阶梯课酬、进校补贴、兼职时薪与退费，交外部代账。",
+          "pain": "手工拼多张Excel算薪3天极易算错。",
+          "aiDesc": "校宝导表一键自动算薪对账，2小时完成。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "c_boss1",
+          "to": "c_acad1",
+          "layer": "business"
+        },
+        {
+          "from": "c_boss1",
+          "to": "c_ops1",
+          "layer": "exception"
+        },
+        {
+          "from": "c_mkt1",
+          "to": "c_tchr1",
+          "layer": "business"
+        },
+        {
+          "from": "c_acad1",
+          "to": "c_tchr2",
+          "layer": "data"
+        },
+        {
+          "from": "c_ops1",
+          "to": "c_tchr2",
+          "layer": "exception"
+        },
+        {
+          "from": "c_tchr1",
+          "to": "c_acad2",
+          "layer": "business"
+        },
+        {
+          "from": "c_acad2",
+          "to": "c_comp2",
+          "layer": "business"
+        },
+        {
+          "from": "c_comp2",
+          "to": "c_mkt2",
+          "layer": "data"
+        },
+        {
+          "from": "c_tchr2",
+          "to": "c_sch1",
+          "layer": "business"
+        },
+        {
+          "from": "c_sch1",
+          "to": "c_mkt2",
+          "layer": "data"
+        },
+        {
+          "from": "c_ops1",
+          "to": "c_fin1",
+          "layer": "finance"
+        },
+        {
+          "from": "c_sch1",
+          "to": "c_fin1",
+          "layer": "finance"
+        }
+      ],
+      "flows": [
+        {
+          "name": "一人多岗高频碰撞链路（进校签约→改课→配箱→走课→算薪）",
+          "path": [
+            "c_boss1",
+            "c_acad1",
+            "c_ops1",
+            "c_tchr2",
+            "c_fin1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duty_qa",
+      "label": "④ 轻量教研-助教-器材底座",
+      "layout": "org_hierarchy",
+      "desc": "对比大机构自研体系，35人小机构的生存底座是「外采课程快速本地化 + 兼职助教快速上手 + 多品牌器材箱防丢 + 白名单赛事名师减负」。",
+      "zones": [
+        {
+          "label": "课程改编与助教赋能底座",
+          "x": -5.0,
+          "z": 0.0,
+          "w": 8.6,
+          "d": 7.6,
+          "color": "#4f46e5"
+        },
+        {
+          "label": "白名单赛事与多品牌器材底座",
+          "x": 5.0,
+          "z": 0.0,
+          "w": 8.6,
+          "d": 7.6,
+          "color": "#d97706"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "q_curr",
+          "label": "外采/开源课程本地改编库",
+          "sub": "90分小班→45分进校版",
+          "dept": "教研与白名单赛事组",
+          "x": -5.0,
+          "z": -2.2,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "整合外采积木、Micro:bit/Arduino与开源编程课程，快速适配本地中小学。",
+          "pain": "教学主管1人兼改课，版本零散在个人电脑。",
+          "aiDesc": "AI一键生成45分钟进校精简脚本与分层任务。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "q_ta",
+          "label": "兼职大学生助教速成库",
+          "sub": "5分钟备课卡+10秒排错",
+          "dept": "校区教学与兼职助教团",
+          "x": -5.0,
+          "z": 2.2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "用极简手机端速成卡与微信排错助手，抹平高校兼职助教高流动带来的教学波动。",
+          "pain": "每学期换一批新手助教，带教成本极高。",
+          "aiDesc": "一期Demo：手机速成卡+拍照10秒硬件排错。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "q_comp",
+          "label": "白名单赛事冲奖与合规",
+          "sub": "减负总教练+零错报名",
+          "dept": "教研与白名单赛事组",
+          "x": 5.0,
+          "z": -2.2,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "聚焦本地家长最认的3-4项白名单赛事，打造小机构核心招牌。",
+          "pain": "总教练单点瓶颈+微信收表报名易出错。",
+          "aiDesc": "一期Demo：赛规对比+作品预审+报名体检。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "q_kit",
+          "label": "多品牌混装器材防损库",
+          "sub": "乐高/掌控板/无人机盘点",
+          "dept": "教务前台与教具兼管组",
+          "x": 5.0,
+          "z": 2.2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "覆盖外采多品牌主控板、传感器与积木箱的借还核验与易损件补采。",
+          "pain": "全能教务根本数不过来，丢件直接吃掉纯利。",
+          "aiDesc": "一期Demo：归还顶拍照片AI自动圈出缺件。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "q_curr",
+          "to": "q_ta",
+          "layer": "data"
+        },
+        {
+          "from": "q_curr",
+          "to": "q_comp",
+          "layer": "business"
+        },
+        {
+          "from": "q_kit",
+          "to": "q_ta",
+          "layer": "business"
+        },
+        {
+          "from": "q_kit",
+          "to": "q_comp",
+          "layer": "business"
+        }
+      ],
+      "flows": [
+        {
+          "name": "轻量底座闭环：外采改编 → 助教速成 → 多品牌器材防损 → 白名单冲奖",
+          "path": [
+            "q_curr",
+            "q_ta",
+            "q_kit",
+            "q_comp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duty_sc",
+      "label": "⑤ 3校区与6小学交付前线",
+      "layout": "org_hierarchy",
+      "desc": "下钻区域35人小机构的终端前线：全部围绕「微信生态 + 校宝轻SaaS」运转，零额外重系统学习成本。",
+      "zones": [
+        {
+          "label": "3个本地小校区交付与私域",
+          "x": -4.6,
+          "z": 0.0,
+          "w": 9.4,
+          "d": 8.0,
+          "color": "#4f46e5"
+        },
+        {
+          "label": "6所合作中小学进校与助教协同",
+          "x": 5.0,
+          "z": 0.0,
+          "w": 8.6,
+          "d": 8.0,
+          "color": "#0d9488"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "s_boss",
+          "label": "创始人周度经营简报",
+          "sub": "3校满班率/现金流",
+          "dept": "创始人与总校办",
+          "x": -6.8,
+          "z": -2.4,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "实时掌握3个小校区收支、满班率与续费风险。",
+          "pain": "要等月底出纳手汇多张表才知盈亏。",
+          "aiDesc": "每周导校宝Excel一键出一页纸经营体检。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "s_cc",
+          "label": "顾问微信私域与地推转化",
+          "sub": "规划长图+喜报裂变",
+          "dept": "市场地推与课程顾问组",
+          "x": -2.2,
+          "z": -2.4,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "靠本地口碑、小红书同城与地推低成本获客。",
+          "pain": "微信漏跟单、试听规划出图慢。",
+          "aiDesc": "30秒规划长图+每日微信必跟Top10清单。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "s_tchr",
+          "label": "主讲微信1对1成长点评",
+          "sub": "拍照+15秒语音速出",
+          "dept": "校区教学与兼职助教团",
+          "x": -6.8,
+          "z": 2.4,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "把周末课后写点评变成20秒轻松动作，稳住续费率。",
+          "pain": "写几十条不重样点评耗光老师热情。",
+          "aiDesc": "AI生成温暖个性化点评+学期成长长图。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "s_ops",
+          "label": "全能教务排课与器材盘点",
+          "sub": "防撞课+顶拍识缺件",
+          "dept": "教务前台与教具兼管组",
+          "x": -2.2,
+          "z": 2.4,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "每校1名全能教务借助轻量AI扛起排课、补课与器材防丢。",
+          "pain": "事务杂乱、跨校借器材常丢件。",
+          "aiDesc": "冲突自动检+顶拍照片自动圈出缺件。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "s_school",
+          "label": "6所中小学课后延时走课",
+          "sub": "科技节验收+证书转C",
+          "dept": "校区教学与兼职助教团",
+          "x": 5.0,
+          "z": -2.4,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "工作日15:30走课保现金流，并把校内兴趣生转为周末校区长课生。",
+          "pain": "结课报告耗时、校内转C缺抓手。",
+          "aiDesc": "一键出验收简报+带作品二维码电子荣誉证书。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "s_ta",
+          "label": "8名高校兼职助教顶班",
+          "sub": "5分钟速成+10秒排错",
+          "dept": "校区教学与兼职助教团",
+          "x": 5.0,
+          "z": 2.4,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "用高校兼职弹性应对周末与15:30进校双高峰，严控固定人力成本。",
+          "pain": "流动快、课堂软硬件排错经验不足。",
+          "aiDesc": "手机5分钟速成卡+微信拍照排错助手。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s_boss",
+          "to": "s_cc",
+          "layer": "business"
+        },
+        {
+          "from": "s_cc",
+          "to": "s_tchr",
+          "layer": "business"
+        },
+        {
+          "from": "s_ops",
+          "to": "s_tchr",
+          "layer": "exception"
+        },
+        {
+          "from": "s_school",
+          "to": "s_ta",
+          "layer": "business"
+        },
+        {
+          "from": "s_ta",
+          "to": "s_tchr",
+          "layer": "business"
+        },
+        {
+          "from": "s_school",
+          "to": "s_cc",
+          "layer": "data"
+        }
+      ],
+      "flows": [
+        {
+          "name": "进校走课+助教赋能→科技节转C→校区续费闭环",
+          "path": [
+            "s_school",
+            "s_ta",
+            "s_cc",
+            "s_tchr"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capital",
+      "label": "⑥ 680万小机构生存利润盘",
+      "layout": "radial",
+      "desc": "以35人区域机构约680万元年营收（脱敏基准）为圆心：小机构没有上市公司融资兜底，每一分纯利都来自「零买量口碑获客、保住续费率、压住外采器材损耗与全职/兼职人效」。",
+      "nodes": [
+        {
+          "id": "k_center",
+          "label": "智创工坊年度利润盘",
+          "sub": "680万营收 · 现金流生死线",
+          "dept": "创始人与总校办",
+          "shape": "octa",
+          "isCenter": true,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "3个小校区+6所合作中小学整体营收与净利润池（脱敏演示基准）。",
+          "pain": "固定房租与27名全职薪酬刚性强，稍有退费潮或核心名师离职即击穿利润。",
+          "aiDesc": "零重型IT投入，用5个微信/表格轻量AI Demo直接保利润、防流失。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_ref",
+          "label": "老带新与进校转C获客",
+          "sub": "压低获客成本至行业半价",
+          "dept": "市场地推与课程顾问组",
+          "value": 58,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "小机构买不起贵流量，生死依赖进校社团转C与朋友圈喜报转介绍。",
+          "pain": "规划图慢、喜报断更、进校转C缺抓手。",
+          "aiDesc": "规划长图+电子作品证书显著放大零成本转介绍。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_renew",
+          "label": "750名在读学员续费率",
+          "sub": "生命线：续费率决定生死",
+          "dept": "校区教学与兼职助教团",
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "只要稳住80%+续费率，3个小校区无需大投放即可稳健盈利。",
+          "pain": "老师没精力写好微信点评、缺勤预警太晚。",
+          "aiDesc": "15秒语音个性化点评+缺勤红灯预警稳住续费。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_comp",
+          "label": "白名单赛事高客单集训",
+          "sub": "单班高毛利+本地招牌",
+          "dept": "教研与白名单赛事组",
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "寒暑假白名单集训贡献全年重要纯利，并决定机构在本地家长圈的段位。",
+          "pain": "全靠教学主管1人硬扛，带班上限卡死增长。",
+          "aiDesc": "AI预审作品代码释放总教练产能，扩容集训班。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_ta",
+          "label": "全职+高校兼职弹性人力",
+          "sub": "削峰填谷控固定薪酬",
+          "dept": "校区教学与兼职助教团",
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "用8名高校兼职助教承接周末与15:30进校高峰，避免养过多闲置全职。",
+          "pain": "新手助教流动快、带教与排错成本高。",
+          "aiDesc": "5分钟速成卡+拍照排错让兼职助教1天上手。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_kit",
+          "label": "外采多品牌器材防丢损",
+          "sub": "省下的零件钱全是纯利",
+          "dept": "教务前台与教具兼管组",
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "主控板、传感器与乐高散件全靠外部真金白银采购，丢件即纯利失血。",
+          "pain": "走课混装丢件无追责、重复买件。",
+          "aiDesc": "归还手机顶拍AI识缺件，大幅压降补采损耗。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_b2g",
+          "label": "6所中小学课后服务现金流",
+          "sub": "工作日闲置时段变现",
+          "dept": "创始人与总校办",
+          "value": 66,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "利用工作日15:30闲置师资进校授课，赚取稳定补贴并拿到校内信任背书。",
+          "pain": "创始人写方案慢、排班撞车消耗利润。",
+          "aiDesc": "5分钟出方案+校宝冲突检测放大进校净利。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "k_fin",
+          "label": "低成本算薪与退费风控",
+          "sub": "1人出纳+外部代账零错",
+          "dept": "行政财务与外部代账",
+          "value": 68,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "严控行政后勤编制（仅1人出纳），避免退费纠纷与算薪差错引发离职。",
+          "pain": "月底手算全职+兼职复杂课酬极耗时。",
+          "aiDesc": "导表一键算薪对账+缺勤提前干预防退费。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "k_ref",
+          "to": "k_center",
+          "layer": "finance"
+        },
+        {
+          "from": "k_renew",
+          "to": "k_center",
+          "layer": "finance"
+        },
+        {
+          "from": "k_comp",
+          "to": "k_center",
+          "layer": "finance"
+        },
+        {
+          "from": "k_ta",
+          "to": "k_center",
+          "layer": "exception"
+        },
+        {
+          "from": "k_kit",
+          "to": "k_center",
+          "layer": "exception"
+        },
+        {
+          "from": "k_b2g",
+          "to": "k_center",
+          "layer": "finance"
+        },
+        {
+          "from": "k_fin",
+          "to": "k_center",
+          "layer": "finance"
+        }
+      ],
+      "flows": [
+        {
+          "name": "小机构利润护城河：进校转C + 续费率 + 白名单高毛利",
+          "path": [
+            "k_b2g",
+            "k_ref",
+            "k_renew",
+            "k_center"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aiduty",
+      "label": "⑦ 轻量AI人机分工矩阵",
+      "layout": "ai_columns",
+      "desc": "专为35人中小型机构定制的 FDE 减法标准（S6）：绝不推重型软件，所有AI工具均基于「微信/企微 + 手机拍照语音 + 校宝Excel」极速落地，1-2周见效。",
+      "zones": [
+        {
+          "label": "AI 轻量自动完成（微信/拍照/表格即用）",
+          "x": -7.5,
+          "z": 0.0,
+          "w": 6.4,
+          "d": 11.2,
+          "color": "#0d9488"
+        },
+        {
+          "label": "人机共做（AI秒出初稿，小团队核心人把关）",
+          "x": 0.0,
+          "z": 0.0,
+          "w": 6.8,
+          "d": 11.2,
+          "color": "#2563eb"
+        },
+        {
+          "label": "必须人做（减法保留：人情信任/动手带教/终签）",
+          "x": 7.5,
+          "z": 0.0,
+          "w": 6.4,
+          "d": 11.2,
+          "color": "#b45309"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "a_ai1",
+          "label": "校宝排课冲突与器材顶拍识缺",
+          "sub": "解放全能教务前台",
+          "dept": "AI 可独立完成",
+          "col": 0,
+          "row": 0,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "导入校宝课表查冲突+归还器材箱手机顶拍圈出缺件。",
+          "pain": "教务一人身兼数职根本管不过来。",
+          "aiDesc": "一期Demo：1周落地，立刻减少丢件与撞课。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_ai2",
+          "label": "助教5分钟速成卡与拍照排错",
+          "sub": "微信即问即答",
+          "dept": "AI 可独立完成",
+          "col": 0,
+          "row": 1,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "把外采长教案压缩为手机速成卡，课中拍照10秒排查硬件报错。",
+          "pain": "高校兼职助教流动快、大班控场慌。",
+          "aiDesc": "一期Demo：新助教1天即可稳定上岗。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_ai3",
+          "label": "全职/兼职复杂课酬自动核算",
+          "sub": "导表2小时搞定月薪",
+          "dept": "AI 可独立完成",
+          "col": 0,
+          "row": 2,
+          "value": 68,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "读取校宝消课与兼职打卡自动算清阶梯课酬、进校补贴与提成。",
+          "pain": "出纳手算3天易算错引矛盾。",
+          "aiDesc": "零错误出薪资确认条，直连外部代账。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_ai4",
+          "label": "白名单报名体检与1分钟喜报",
+          "sub": "防错报+快速发圈",
+          "dept": "AI 可独立完成",
+          "col": 0,
+          "row": 3,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "自动核验报名年龄组别，赛后导入公示名单批量生成喜报。",
+          "pain": "兼职联络员手工核表风险高。",
+          "aiDesc": "守住本地口碑红线，赛后立刻刷屏朋友圈。",
+          "toBeValue": 96,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_ai5",
+          "label": "同城小红书/短视频脚本批产",
+          "sub": "放大1人市场部产能",
+          "dept": "AI 可独立完成",
+          "col": 0,
+          "row": 4,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "用课堂原片与喜报自动生成本地化同城图文与口播脚本。",
+          "pain": "1人市场部忙不过来经常断更。",
+          "aiDesc": "稳定日更引流，零额外招人成本。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hy1",
+          "label": "30秒个人科创赛事规划长图",
+          "sub": "AI出图，顾问微信谈单",
+          "dept": "人机共做",
+          "col": 1,
+          "row": 0,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "试听照+语音秒出规划长图，顾问结合本地升学与预算促单。",
+          "pain": "微信手记漏跟、方案不专业。",
+          "aiDesc": "一期Demo：直接拉升地推与进校转C率。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hy2",
+          "label": "创始人进校方案与3校简报",
+          "sub": "AI拼初稿，老板谈关系",
+          "dept": "人机共做",
+          "col": 1,
+          "row": 1,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "AI 5分钟组装中小学进校申报书与周度3校满班盈亏简报。",
+          "pain": "老板熬夜改PPT与翻Excel。",
+          "aiDesc": "把创始人解放出来多跑2所合作小学。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hy3",
+          "label": "15秒语音转1对1微信点评",
+          "sub": "主讲口述，AI写温暖卡片",
+          "dept": "人机共做",
+          "col": 1,
+          "row": 2,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "主讲发作品照+口述要点，AI输出不重样的个性化家长点评。",
+          "pain": "周末写几十条点评耗光老师热情。",
+          "aiDesc": "一期Demo：老师最爱用，立竿见影稳续费。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hy4",
+          "label": "外采课改编+白名单作品预审",
+          "sub": "AI做初审，总教练带联调",
+          "dept": "人机共做",
+          "col": 1,
+          "row": 3,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "AI改写45分进校教案并按赛规初审代码PPT，教学主管专注核心教学。",
+          "pain": "教学主管单点过载随时可能离职。",
+          "aiDesc": "一期Demo：化解名师单点瓶颈，扩容赛事班。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hy5",
+          "label": "校园科技节简报与证书转C",
+          "sub": "AI出报告，讲师维系校方",
+          "dept": "人机共做",
+          "col": 1,
+          "row": 4,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "自动排版学校验收推文与带作品二维码的电子荣誉证书。",
+          "pain": "结课耗时且校内高潜生流失。",
+          "aiDesc": "既讨好合作校方，又低成本引流转C。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hu1",
+          "label": "课堂面对面动手启发与控场",
+          "sub": "小机构核心温度",
+          "dept": "必须人做",
+          "col": 2,
+          "row": 0,
+          "value": 92,
+          "status": "normal",
+          "aiMode": "human",
+          "desc": "孩子对老师的喜爱是小机构对抗大品牌的最大护城河，AI绝不替代。",
+          "pain": "杂务太多会挤占老师课堂精气神。",
+          "aiDesc": "减法保留：用AI砍掉杂务，放大教学温度。",
+          "toBeValue": 96,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hu2",
+          "label": "白名单赛前真机联调与心态",
+          "sub": "总教练核心壁垒",
+          "dept": "必须人做",
+          "col": 2,
+          "row": 1,
+          "value": 90,
+          "status": "normal",
+          "aiMode": "human",
+          "desc": "赛场真机微调、队员配合与临场抗压必须由资深教练手把手带。",
+          "pain": "初审琐事挤占真机联调时间。",
+          "aiDesc": "减法保留：让总教练100%专注高价值冲奖。",
+          "toBeValue": 95,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hu3",
+          "label": "本地校长/教育局/异业人脉",
+          "sub": "创始人不可替代优势",
+          "dept": "必须人做",
+          "col": 2,
+          "row": 2,
+          "value": 88,
+          "status": "normal",
+          "aiMode": "human",
+          "desc": "区域小机构拿进校名额与商场异业资源全靠创始人的本地信任背书。",
+          "pain": "被内部琐事和写材料缠身。",
+          "aiDesc": "减法保留：AI代写初稿，老板专心跑关系。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hu4",
+          "label": "大额退费挽留与现金流终签",
+          "sub": "小机构底线风控",
+          "dept": "必须人做",
+          "col": 2,
+          "row": 3,
+          "value": 86,
+          "status": "normal",
+          "aiMode": "human",
+          "desc": "大额退费沟通、打款终审与代账税务合规必须由创始人与出纳把关。",
+          "pain": "预警太晚导致无力挽回。",
+          "aiDesc": "AI提前标红缺勤，人做温情挽留与终签。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "a_hu5",
+          "label": "前台微笑接待与硬件实操检修",
+          "sub": "实体服务与手工动作",
+          "dept": "必须人做",
+          "col": 2,
+          "row": 4,
+          "value": 86,
+          "status": "normal",
+          "aiMode": "human",
+          "desc": "家长到店接待、充电装箱与损坏电子件焊接更换属于实体动作，不硬包AI。",
+          "pain": "手工数散件太费眼力。",
+          "aiDesc": "减法保留：AI只管顶拍识缺与台账提醒。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [],
+      "flows": []
+    },
+    {
+      "id": "role_diag",
+      "label": "⑧ 10岗位AI诊断视图",
+      "layout": "org_hierarchy",
+      "desc": "覆盖35人区域创客机构全部10个核心岗位（含高度兼岗与高校兼职助教）：点击任意节点查看IPO诊断与专项约束，支持一键导出 A4 现场调研表（打印/存PDF）。",
+      "zones": [
+        {
+          "label": "决策、教研赛事与前端增长（5岗）",
+          "x": 0.0,
+          "z": -3.2,
+          "w": 20.6,
+          "d": 4.2,
+          "color": "#4f46e5"
+        },
+        {
+          "label": "一线教学、兼职助教、全能教务与出纳（5岗）",
+          "x": 0.0,
+          "z": 3.2,
+          "w": 20.6,
+          "d": 4.2,
+          "color": "#0d9488"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "rd_boss",
+          "label": "创始人兼总校长",
+          "sub": "5分出进校方案+3校简报",
+          "dept": "创始人与总校办",
+          "x": -8.2,
+          "z": -3.2,
+          "value": 64,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "〔H〕待核实：兼跑6所小学进校与3校现金流把关。",
+          "pain": "熬夜拼进校PPT、月底才知真实盈亏。",
+          "aiDesc": "粘贴校方需求5分出方案+周度一页纸简报。",
+          "toBeValue": 91,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_acad",
+          "label": "★ 教学主管兼赛事总教练",
+          "sub": "外采课改编+白名单预审",
+          "dept": "教研与白名单赛事组",
+          "x": -4.1,
+          "z": -3.2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "一期Demo候选：外采课一键改45分进校版+白名单代码/答辩预审。",
+          "pain": "核心名师单点过载，离职风险高。",
+          "aiDesc": "释放总教练产能，扩容高毛利赛事班。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_comp_adm",
+          "label": "赛事考级联络员(兼)",
+          "sub": "报名零错体检+1分出喜报",
+          "dept": "教研与白名单赛事组",
+          "x": 0.0,
+          "z": -3.2,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "〔H〕待核实：微信收表自动体检年龄组别，赛后批量出喜报。",
+          "pain": "人工核表易错报毁本地口碑。",
+          "aiDesc": "零差错报名+赛后秒刷朋友圈。",
+          "toBeValue": 96,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_cc",
+          "label": "★ 课程顾问兼社群运营",
+          "sub": "30秒规划长图+防漏跟",
+          "dept": "市场地推与课程顾问组",
+          "x": 4.1,
+          "z": -3.2,
+          "value": 56,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "一期Demo候选：试听照+语音秒出个人科创赛事规划长图。",
+          "pain": "微信手记易漏单、规划不专业。",
+          "aiDesc": "拉升地推与进校转C首单转化。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_mkt",
+          "label": "新媒体与地推专员(1人)",
+          "sub": "同城小红书/短视频批产",
+          "dept": "市场地推与课程顾问组",
+          "x": 8.2,
+          "z": -3.2,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "ai",
+          "desc": "〔H〕待核实：课堂原片批量转同城爆款笔记与地推物料。",
+          "pain": "1人市场部产能不足常断更。",
+          "aiDesc": "不招人实现同城账号稳定日更。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_tchr",
+          "label": "★ 全职主讲老师(12人)",
+          "sub": "15秒语音转微信1对1点评",
+          "dept": "校区教学与兼职助教团",
+          "x": -8.2,
+          "z": 3.2,
+          "value": 50,
+          "status": "blocked",
+          "aiMode": "hybrid",
+          "desc": "一期Demo候选：兼授课+走课+续费，拍照语音20秒出个性点评。",
+          "pain": "周末写几十条点评精疲力竭。",
+          "aiDesc": "立竿见影减负并稳住80%+续费率。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_ta",
+          "label": "★ 高校兼职助教(8人)",
+          "sub": "5分速成卡+拍照10秒排错",
+          "dept": "校区教学与兼职助教团",
+          "x": -4.1,
+          "z": 3.2,
+          "value": 52,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "一期Demo候选：手机速成卡+微信硬件排错助手解决高流动痛点。",
+          "pain": "新手助教大班排错手忙脚乱。",
+          "aiDesc": "1天快速上手，稳住弹性人力下限。",
+          "toBeValue": 92,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_sch_lead",
+          "label": "进校驻校协调员(兼)",
+          "sub": "结课验收简报+证书转C",
+          "dept": "校区教学与兼职助教团",
+          "x": 0.0,
+          "z": 3.2,
+          "value": 60,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "〔H〕待核实：资深讲师兼任，一键出校方结课报告与扫码荣誉证书。",
+          "pain": "结课耗时、校内种子生未转C。",
+          "aiDesc": "巩固校方续签并低成本引流转C。",
+          "toBeValue": 90,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_ops",
+          "label": "★ 全能教务前台(3人)",
+          "sub": "校宝查冲突+器材顶拍识缺",
+          "dept": "教务前台与教具兼管组",
+          "x": 4.1,
+          "z": 3.2,
+          "value": 54,
+          "status": "blocked",
+          "aiMode": "ai",
+          "desc": "一期Demo候选：每校1人兼管排课与多品牌器材箱，顶拍AI圈缺件。",
+          "pain": "撞课与进校丢零件痛不欲生。",
+          "aiDesc": "省下外采补件纯利，解放教务前台。",
+          "toBeValue": 93,
+          "toBeStatus": "normal"
+        },
+        {
+          "id": "rd_fin",
+          "label": "出纳行政兼课酬(1人)",
+          "sub": "全职/兼职课酬2小时算清",
+          "dept": "行政财务与外部代账",
+          "x": 8.2,
+          "z": 3.2,
+          "value": 68,
+          "status": "alert",
+          "aiMode": "hybrid",
+          "desc": "✓ 行业常态：校宝导表一键算清全职阶梯课酬与兼职时薪对接代账。",
+          "pain": "手算工资3天易错、退费预警晚。",
+          "aiDesc": "2小时零差错算薪，严守现金流底线。",
+          "toBeValue": 94,
+          "toBeStatus": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "rd_boss",
+          "to": "rd_acad",
+          "layer": "business"
+        },
+        {
+          "from": "rd_acad",
+          "to": "rd_tchr",
+          "layer": "data"
+        },
+        {
+          "from": "rd_acad",
+          "to": "rd_ta",
+          "layer": "data"
+        },
+        {
+          "from": "rd_acad",
+          "to": "rd_comp_adm",
+          "layer": "business"
+        },
+        {
+          "from": "rd_cc",
+          "to": "rd_tchr",
+          "layer": "business"
+        },
+        {
+          "from": "rd_mkt",
+          "to": "rd_cc",
+          "layer": "data"
+        },
+        {
+          "from": "rd_sch_lead",
+          "to": "rd_cc",
+          "layer": "data"
+        },
+        {
+          "from": "rd_ops",
+          "to": "rd_tchr",
+          "layer": "exception"
+        },
+        {
+          "from": "rd_ops",
+          "to": "rd_ta",
+          "layer": "exception"
+        },
+        {
+          "from": "rd_ops",
+          "to": "rd_fin",
+          "layer": "finance"
+        }
+      ],
+      "flows": [
+        {
+          "name": "35人小机构5大轻量Demo串联（零重型IT，1-2周落地）",
+          "path": [
+            "rd_cc",
+            "rd_acad",
+            "rd_tchr",
+            "rd_ta",
+            "rd_ops"
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+    const STORYBOARD = [
+  {
+    "viewId": "org",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "o_acad",
+    "title": "一、对比定锚：35人区域创客机构 vs 上市连锁的本质差异",
+    "narration": "【脱敏对比版·智创工坊】3个小校区+6所合作小学、27全职+8高校兼职助教（年营收约680万）。与盛通·乐博乐博不同，小机构没有自研硬件厂、没有独立教研院和重型OMO，核心特征是“高度一人多岗 + 微信/校宝轻量运营 + 外采多品牌器材混用”。"
+  },
+  {
+    "viewId": "flow",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "f_teach",
+    "title": "二、C端生死线：买不起贵流量，全靠微信1对1点评与白名单口碑裂变",
+    "narration": "看上方主链：区域小机构获客命脉是“进校转C + 老家长朋友圈转介绍”。当前两大痛点卡死口碑：主讲周末连上6节课后根本没精力写几十条不重样的微信点评；教学主管1人兼总教练，赛前初审作品严重过载。"
+  },
+  {
+    "viewId": "flow",
+    "mode": "asis",
+    "flowIdx": 1,
+    "focusNode": "f_b2g_teach",
+    "title": "三、B/G端进校走课：全职主讲+高校兼职助教扛起工作日15:30大班",
+    "narration": "看中层绿色进校链：小机构用8名本地高校大学生兼职助教削峰填谷，但兼职流动快、不熟长教案，遇到中小学30人大班器材报错极易手忙脚乱；且外采乐高/开源硬件箱频发丢件，直接吃掉纯利。"
+  },
+  {
+    "viewId": "collab",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "c_ops1",
+    "title": "四、一人多岗重叠泳道：每校1名全能教务前台同时扛排课、接待与器材",
+    "narration": "切换到6条泳道可见：创始人兼跑进校、教学主管兼总教练、讲师兼家校与续费、前台兼管多品牌器材箱。任何脱离微信和校宝Excel的“重软件方案”在小机构都会100%烂尾。"
+  },
+  {
+    "viewId": "duty_qa",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "q_ta",
+    "title": "五、小机构四大轻量底座：外采改编、助教速成、器材顶拍防丢、赛事减负",
+    "narration": "下钻产品与交付底座：小机构不需要造新轮子，最急迫的是用AI把外采长教案秒变45分进校版与助教5分钟速成卡，并用手机拍照10秒排错与器材箱顶拍识缺件守住教学底线。"
+  },
+  {
+    "viewId": "capital",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "k_center",
+    "title": "六、680万小机构利润护城河：省下的外采零件钱与稳住的续费率全是纯利",
+    "narration": "以680万经营盘为圆心：小机构没有上市公司资金兜底，现金流就是命。5个极轻量AI切入全部直击纯利——拉高零成本转C率、守住80%+续费率、压降外采零件丢件、放大兼职弹性人力与扩容白名单集训。"
+  },
+  {
+    "viewId": "aiduty",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "a_hu1",
+    "title": "七、小机构专属减法标准：100%嵌入微信/拍照/表格，把温度留给老师",
+    "narration": "在「⑦ 人机分工矩阵」坚持极致务实：所有AI动作都在微信、手机拍照和校宝导表里完成；把课堂面对面温度、总教练真机联调与创始人本地校长人脉坚定留给人。"
+  },
+  {
+    "viewId": "role_diag",
+    "mode": "asis",
+    "flowIdx": 0,
+    "focusNode": "rd_ta",
+    "openDrawer": true,
+    "title": "八、岗位诊断下钻与 A4 调研表导出：专为区域小机构现场访谈设计",
+    "narration": "进入「⑧ 10岗位AI诊断视图」并展开高校兼职助教诊断卡：每岗均标注小机构特有的一人多岗/轻IT约束，点击「🖨 A4表」或「📋 岗位清单表 → 批量导出A4调研表」即可直接打印带去校区现场核实。"
+  },
+  {
+    "viewId": "role_diag",
+    "mode": "tobe",
+    "flowIdx": 0,
+    "focusNode": "rd_ops",
+    "openDrawer": true,
+    "title": "九、To-Be 目标态：5个极轻量 ★ Demo，1-2周低成本落地见效",
+    "narration": "切换至「AI 升级 To-Be」：优先落地5个零重型开发的高ROI Demo（15秒语音转微信点评、助教5分速成与拍照排错、教务顶拍识缺件与排课查冲突、外采课改编与赛事作品预审、30秒规划长图），让35人小团队跑出百人机构的精细化战斗力。"
+  }
+];
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+    let currentViewIdx = 0;
+    let simMode = 'asis'; // 'asis' | 'tobe'
+    let activeLayer = 'all'; // 'all' | 'business' | 'data' | 'finance' | 'exception'
+    let onlyBottleneck = false;
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+    let isDark = false;
+    let isPresenting = false;
+    let presStep = 0;
+
+    // Flow animation state
+    let isPlayingFlow = false;
+    let activeFlowIdx = 0;
+    let flowAnimProgress = 0;
+    let currentFlowsList = [];
+
+    // =========================================================================
+    // 3. THREE.JS 2.5D ENGINE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const labelLayer = document.getElementById('label-layer');
+
+    const scene = new THREE.Scene();
+    let frustumSize = 24;
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2,
+      (frustumSize * aspect) / 2,
+      frustumSize / 2,
+      -frustumSize / 2,
+      -100,
+      200
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(18, 32, 20);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 90;
+    const dShadow = 24;
+    dirLight.shadow.camera.left = -dShadow;
+    dirLight.shadow.camera.right = dShadow;
+    dirLight.shadow.camera.top = dShadow;
+    dirLight.shadow.camera.bottom = -dShadow;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.28);
+    fillLight.position.set(-16, 14, -18);
+    scene.add(fillLight);
+
+    // Subtle ground grid
+    let gridHelper = null;
+    function rebuildGrid() {
+      if (gridHelper) scene.remove(gridHelper);
+      const c1 = isDark ? 0x1e293b : 0xcbd5e1;
+      const c2 = isDark ? 0x0f172a : 0xe2e8f0;
+      gridHelper = new THREE.GridHelper(64, 32, c1, c2);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+      scene.background = new THREE.Color(isDark ? 0x0b1120 : 0xf1f5f9);
+    }
+    rebuildGrid();
+
+    // Camera orbit/pan/zoom state (with camera-relative panning fix!)
+    const camState = {
+      yaw: 0.32,             // Crisp 2.5D front-3/4 angle
+      pitch: 0.72,           // ~41° elevated axonometric
+      dist: 42,
+      zoom: 1.0,
+      target: new THREE.Vector3(0, 0, 0),
+      // Smooth transition targets
+      goalYaw: 0.32,
+      goalPitch: 0.72,
+      goalZoom: 1.0,
+      goalTarget: new THREE.Vector3(0, 0, 0)
+    };
+
+    function updateCameraImmediate() {
+      const cosP = Math.cos(camState.pitch);
+      const x = camState.target.x + camState.dist * cosP * Math.sin(camState.yaw);
+      const y = camState.target.y + camState.dist * Math.sin(camState.pitch);
+      const z = camState.target.z + camState.dist * cosP * Math.cos(camState.yaw);
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.target);
+      camera.zoom = camState.zoom;
+      camera.updateProjectionMatrix();
+    }
+
+    function setCameraGoal(yaw, pitch, zoom, targetVec) {
+      if (yaw !== null) camState.goalYaw = yaw;
+      if (pitch !== null) camState.goalPitch = pitch;
+      if (zoom !== null) camState.goalZoom = Math.max(0.45, Math.min(2.6, zoom));
+      if (targetVec) camState.goalTarget.copy(targetVec);
+    }
+
+    // Scene root for current view
+    const viewGroup = new THREE.Group();
+    scene.add(viewGroup);
+
+    // Runtime registries for current view
+    let nodeMap = new Map(); // id -> { data, group, mesh, ring, beacon, stemTop, labelEl, pos }
+    let edgeList = [];       // { data, tube, arrow, curve, layer }
+    let zoneLabels = [];     // { el, pos }
+    let pickables = [];      // 3D meshes for raycasting
+    let flowParticle = null;
+    let flowTrailMesh = null;
+
+    // =========================================================================
+    // 4. LAYOUT COMPUTATION & VIEW BUILDER
+    // =========================================================================
+    function getEffectiveStatus(n) {
+      if (simMode === 'tobe') return n.toBeStatus || 'normal';
+      return n.status || 'normal';
+    }
+
+    function getEffectiveValue(n) {
+      if (simMode === 'tobe') return typeof n.toBeValue === 'number' ? n.toBeValue : Math.min(96, (n.value || 70) + 18);
+      return typeof n.value === 'number' ? n.value : 75;
+    }
+
+    function getDeptColor(dept) {
+      return DEPT_COLORS[dept] || '#3b82f6';
+    }
+
+    function computeNodePosition(view, n, idx) {
+      if (typeof n.x === 'number' && typeof n.z === 'number') {
+        return new THREE.Vector3(n.x, 0, n.z);
+      }
+      if (view.layout === 'swimlane') {
+        const lanes = view.lanes || [];
+        const laneIdx = typeof n.lane === 'number' ? n.lane : Math.max(0, lanes.indexOf(n.dept));
+        const col = typeof n.col === 'number' ? n.col : (idx % 5);
+        const gapX = 5.4;
+        const gapZ = 3.1;
+        const x = (col - 2) * gapX;
+        const z = (laneIdx - (lanes.length - 1) / 2) * gapZ;
+        return new THREE.Vector3(x, 0, z);
+      }
+      if (view.layout === 'radial') {
+        if (n.isCenter || idx === 0) return new THREE.Vector3(0, 0, 0);
+        const outerNodes = view.nodes.filter((item, i) => !(item.isCenter || i === 0));
+        const oIdx = outerNodes.indexOf(n);
+        const angle = (oIdx / outerNodes.length) * Math.PI * 2 - Math.PI / 2;
+        const r = 9.2;
+        return new THREE.Vector3(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+      }
+      if (view.layout === 'ai_columns') {
+        const colX = [-10.5, 0, 10.5];
+        const col = typeof n.col === 'number' ? n.col : (idx % 3);
+        const row = typeof n.row === 'number' ? n.row : Math.floor(idx / 3);
+        return new THREE.Vector3(colX[col] || 0, 0, (row - 2) * 2.85);
+      }
+      // Fallback grid (compatible with imported original WF_DATA)
+      const cols = 5;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      return new THREE.Vector3((col - 2) * 4.8, 0, (row - 1.5) * 4.2);
+    }
+
+    function createZonePad(label, x, z, w, d, colorHex) {
+      const color = new THREE.Color(colorHex || '#3b82f6');
+      const padGeo = new THREE.BoxGeometry(w, 0.14, d);
+      const padMat = new THREE.MeshStandardMaterial({
+        color: isDark ? color.clone().multiplyScalar(0.28) : color.clone().lerp(new THREE.Color(0xffffff), 0.84),
+        roughness: 0.85,
+        metalness: 0.05,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.78
+      });
+      const pad = new THREE.Mesh(padGeo, padMat);
+      pad.position.set(x, 0.07, z);
+      pad.receiveShadow = true;
+      viewGroup.add(pad);
+
+      // Subtle border frame
+      const edgesGeo = new THREE.EdgesGeometry(padGeo);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: color,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.45
+      });
+      const border = new THREE.LineSegments(edgesGeo, lineMat);
+      border.position.copy(pad.position);
+      viewGroup.add(border);
+
+      // Projected zone label at top-left or top-center edge
+      const el = document.createElement('div');
+      el.className = 'zone-label';
+      el.textContent = label;
+      el.style.borderColor = colorHex + '66';
+      labelLayer.appendChild(el);
+      el.style.zIndex = '2';
+      zoneLabels.push({ el, pos: new THREE.Vector3(x, 0.20, z + d / 2 - 0.35) });
+    }
+
+    function buildSpatialContainers(view) {
+      if (view.zones && view.zones.length) {
+        view.zones.forEach(z => createZonePad(z.label, z.x, z.z, z.w, z.d, z.color));
+      }
+      if (view.layout === 'swimlane' && view.lanes && view.lanes.length) {
+        const gapZ = 3.1;
+        const laneW = 28.5;
+        view.lanes.forEach((laneName, i) => {
+          const z = (i - (view.lanes.length - 1) / 2) * gapZ;
+          const colorHex = getDeptColor(laneName);
+          const padGeo = new THREE.BoxGeometry(laneW, 0.12, gapZ - 0.34);
+          const c = new THREE.Color(colorHex);
+          const padMat = new THREE.MeshStandardMaterial({
+            color: isDark ? c.clone().multiplyScalar(0.22) : c.clone().lerp(new THREE.Color(0xffffff), 0.88),
+            roughness: 0.9,
+            transparent: true,
+            opacity: isDark ? 0.52 : 0.78
+          });
+          const pad = new THREE.Mesh(padGeo, padMat);
+          pad.position.set(0, 0.06, z);
+          pad.receiveShadow = true;
+          viewGroup.add(pad);
+
+          // Left accent bar
+          const barGeo = new THREE.BoxGeometry(0.32, 0.22, gapZ - 0.45);
+          const barMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 });
+          const bar = new THREE.Mesh(barGeo, barMat);
+          bar.position.set(-laneW / 2 + 0.2, 0.14, z);
+          viewGroup.add(bar);
+
+          const el = document.createElement('div');
+          el.className = 'zone-label';
+          el.textContent = laneName;
+          el.style.borderLeft = `4px solid ${colorHex}`;
+          labelLayer.appendChild(el);
+          zoneLabels.push({ el, pos: new THREE.Vector3(-laneW / 2 + 1.8, 0.35, z) });
+        });
+      }
+      if (view.layout === 'radial') {
+        [4.5, 9.2].forEach((r, idx) => {
+          const ringGeo = new THREE.RingGeometry(r - 0.08, r + 0.08, 72);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: idx === 0 ? 0xd97706 : 0x3b82f6,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: isDark ? 0.35 : 0.28
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.04;
+          viewGroup.add(ring);
+        });
+      }
+    }
+
+    function createNode3D(n, pos) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const deptColorHex = n.color || getDeptColor(n.dept);
+      const baseColor = new THREE.Color(deptColorHex);
+      const status = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+
+      // 1. Ground pedestal base
+      const pedGeo = new THREE.CylinderGeometry(1.18, 1.30, 0.22, 24);
+      const pedMat = new THREE.MeshStandardMaterial({
+        color: isDark ? 0x1e293b : 0xffffff,
+        roughness: 0.5,
+        metalness: 0.08
+      });
+      const ped = new THREE.Mesh(pedGeo, pedMat);
+      ped.position.y = 0.22;
+      ped.castShadow = true;
+      ped.receiveShadow = true;
+      ped.userData = { nodeId: n.id };
+      group.add(ped);
+      pickables.push(ped);
+
+      // 2. Main 2.5D sculptural body
+      let bodyGeo;
+      const bodyH = 0.55 + (val / 100) * 0.85;
+      if (n.shape === 'cylinder') {
+        bodyGeo = new THREE.CylinderGeometry(0.76, 0.84, bodyH, 24);
+      } else if (n.shape === 'octa') {
+        bodyGeo = new THREE.CylinderGeometry(0.84, 0.84, bodyH, 6);
+      } else {
+        bodyGeo = new THREE.BoxGeometry(1.38, bodyH, 1.38);
+      }
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: baseColor,
+        roughness: 0.36,
+        metalness: 0.14,
+        emissive: baseColor.clone().multiplyScalar(0.12)
+      });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.33 + bodyH / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.userData = { nodeId: n.id };
+      group.add(body);
+      pickables.push(body);
+
+      // 3. Status halo ring on base
+      const ringColor = status === 'blocked' ? 0xef4444 : (status === 'alert' ? 0xf59e0b : 0x10b981);
+      const ringGeo = new THREE.RingGeometry(1.28, 1.48, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: ringColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: status === 'normal' ? 0.45 : 0.92
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.16;
+      group.add(ring);
+
+      // 4. Elevated status beacon for alert/blocked
+      let beacon = null;
+      if (status === 'blocked' || status === 'alert') {
+        const bGeo = new THREE.OctahedronGeometry(0.24, 0);
+        const bMat = new THREE.MeshStandardMaterial({
+          color: ringColor,
+          emissive: ringColor,
+          emissiveIntensity: 0.55,
+          roughness: 0.2
+        });
+        beacon = new THREE.Mesh(bGeo, bMat);
+        beacon.position.set(0.85, 0.55 + bodyH, 0.85);
+        group.add(beacon);
+      }
+
+      // 5. Vertical leader stem anchoring the HTML label card to the 3D node
+      const stemH = 0.95;
+      const stemGeo = new THREE.CylinderGeometry(0.025, 0.025, stemH, 8);
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: status === 'blocked' ? 0xef4444 : (isDark ? 0x64748b : 0x94a3b8),
+        transparent: true,
+        opacity: 0.72
+      });
+      const stem = new THREE.Mesh(stemGeo, stemMat);
+      stem.position.y = 0.33 + bodyH + stemH / 2;
+      group.add(stem);
+
+      const stemTopY = 0.33 + bodyH + stemH;
+
+      // 6. Crisp Projected HTML Label Card (100% clickable!)
+      const card = document.createElement('div');
+      card.className = `node-label-card ${status === 'blocked' ? 'status-blocked pulse-blocked' : (status === 'alert' ? 'status-alert' : '')}`;
+      card.dataset.nodeId = n.id;
+
+      const aiBadgeText = n.aiMode === 'ai' ? 'AI独立' : (n.aiMode === 'hybrid' ? '人机共做' : '人工主导');
+      const aiBadgeStyle = n.aiMode === 'ai'
+        ? 'background:rgba(13,148,136,0.16);color:#0f766e;'
+        : (n.aiMode === 'hybrid' ? 'background:rgba(37,99,235,0.14);color:#1d4ed8;' : 'background:rgba(180,83,9,0.15);color:#b45309;');
+      const barColor = status === 'blocked' ? '#ef4444' : (status === 'alert' ? '#f59e0b' : '#10b981');
+
+      card.innerHTML = `
+        <div class="nl-head">
+          <span class="nl-dot" style="background:${deptColorHex}"></span>
+          <span title="${n.label}">${n.label}</span>
+        </div>
+        <div class="nl-meta">
+          <span class="nl-badge" style="${aiBadgeStyle}">${aiBadgeText}</span>
+          <span style="font-weight:700;color:${barColor}">${val}%</span>
+        </div>
+        <div class="nl-bar-wrap">
+          <div class="nl-bar-fill" style="width:${val}%;background:${barColor}"></div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectNode(n.id, true);
+      });
+      card.addEventListener('mouseenter', () => {
+        hoveredNodeId = n.id;
+        applyHighlightState();
+      });
+      card.addEventListener('mouseleave', () => {
+        hoveredNodeId = null;
+        applyHighlightState();
+      });
+
+      labelLayer.appendChild(card);
+      viewGroup.add(group);
+
+      return {
+        data: n,
+        group,
+        body,
+        ped,
+        ring,
+        beacon,
+        stem,
+        labelEl: card,
+        pos: pos.clone(),
+        stemTop: new THREE.Vector3(pos.x, stemTopY, pos.z),
+        baseColor
+      };
+    }
+
+    function createDirectedEdge(e) {
+      const fromNode = nodeMap.get(e.from);
+      const toNode = nodeMap.get(e.to);
+      if (!fromNode || !toNode) return null;
+
+      const p1 = fromNode.pos.clone();
+      const p2 = toNode.pos.clone();
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.1) return null;
+      dir.normalize();
+
+      // Start & end outside node pedestals
+      const start = p1.clone().addScaledVector(dir, 1.28);
+      const end = p2.clone().addScaledVector(dir, -1.42);
+      start.y = 0.32;
+      end.y = 0.32;
+
+      // Elevated gentle arc to avoid cutting through intermediate nodes
+      const mid = start.clone().lerp(end, 0.5);
+      const lift = Math.min(1.6, 0.35 + len * 0.06);
+      mid.y = 0.32 + lift;
+
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const layer = e.layer || 'business';
+      const colorHex = FLOW_LAYER_COLORS[layer] || FLOW_LAYER_COLORS.business;
+
+      const radius = layer === 'finance' ? 0.085 : (layer === 'exception' ? 0.075 : 0.065);
+      const tubeGeo = new THREE.TubeGeometry(curve, 24, radius, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.4,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.78
+      });
+      const tube = new THREE.Mesh(tubeGeo, tubeMat);
+      viewGroup.add(tube);
+
+      // 3D Directional Cone Arrowhead at end
+      const tangent = curve.getTangent(0.96).normalize();
+      const coneGeo = new THREE.ConeGeometry(0.22, 0.56, 12);
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.92
+      });
+      const arrow = new THREE.Mesh(coneGeo, coneMat);
+      arrow.position.copy(end);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      viewGroup.add(arrow);
+
+      return { data: e, tube, arrow, curve, layer, colorHex };
+    }
+
+    function clearView() {
+      stopFlowAnimation();
+      while (viewGroup.children.length > 0) {
+        const obj = viewGroup.children[0];
+        viewGroup.remove(obj);
+      }
+      labelLayer.innerHTML = '';
+      nodeMap.clear();
+      edgeList = [];
+      zoneLabels = [];
+      pickables = [];
+    }
+
+    function buildView(idx, keepSelection = false) {
+      currentViewIdx = idx;
+      const view = WF_DATA.views[idx];
+      if (!view) return;
+
+      clearView();
+      if (!keepSelection) {
+        selectedNodeId = null;
+        closeDrawer();
+      }
+
+      // 1. Spatial containers
+      buildSpatialContainers(view);
+
+      // 2. Nodes
+      const bounds = new THREE.Box3();
+      view.nodes.forEach((n, i) => {
+        const pos = computeNodePosition(view, n, i);
+        const rec = createNode3D(n, pos);
+        nodeMap.set(n.id, rec);
+        bounds.expandByPoint(pos);
+      });
+
+      // 3. Edges
+      (view.edges || []).forEach(e => {
+        const rec = createDirectedEdge(e);
+        if (rec) edgeList.push(rec);
+      });
+
+      // 4. Prepare Flows (auto-synthesize walkthrough flow if view has none!)
+      if (view.flows && view.flows.length > 0) {
+        currentFlowsList = view.flows;
+      } else {
+        const autoPath = view.nodes.map(n => n.id);
+        currentFlowsList = [{
+          id: 'auto_tour',
+          name: `全景巡检链（${view.nodes.length} 节点）`,
+          layer: 'business',
+          path: autoPath
+        }];
+      }
+      activeFlowIdx = 0;
+      renderFlowSelector();
+
+      // 5. Auto-fit camera center & zoom
+      const center = new THREE.Vector3();
+      bounds.getCenter(center);
+      const size = new THREE.Vector3();
+      bounds.getSize(size);
+      const maxSpan = Math.max(size.x, size.z, 12);
+      const fitZoom = Math.max(0.58, Math.min(1.18, 22 / (maxSpan + 7)));
+      setCameraGoal(0.32, 0.72, fitZoom, new THREE.Vector3(center.x, 0, center.z));
+
+      // 6. Update UI tabs, KPIs, Legend
+      renderViewTabs();
+      updateKPIBar(view);
+      renderLegend(view);
+      applyHighlightState();
+
+      if (keepSelection && selectedNodeId && nodeMap.has(selectedNodeId)) {
+        openDrawer(selectedNodeId);
+      }
+    }
+
+    // =========================================================================
+    // 5. HIGHLIGHTING, FILTERING & LINEAGE
+    // =========================================================================
+    function getNeighbors(nodeId) {
+      const upstream = new Set();
+      const downstream = new Set();
+      edgeList.forEach(e => {
+        if (e.data.to === nodeId) upstream.add(e.data.from);
+        if (e.data.from === nodeId) downstream.add(e.data.to);
+      });
+      return { upstream, downstream };
+    }
+
+    function applyHighlightState() {
+      const focusId = hoveredNodeId || selectedNodeId;
+      const neighbors = focusId ? getNeighbors(focusId) : null;
+
+      nodeMap.forEach((rec, id) => {
+        const st = getEffectiveStatus(rec.data);
+        let visibleByFilter = true;
+        if (onlyBottleneck && st === 'normal') visibleByFilter = false;
+
+        let isFocused = true;
+        if (focusId) {
+          isFocused = (id === focusId) || neighbors.upstream.has(id) || neighbors.downstream.has(id);
+        }
+
+        const dimmed = !visibleByFilter || !isFocused;
+        rec.body.material.opacity = dimmed ? 0.22 : 1.0;
+        rec.body.material.transparent = dimmed;
+        rec.ped.material.opacity = dimmed ? 0.25 : 1.0;
+        rec.ped.material.transparent = dimmed;
+        rec.ring.material.opacity = dimmed ? 0.12 : (st === 'normal' ? 0.48 : 0.92);
+
+        rec.labelEl.classList.toggle('dimmed', dimmed);
+        rec.labelEl.classList.toggle('selected', id === selectedNodeId);
+      });
+
+      edgeList.forEach(e => {
+        const layerMatch = (activeLayer === 'all') || (e.layer === activeLayer);
+        let focusMatch = true;
+        if (focusId) {
+          focusMatch = (e.data.from === focusId || e.data.to === focusId);
+        }
+        if (onlyBottleneck) {
+          const s1 = getEffectiveStatus(nodeMap.get(e.data.from).data);
+          const s2 = getEffectiveStatus(nodeMap.get(e.data.to).data);
+          if (s1 === 'normal' && s2 === 'normal') focusMatch = false;
+        }
+        const show = layerMatch && focusMatch;
+        e.tube.visible = layerMatch;
+        e.arrow.visible = layerMatch;
+        e.tube.material.opacity = show ? 0.85 : 0.12;
+        e.arrow.material.opacity = show ? 0.95 : 0.15;
+      });
+    }
+
+    // =========================================================================
+    // 6. FLOW ANIMATION ENGINE (Fixed reset & works on all 7 views)
+    // =========================================================================
+    function startFlowAnimation() {
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || !flow.path || flow.path.length < 2) return;
+
+      stopFlowAnimation();
+      isPlayingFlow = true;
+      flowAnimProgress = 0;
+
+      document.getElementById('play-icon').textContent = '■';
+      document.getElementById('play-text').textContent = '停止演示';
+
+      // Build glowing 3D particle
+      const pGeo = new THREE.SphereGeometry(0.36, 16, 16);
+      const colorHex = FLOW_LAYER_COLORS[flow.layer] || 0x38bdf8;
+      const pMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: colorHex,
+        emissiveIntensity: 1.2,
+        roughness: 0.1
+      });
+      flowParticle = new THREE.Mesh(pGeo, pMat);
+      viewGroup.add(flowParticle);
+      showToast(`正在演示：${flow.name}`);
+    }
+
+    function stopFlowAnimation() {
+      isPlayingFlow = false;
+      if (flowParticle) {
+        viewGroup.remove(flowParticle);
+        flowParticle = null;
+      }
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '演示数据链';
+    }
+
+    function tickFlowAnimation(dt) {
+      if (!isPlayingFlow || !flowParticle) return;
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || flow.path.length < 2) return;
+
+      const segments = flow.path.length - 1;
+      flowAnimProgress += dt * 0.58; // smooth steady pace
+      if (flowAnimProgress >= segments) flowAnimProgress = 0;
+
+      const segIdx = Math.floor(flowAnimProgress);
+      const t = flowAnimProgress - segIdx;
+      const nA = nodeMap.get(flow.path[segIdx]);
+      const nB = nodeMap.get(flow.path[segIdx + 1]);
+      if (!nA || !nB) return;
+
+      const p1 = nA.pos.clone().setY(0.55);
+      const p2 = nB.pos.clone().setY(0.55);
+      const mid = p1.clone().lerp(p2, 0.5);
+      mid.y = 1.65;
+      const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      const pt = curve.getPoint(t);
+      flowParticle.position.copy(pt);
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING (Tabs, KPIs, Drawer, Legend, Presentation)
+    // =========================================================================
+    function renderViewTabs() {
+      const nav = document.getElementById('view-tabs');
+      nav.innerHTML = '';
+      WF_DATA.views.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.className = `view-tab px-3 py-1.5 rounded-lg text-xs font-bold ${i === currentViewIdx ? 'active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`;
+        btn.textContent = v.label || v.id;
+        btn.addEventListener('click', () => buildView(i));
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderFlowSelector() {
+      const sel = document.getElementById('flow-selector');
+      sel.innerHTML = '';
+      currentFlowsList.forEach((fl, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = fl.name;
+        sel.appendChild(opt);
+      });
+      sel.value = activeFlowIdx;
+    }
+
+    function updateKPIBar(view) {
+      const nodes = view.nodes || [];
+      const total = nodes.length;
+      let alerts = 0;
+      let sumVal = 0;
+      let aiCount = 0;
+      nodes.forEach(n => {
+        const st = getEffectiveStatus(n);
+        if (st === 'blocked' || st === 'alert') alerts++;
+        sumVal += getEffectiveValue(n);
+        if (n.aiMode === 'ai' || n.aiMode === 'hybrid') aiCount++;
+      });
+      const avgVal = total ? Math.round(sumVal / total) : 0;
+      const aiPct = total ? Math.round((aiCount / total) * 100) : 0;
+
+      document.getElementById('kpi-nodes').textContent = total;
+      document.getElementById('kpi-alerts').textContent = alerts;
+      document.getElementById('kpi-progress').textContent = `${avgVal}%`;
+      document.getElementById('kpi-ai').textContent = `${aiPct}%`;
+      updateDemoKpi();
+    }
+
+    function renderLegend(view) {
+      const wrap = document.getElementById('legend-depts');
+      wrap.innerHTML = '';
+      const depts = [...new Set((view.nodes || []).map(n => n.dept).filter(Boolean))];
+      depts.forEach(d => {
+        const span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10.5px] font-medium';
+        span.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${getDeptColor(d)}"></span>${d}`;
+        wrap.appendChild(span);
+      });
+    }
+
+    function selectNode(nodeId, focusCamera = false) {
+      if (!nodeMap.has(nodeId)) return;
+      selectedNodeId = nodeId;
+      applyHighlightState();
+      openDrawer(nodeId);
+      if (focusCamera) {
+        const rec = nodeMap.get(nodeId);
+        setCameraGoal(null, null, Math.max(camState.goalZoom, 1.05), rec.pos);
+      }
+    }
+
+    function openDrawer(nodeId) {
+      const rec = nodeMap.get(nodeId);
+      if (!rec) return;
+      const n = rec.data;
+      const st = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+      const deptColor = n.color || getDeptColor(n.dept);
+
+      const dDept = document.getElementById('d-dept');
+      dDept.textContent = n.dept || '通用';
+      dDept.style.background = deptColor;
+
+      const dStatus = document.getElementById('d-status');
+      if (st === 'blocked') {
+        dStatus.textContent = '🔴 关键阻塞';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
+      } else if (st === 'alert') {
+        dStatus.textContent = '🟠 效率预警';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+      } else {
+        dStatus.textContent = '🟢 运行健康';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+      }
+
+      const dAiTag = document.getElementById('d-ai-tag');
+      dAiTag.textContent = n.aiMode === 'ai' ? 'AI 可独立完成' : (n.aiMode === 'hybrid' ? '人机共做' : '必须人做');
+
+      document.getElementById('d-title').textContent = n.label;
+      document.getElementById('d-sub').textContent = n.sub || '';
+      document.getElementById('d-progress-val').textContent = `${val}%`;
+      const bar = document.getElementById('d-progress-bar');
+      bar.style.width = `${val}%`;
+      bar.style.background = st === 'blocked' ? '#ef4444' : (st === 'alert' ? '#f59e0b' : '#10b981');
+
+      const delta = (typeof n.toBeValue === 'number' && typeof n.value === 'number') ? (n.toBeValue - n.value) : 18;
+      document.getElementById('d-kpi-note').textContent = simMode === 'tobe'
+        ? `较现状提升 +${delta}%，已解除原流程卡点`
+        : `引入 AI 协同后预计可提升至 ${Math.min(98, val + delta)}%`;
+
+      document.getElementById('d-desc').textContent = n.desc || '该业务节点承担对应部门的标准职责与数据流转。';
+      document.getElementById('d-pain').textContent = n.pain || '当前运行平稳，建议保持数字化巡检。';
+      document.getElementById('d-ai-desc').textContent = n.aiDesc || '结合 FDE 诊断结论推进人机协同。';
+
+      const { upstream, downstream } = getNeighbors(nodeId);
+      const renderChips = (elId, idSet) => {
+        const box = document.getElementById(elId);
+        box.innerHTML = '';
+        if (idSet.size === 0) {
+          box.innerHTML = '<span class="text-xs text-slate-400">无直接关联节点</span>';
+          return;
+        }
+        idSet.forEach(nid => {
+          const target = nodeMap.get(nid);
+          if (!target) return;
+          const b = document.createElement('button');
+          b.className = 'px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-sky-900/50 text-xs font-semibold transition border border-slate-200 dark:border-slate-700';
+          b.textContent = target.data.label;
+          b.addEventListener('click', () => selectNode(nid, true));
+          box.appendChild(b);
+        });
+      };
+      renderChips('d-upstream', upstream);
+      renderChips('d-downstream', downstream);
+
+      renderDrawerFdeRoles(n);
+
+      document.getElementById('detail-drawer').classList.remove('translate-x-[120%]');
+    }
+
+    function getMatchingRolesForNode(node) {
+      if (node.roleRef) {
+        const exact = FDE_ROLES_DB.filter(r => r.id === node.roleRef);
+        if (exact.length) return exact;
+      }
+      const byLink = FDE_ROLES_DB.filter(r => (r.linkedNodes || []).includes(node.id));
+      if (byLink.length) return byLink;
+      const byDept = FDE_ROLES_DB.filter(r => r.dept === node.dept || (node.dept && r.dept.includes(node.dept.replace('部', ''))));
+      return byDept.length ? byDept : [FDE_ROLES_DB[0]];
+    }
+
+    function renderDrawerFdeRoles(node, activeRoleIdx = 0) {
+      const roles = getMatchingRolesForNode(node);
+      const countEl = document.getElementById('d-role-count');
+      const tabsEl = document.getElementById('d-role-tabs');
+      const cardsEl = document.getElementById('d-role-cards');
+
+      countEl.textContent = `${roles.length} 个关联岗位`;
+      tabsEl.innerHTML = '';
+      const safeIdx = Math.min(activeRoleIdx, roles.length - 1);
+
+      roles.forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition border ${
+          idx === safeIdx
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        btn.textContent = r.role;
+        btn.addEventListener('click', () => renderDrawerFdeRoles(node, idx));
+        tabsEl.appendChild(btn);
+      });
+
+      const activeRole = roles[safeIdx];
+      cardsEl.innerHTML = '';
+      if (!activeRole) return;
+
+      activeRole.scenarios.forEach((sc) => {
+        const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white/90 dark:bg-slate-800/70 p-3.5 space-y-2.5 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold text-[13px] leading-snug text-slate-900 dark:text-white">${sc.title}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-sc-id="${sc.id}" class="btn-cycle-verify px-2 py-0.5 rounded-full text-[10.5px] font-bold cursor-pointer transition hover:opacity-80 ${vst.cls}" title="点击切换现场调研核实状态">
+                ${vst.label}
+              </button>
+              <button class="btn-drawer-a4 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition" title="导出该岗位 A4 打印/PDF 现场调研对比表">
+                🖨 A4表
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60">
+              <div class="font-bold text-slate-500 dark:text-slate-400 text-[11px] mb-1">📥 输入材料（真实文件/单据）</div>
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">${x}</span>`).join('')}</div>
+            </div>
+
+            <div class="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300 text-[11px] mb-1">⚙️ 关键判断与决策分析</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">
+                ${sc.decisions.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60">
+              <div class="font-bold text-emerald-700 dark:text-emerald-300 text-[11px] mb-1">📤 输出交付物 → 下游去向</div>
+              <div class="flex flex-wrap gap-1 mb-1">${sc.outputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium">${x}</span>`).join('')}</div>
+              <div class="text-[11px] text-emerald-800 dark:text-emerald-300"><strong>流向：</strong>${sc.downstream}</div>
+            </div>
+
+            ${sc.localContext ? `<div class="p-2 rounded-lg bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/60">
+              <div class="font-bold text-rose-700 dark:text-rose-300 text-[11px] mb-0.5">📍 区域中小型机构专项约束（一人多岗/轻IT/兼职助教/多品牌器材）</div>
+              <div class="text-[11.5px] text-rose-950 dark:text-rose-100 leading-relaxed">${sc.localContext}</div>
+            </div>` : ''}
+
+            <div class="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60">
+              <div class="font-bold text-amber-800 dark:text-amber-300 text-[11px] mb-0.5">✨ 潜在 AI 切入点</div>
+              <div class="text-[11.5px] text-slate-800 dark:text-slate-100 leading-relaxed">${sc.aiHook}</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1 pt-1 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-700/70">
+              <div><strong class="text-slate-800 dark:text-slate-100">👤 人负责：</strong>${sc.humanRole}</div>
+              <div><strong class="text-blue-700 dark:text-sky-300">🤖 AI负责：</strong>${sc.aiRole}</div>
+              <div><strong class="text-emerald-700 dark:text-emerald-300">🔄 一线反馈：</strong>${sc.feedback}</div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.btn-cycle-verify').addEventListener('click', () => {
+          sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+          renderDrawerFdeRoles(node, safeIdx);
+          updateDemoKpi();
+          showToast(`已更新「${sc.title}」状态为：${VERIFY_STATES[sc.verifyStatus].label}`);
+        });
+        card.querySelector('.btn-drawer-a4').addEventListener('click', () => {
+          exportRoleSurveyHTML([{ roleObj: activeRole, scenario: sc }], `${activeRole.dept}_${activeRole.role}_FDE现场调研表.html`);
+        });
+        cardsEl.appendChild(card);
+      });
+    }
+
+    function updateDemoKpi() {
+      let demoCount = 0;
+      FDE_ROLES_DB.forEach(r => r.scenarios.forEach(s => { if (s.verifyStatus === 'demo') demoCount++; }));
+      const el = document.getElementById('kpi-demo');
+      if (el) el.textContent = demoCount;
+    }
+
+    function closeDrawer() {
+      document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      selectedNodeId = null;
+      applyHighlightState();
+    }
+
+    // =========================================================================
+    // 8. PRESENTATION / STORYBOARD MODE
+    // =========================================================================
+    function enterPresentation(stepIdx = 0) {
+      isPresenting = true;
+      document.body.classList.add('presentation-mode');
+      document.getElementById('presentation-bar').classList.remove('hidden');
+      document.getElementById('present-text').textContent = '演示中';
+      closeDrawer();
+      goToPresStep(stepIdx);
+    }
+
+    function exitPresentation() {
+      isPresenting = false;
+      document.body.classList.remove('presentation-mode');
+      document.getElementById('presentation-bar').classList.add('hidden');
+      document.getElementById('present-text').textContent = '演示模式';
+      stopFlowAnimation();
+    }
+
+    function goToPresStep(idx) {
+      presStep = (idx + STORYBOARD.length) % STORYBOARD.length;
+      const step = STORYBOARD[presStep];
+
+      // Switch mode if needed
+      if (step.mode && step.mode !== simMode) {
+        setSimMode(step.mode, false);
+      }
+      // Switch view
+      const vIdx = WF_DATA.views.findIndex(v => v.id === step.viewId);
+      if (vIdx >= 0) {
+        buildView(vIdx, false);
+      }
+
+      // Focus node & start flow
+      if (step.focusNode && nodeMap.has(step.focusNode)) {
+        const rec = nodeMap.get(step.focusNode);
+        selectedNodeId = step.focusNode;
+        applyHighlightState();
+        setCameraGoal(0.32, 0.72, 1.05, rec.pos);
+        if (step.openDrawer) openDrawer(step.focusNode);
+        else document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      }
+      if (typeof step.flowIdx === 'number' && currentFlowsList[step.flowIdx]) {
+        activeFlowIdx = step.flowIdx;
+        document.getElementById('flow-selector').value = activeFlowIdx;
+        startFlowAnimation();
+      }
+
+      // Update storyboard card
+      const viewObj = WF_DATA.views[currentViewIdx];
+      document.getElementById('pres-step-badge').textContent = `第 ${presStep + 1} / ${STORYBOARD.length} 讲`;
+      document.getElementById('pres-view-tag').textContent = viewObj ? viewObj.label : '';
+      document.getElementById('pres-title').textContent = step.title;
+      document.getElementById('pres-narration').textContent = step.narration;
+
+      const dots = document.getElementById('pres-dots');
+      dots.innerHTML = '';
+      STORYBOARD.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = `h-2 rounded-full transition-all ${i === presStep ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300 dark:bg-slate-600 hover:bg-blue-400'}`;
+        d.title = `第 ${i + 1} 讲`;
+        d.addEventListener('click', () => goToPresStep(i));
+        dots.appendChild(d);
+      });
+    }
+
+    // =========================================================================
+    // 9. POINTER CONTROLS (FIXED CAMERA-RELATIVE PANNING + RAYCASTING)
+    // =========================================================================
+    let pointerMode = null; // 'orbit' | 'pan'
+    let prevX = 0, prevY = 0;
+    let downX = 0, downY = 0;
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = prevX = e.clientX;
+      downY = prevY = e.clientY;
+      if (e.button === 2 || e.button === 1 || e.shiftKey) {
+        pointerMode = 'pan';
+      } else {
+        pointerMode = 'orbit';
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerMode) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      if (pointerMode === 'orbit') {
+        camState.goalYaw -= dx * 0.0065;
+        camState.goalPitch = Math.max(0.24, Math.min(1.48, camState.goalPitch + dy * 0.0065));
+      } else if (pointerMode === 'pan') {
+        // Camera-relative ground-plane panning (fixes original hardcoded vector bug!)
+        const right = new THREE.Vector3();
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 0.0001) {
+          forward.set(-Math.sin(camState.yaw), 0, -Math.cos(camState.yaw));
+        }
+        forward.normalize();
+        right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+        const panSpeed = (frustumSize / camState.zoom) / window.innerHeight * 1.15;
+        camState.goalTarget.addScaledVector(right, -dx * panSpeed);
+        camState.goalTarget.addScaledVector(forward, dy * panSpeed);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerMode) return;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      pointerMode = null;
+      if (moved < 5 && e.target === renderer.domElement) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(pickables, false);
+        if (hits.length > 0 && hits[0].object.userData.nodeId) {
+          selectNode(hits[0].object.userData.nodeId, false);
+        } else if (!isPresenting) {
+          closeDrawer();
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.91 : 1.10;
+      setCameraGoal(null, null, camState.goalZoom * factor, null);
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. PROJECTION & ANIMATION LOOP (Zero-Truncation Crisp Labels)
+    // =========================================================================
+    const tmpVec = new THREE.Vector3();
+    let lastTime = performance.now();
+
+    const leaderSvg = document.getElementById('leader-svg');
+    function projectLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isCompact = camState.zoom < 0.62;
+      const items = [];
+
+      nodeMap.forEach((rec) => {
+        tmpVec.copy(rec.stemTop).project(camera);
+        const ax = (tmpVec.x * 0.5 + 0.5) * w;
+        const ay = (-tmpVec.y * 0.5 + 0.5) * h;
+
+        if (tmpVec.z > 1 || ax < -140 || ax > w + 140 || ay < -90 || ay > h + 90) {
+          rec.labelEl.style.display = 'none';
+          return;
+        }
+        rec.labelEl.style.display = 'block';
+        rec.labelEl.classList.toggle('compact', isCompact);
+        const cw = rec.labelEl.offsetWidth || 108;
+        const ch = rec.labelEl.offsetHeight || 44;
+        items.push({
+          rec,
+          ax,
+          ay,
+          x: ax,
+          y: ay - 6,
+          w: cw + 8,
+          h: ch + 6,
+          z: tmpVec.z
+        });
+      });
+
+      // Fast iterative screen-space collision avoidance (guarantees zero card overlap!)
+      for (let iter = 0; iter < 5; iter++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minX = (a.w + b.w) * 0.5;
+            const minY = (a.h + b.h) * 0.5;
+            if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
+              const overlapX = minX - Math.abs(dx);
+              const overlapY = minY - Math.abs(dy);
+              if (overlapY <= overlapX) {
+                const push = overlapY * 0.52;
+                if (dy >= 0) { a.y -= push; b.y += push; }
+                else { a.y += push; b.y -= push; }
+              } else {
+                const push = overlapX * 0.52;
+                if (dx >= 0) { a.x -= push; b.x += push; }
+                else { a.x += push; b.x -= push; }
+              }
+            }
+          }
+        }
+      }
+
+      // Render cards + crisp SVG leader connectors from card bottom to 3D stem top
+      let svgLines = '';
+      const strokeCol = isDark ? 'rgba(148,163,184,0.48)' : 'rgba(100,116,139,0.45)';
+      items.forEach((it) => {
+        // Keep cards below top header bar
+        it.y = Math.max(145, Math.min(h - 24, it.y));
+        it.rec.labelEl.style.left = `${it.x}px`;
+        it.rec.labelEl.style.top = `${it.y}px`;
+        it.rec.labelEl.style.zIndex = Math.round((1 - it.z) * 40) + 6;
+        const dist = Math.hypot(it.x - it.ax, it.y - it.ay);
+        if (dist > 4 && !it.rec.labelEl.classList.contains('dimmed')) {
+          svgLines += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${it.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.6" fill="${strokeCol}"/>`;
+        }
+      });
+      leaderSvg.innerHTML = svgLines;
+
+      zoneLabels.forEach((zl) => {
+        tmpVec.copy(zl.pos).project(camera);
+        const sx = (tmpVec.x * 0.5 + 0.5) * w;
+        const sy = (-tmpVec.y * 0.5 + 0.5) * h;
+        if (tmpVec.z > 1) {
+          zl.el.style.display = 'none';
+        } else {
+          zl.el.style.display = 'block';
+          zl.el.style.left = `${sx}px`;
+          zl.el.style.top = `${sy}px`;
+        }
+      });
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth camera interpolation
+      const lerpFactor = 1 - Math.exp(-dt * 9);
+      camState.yaw += (camState.goalYaw - camState.yaw) * lerpFactor;
+      camState.pitch += (camState.goalPitch - camState.pitch) * lerpFactor;
+      camState.zoom += (camState.goalZoom - camState.zoom) * lerpFactor;
+      camState.target.lerp(camState.goalTarget, lerpFactor);
+      updateCameraImmediate();
+
+      // Pulse beacons for blocked/alert nodes
+      const tSec = now * 0.003;
+      nodeMap.forEach((rec) => {
+        if (rec.beacon) {
+          rec.beacon.rotation.y += dt * 2.2;
+          rec.beacon.position.y = rec.stemTop.y - 0.85 + Math.sin(tSec * 1.4) * 0.10;
+        }
+      });
+
+      tickFlowAnimation(dt);
+      renderer.render(scene, camera);
+      projectLabels();
+    }
+
+    window.addEventListener('resize', () => {
+      const asp = window.innerWidth / window.innerHeight;
+      camera.left = (-frustumSize * asp) / 2;
+      camera.right = (frustumSize * asp) / 2;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. CONTROLS, THEME, IMPORT/EXPORT & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+    }
+
+    function setSimMode(mode, rebuild = true) {
+      simMode = mode;
+      const btnAsIs = document.getElementById('btn-asis');
+      const btnToBe = document.getElementById('btn-tobe');
+      const badge = document.getElementById('state-badge');
+
+      if (mode === 'asis') {
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+        btnToBe.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = '现状诊断 As-Is';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+      } else {
+        btnToBe.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = 'AI 升级目标态 To-Be';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+      }
+      if (rebuild) buildView(currentViewIdx, true);
+    }
+
+    document.getElementById('btn-asis').addEventListener('click', () => {
+      setSimMode('asis', true);
+      showToast('已切换至：现状诊断 As-Is');
+    });
+    document.getElementById('btn-tobe').addEventListener('click', () => {
+      setSimMode('tobe', true);
+      showToast('已切换至：AI 升级目标态 To-Be');
+    });
+
+    document.getElementById('btn-play-flow').addEventListener('click', () => {
+      if (isPlayingFlow) stopFlowAnimation();
+      else startFlowAnimation();
+    });
+
+    document.getElementById('flow-selector').addEventListener('change', (e) => {
+      activeFlowIdx = parseInt(e.target.value, 10) || 0;
+      if (isPlayingFlow) startFlowAnimation();
+    });
+
+    // Layer filters
+    document.querySelectorAll('#filter-bar button[data-layer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLayer = btn.dataset.layer;
+        document.querySelectorAll('#filter-bar button[data-layer]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyHighlightState();
+      });
+    });
+
+    function toggleOnlyBottleneck() {
+      onlyBottleneck = !onlyBottleneck;
+      document.getElementById('btn-only-bottleneck').classList.toggle('active', onlyBottleneck);
+      applyHighlightState();
+      showToast(onlyBottleneck ? '已聚焦：仅显示瓶颈与预警节点' : '已恢复显示全部节点');
+    }
+    document.getElementById('btn-only-bottleneck').addEventListener('click', toggleOnlyBottleneck);
+    document.getElementById('kpi-bottleneck-btn').addEventListener('click', toggleOnlyBottleneck);
+
+    // Theme toggle
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      isDark = !isDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('btn-theme').textContent = isDark ? '☀ 浅色' : '🌙 深色';
+      rebuildGrid();
+      buildView(currentViewIdx, true);
+    });
+
+    // Fullscreen
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => showToast('当前预览窗口不支持全屏'));
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Camera presets
+    document.getElementById('cam-iso').addEventListener('click', () => setCameraGoal(0.32, 0.72, null, null));
+    document.getElementById('cam-top').addEventListener('click', () => setCameraGoal(0, 1.46, null, null));
+    document.getElementById('cam-low').addEventListener('click', () => setCameraGoal(Math.PI / 4, 0.36, null, null));
+    document.getElementById('cam-zoom-in').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 1.18, null));
+    document.getElementById('cam-zoom-out').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 0.85, null));
+    document.getElementById('cam-reset').addEventListener('click', () => buildView(currentViewIdx, false));
+
+    // Drawer & Legend
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      const body = document.getElementById('legend-body');
+      const btn = document.getElementById('btn-toggle-legend');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? '展开' : '收起';
+    });
+
+    // Presentation controls
+    document.getElementById('btn-present').addEventListener('click', () => {
+      if (isPresenting) exitPresentation();
+      else enterPresentation(0);
+    });
+    document.getElementById('btn-exit-present').addEventListener('click', exitPresentation);
+    document.getElementById('pres-prev').addEventListener('click', () => goToPresStep(presStep - 1));
+    document.getElementById('pres-next').addEventListener('click', () => goToPresStep(presStep + 1));
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'p' || e.key === 'P') {
+        if (isPresenting) exitPresentation();
+        else enterPresentation(0);
+      } else if (e.key === 'Escape') {
+        if (isPresenting) exitPresentation();
+        else closeDrawer();
+      } else if (isPresenting && e.key === 'ArrowRight') {
+        goToPresStep(presStep + 1);
+      } else if (isPresenting && e.key === 'ArrowLeft') {
+        goToPresStep(presStep - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (isPlayingFlow) stopFlowAnimation();
+        else startFlowAnimation();
+      }
+    });
+
+    // Import / Export Modal (supports extracting WF_DATA from original HTML or JSON!)
+    const importModal = document.getElementById('import-modal');
+    document.getElementById('btn-import').addEventListener('click', () => {
+      importModal.classList.remove('hidden');
+      importModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-import').addEventListener('click', () => {
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          let parsed = null;
+          if (file.name.endsWith('.json')) {
+            parsed = JSON.parse(text);
+          } else {
+            // Extract WF_DATA JSON block from original HTML
+            const match = text.match(/WF_DATA\s*=\s*(\{[\s\S]*?\})\s*;\s*(?:const|let|var|WF_OPTS|\/\*|\n)/);
+            if (match && match[1]) {
+              parsed = JSON.parse(match[1]);
+            }
+          }
+          if (!parsed || !Array.isArray(parsed.views)) {
+            showToast('未识别到有效的 WF_DATA.views 数据结构');
+            return;
+          }
+          // Normalize imported nodes for v2.0 engine
+          parsed.views.forEach(v => {
+            v.nodes = (v.nodes || []).map(n => ({
+              ...n,
+              dept: n.dept || n.group || '业务节点',
+              status: n.status || (n.alert ? 'alert' : (n.blocked ? 'blocked' : 'normal')),
+              value: typeof n.value === 'number' ? Math.round(n.value <= 1 ? n.value * 100 : n.value) : 75,
+              aiMode: n.aiMode || 'hybrid'
+            }));
+          });
+          WF_DATA = parsed;
+          document.getElementById('app-title').textContent = parsed.meta?.title || '导入的企业运行态视图';
+          importModal.classList.add('hidden');
+          importModal.classList.remove('flex');
+          buildView(0, false);
+          showToast(`成功导入 ${parsed.views.length} 个视图数据！`);
+        } catch (err) {
+          showToast('解析失败：请确认文件包含合法的 WF_DATA JSON');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(WF_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'WF_DATA_v2_baseline.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出当前 7 视图 JSON 基准');
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+      document.getElementById('app-title').textContent = WF_DATA.meta.title;
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+      buildView(0, false);
+      showToast('已恢复内置 7 视图基准数据');
+    });
+
+    // =========================================================================
+    // 11B. FULL-FACTORY ROLE DIAGNOSTIC MATRIX MODAL
+    // =========================================================================
+    let matrixDeptFilter = 'all';
+    let matrixStatusFilter = 'all';
+    const matrixModal = document.getElementById('matrix-modal');
+
+    function openMatrixModal(defaultStatus = 'all') {
+      matrixStatusFilter = defaultStatus;
+      document.getElementById('matrix-status-filter').value = defaultStatus;
+      renderMatrixFilters();
+      renderMatrixTable();
+      matrixModal.classList.remove('hidden');
+      matrixModal.classList.add('flex');
+    }
+
+    function closeMatrixModal() {
+      matrixModal.classList.add('hidden');
+      matrixModal.classList.remove('flex');
+    }
+
+    function renderMatrixFilters() {
+      const wrap = document.getElementById('matrix-dept-filters');
+      wrap.innerHTML = '';
+      const depts = ['all', ...new Set(FDE_ROLES_DB.map(r => r.dept))];
+      depts.forEach(d => {
+        const b = document.createElement('button');
+        b.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+          matrixDeptFilter === d
+            ? 'bg-indigo-600 text-white'
+            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        b.textContent = d === 'all' ? '全部部门' : d;
+        b.addEventListener('click', () => {
+          matrixDeptFilter = d;
+          renderMatrixFilters();
+          renderMatrixTable();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrix-tbody');
+      tbody.innerHTML = '';
+      let count = 0;
+
+      FDE_ROLES_DB.forEach(r => {
+        if (matrixDeptFilter !== 'all' && r.dept !== matrixDeptFilter) return;
+        r.scenarios.forEach(sc => {
+          if (matrixStatusFilter !== 'all' && sc.verifyStatus !== matrixStatusFilter) return;
+          count++;
+          const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition align-top';
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 min-w-[140px]">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white mb-1" style="background:${getDeptColor(r.dept)}">${r.dept}</span>
+              <div>
+                <button class="btn-jump-role font-extrabold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-sky-400 text-left underline-offset-2 hover:underline">${r.role}</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${sc.title}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[155px]">
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">${x}</span>`).join('')}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <ul class="list-disc pl-3.5 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">${sc.decisions.map(x => `<li>${x}</li>`).join('')}</ul>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[170px]">
+              <div class="font-semibold text-emerald-700 dark:text-emerald-300 text-[11.5px]">${sc.outputs.join(' / ')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">→ ${sc.downstream}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <div class="text-[11.5px] font-medium text-indigo-700 dark:text-sky-300">${sc.aiHook}</div>
+              <div class="text-[10.5px] text-slate-500 mt-1">人审：${sc.humanRole}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+              <button class="btn-tbl-verify px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${vst.cls}" title="点击切换核实状态">${vst.label}</button>
+            </td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+              <button class="btn-tbl-a4 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition cursor-pointer" title="导出适合 A4 打印/另存 PDF 的现场调研对比填写表">🖨 导出A4表</button>
+            </td>
+          `;
+          tr.querySelector('.btn-tbl-verify').addEventListener('click', () => {
+            sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+            renderMatrixTable();
+            updateDemoKpi();
+          });
+          tr.querySelector('.btn-tbl-a4').addEventListener('click', () => {
+            exportRoleSurveyHTML([{ roleObj: r, scenario: sc }], `${r.dept}_${r.role}_FDE现场调研表.html`);
+          });
+          tr.querySelector('.btn-jump-role').addEventListener('click', () => {
+            closeMatrixModal();
+            const rdIdx = WF_DATA.views.findIndex(v => v.id === 'role_diag');
+            if (rdIdx >= 0) {
+              buildView(rdIdx, false);
+              const matchNode = WF_DATA.views[rdIdx].nodes.find(n => n.roleRef === r.id);
+              if (matchNode) selectNode(matchNode.id, true);
+            }
+          });
+          tbody.appendChild(tr);
+        });
+      });
+
+      document.getElementById('matrix-summary').textContent = `共 ${count} 项岗位 AI 场景`;
+    }
+
+    document.getElementById('btn-matrix').addEventListener('click', () => openMatrixModal('all'));
+    document.getElementById('kpi-demo-btn').addEventListener('click', () => openMatrixModal('demo'));
+    document.getElementById('btn-close-matrix').addEventListener('click', closeMatrixModal);
+    document.getElementById('matrix-status-filter').addEventListener('change', (e) => {
+      matrixStatusFilter = e.target.value;
+      renderMatrixTable();
+    });
+
+
+    // =========================================================================
+    // 11C. A4 PRINT-READY / PDF-EXPORTABLE FDE FIELD SURVEY HTML GENERATOR
+    // =========================================================================
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildSingleRoleSurveyPage(roleObj, sc, enterpriseTitle, pageIndex, totalPages) {
+      const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+      const inputsHtml = (sc.inputs || []).map((x, i) =>
+        `<div class="item-row"><span>${i + 1}. ${escHtml(x)}</span><span class="chk-mini">□属实 □偏差</span></div>`
+      ).join('');
+      const decisionsHtml = (sc.decisions || []).map((x, i) =>
+        `<div class="item-row"><span>${i + 1}. ${escHtml(x)}</span><span class="chk-mini">□属实 □偏差</span></div>`
+      ).join('');
+      const outputsHtml = (sc.outputs || []).map((x, i) =>
+        `<div class="item-row"><span>${i + 1}. ${escHtml(x)}</span><span class="chk-mini">□属实 □偏差</span></div>`
+      ).join('');
+
+      return `
+  <section class="a4-page">
+    <div class="doc-header">
+      <div>
+        <div class="doc-kicker">FDE 岗位业务一线调研核实对比表（打印 / 另存 PDF 专用）</div>
+        <h1 class="doc-title">${escHtml(enterpriseTitle)} · ${escHtml(roleObj.role)}</h1>
+      </div>
+      <div class="doc-badge">${escHtml(vst.label)}</div>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td class="lbl">所属部门</td><td class="val">${escHtml(roleObj.dept)}</td>
+        <td class="lbl">诊断岗位</td><td class="val"><strong>${escHtml(roleObj.role)}</strong></td>
+        <td class="lbl">调研日期</td><td class="val editable" contenteditable="true">2026年___月___日</td>
+      </tr>
+      <tr>
+        <td class="lbl">场景名称</td><td class="val" colspan="3"><strong>${escHtml(sc.title)}</strong></td>
+        <td class="lbl">受访人/工龄</td><td class="val editable" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td class="lbl">调研员</td><td class="val editable" contenteditable="true"></td>
+        <td class="lbl">复核状态</td>
+        <td class="val" colspan="3">□ 〔H〕待核实 &nbsp;&nbsp; □ ✓ 已核实为事实 &nbsp;&nbsp; □ ★ 列入一期Demo &nbsp;&nbsp; □ ✕ 减法剔除</td>
+      </tr>
+    </table>
+
+    ${sc.localContext ? `
+    <div class="local-box">
+      <strong>📍 本地化/行业经营背景条件（桌面预判）：</strong>${escHtml(sc.localContext)}
+      <div class="local-fill"><strong>现场补充修正：</strong><span class="editable-inline" contenteditable="true">（受访人可补充门店/车间/季节特有约束）</span></div>
+    </div>` : ''}
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width:13%">诊断维度</th>
+          <th style="width:45%">桌面推演基准（已填入，供现场逐项核对）</th>
+          <th style="width:42%">一线现场实访填写（差异修正 / 真实样例 / 耗时频次）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dim-cell"><strong>1. 输入材料</strong><div class="dim-sub">真实文件/单据</div></td>
+          <td class="base-cell">${inputsHtml}</td>
+          <td class="fill-cell editable" contenteditable="true">
+            <div class="hint">实际文件/表单名称与格式（纸质/微信/Excel/ERP）：</div>
+            <div class="blank-lines"></div>
+            <div class="hint">是否已取证脱敏样例：□ 是（编号：____） □ 否</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><strong>2. 决策分析</strong><div class="dim-sub">关键判断与规则</div></td>
+          <td class="base-cell">${decisionsHtml}</td>
+          <td class="fill-cell editable" contenteditable="true">
+            <div class="hint">一线真实判断依据与最卡顿步骤：</div>
+            <div class="blank-lines"></div>
+            <div class="hint">发生频次：□每日 □每周 □每月｜单次耗时：____分钟｜出错代价：__________</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><strong>3. 输出与下游</strong><div class="dim-sub">流转交付物</div></td>
+          <td class="base-cell">
+            ${outputsHtml}
+            <div class="downstream-line"><strong>下游去向：</strong>${escHtml(sc.downstream)}</div>
+          </td>
+          <td class="fill-cell editable" contenteditable="true">
+            <div class="hint">实际交付物形态及下游岗位真实承接情况：</div>
+            <div class="blank-lines"></div>
+            <div class="hint">下游是否真用该输出：□ 强依赖 □ 偶尔用 □ 仅留档</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><strong>4. AI 切入与人机分工</strong><div class="dim-sub">减法标准校验</div></td>
+          <td class="base-cell">
+            <div class="ai-hook"><strong>潜在AI切入点：</strong>${escHtml(sc.aiHook)}</div>
+            <div class="tri-row"><strong>👤 人负责：</strong>${escHtml(sc.humanRole)}</div>
+            <div class="tri-row"><strong>🤖 AI负责：</strong>${escHtml(sc.aiRole)}</div>
+            <div class="tri-row"><strong>🔄 反馈标尺：</strong>${escHtml(sc.feedback)}</div>
+          </td>
+          <td class="fill-cell editable" contenteditable="true">
+            <div class="hint"><strong>减法过滤器逐条核验：</strong></div>
+            <div class="chk-list">
+              <div>□ 输入是客户手里真实存在的文件</div>
+              <div>□ 判断过程有据可依（有规则/数据/历史）</div>
+              <div>□ 输出会继续向下游业务流转</div>
+              <div>□ 未对现场实物/手工动作强行硬包 AI</div>
+            </div>
+            <div class="hint" style="margin-top:4px;">一线最担心的问题/门槛：</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="sign-table">
+      <tr>
+        <td style="width:52%">
+          <strong>四源核实记录：</strong> □ 客户一线交流 &nbsp; □ 样例材料取证 &nbsp; □ 上下游流程核对 &nbsp; □ 行业案例对标<br/>
+          <strong>痛点打分（1-5分）：</strong> 频次 [ &nbsp; ] × 耗时 [ &nbsp; ] × 出错代价 [ &nbsp; ] = 总分 [ &nbsp;&nbsp; ]
+        </td>
+        <td style="width:48%">
+          <strong>现场调研结论：</strong> □ 强烈推荐 Demo &nbsp; □ 二期观察 &nbsp; □ 判定不做<br/>
+          <strong>调研员签字：</strong>____________ &nbsp; <strong>受访人确认：</strong>____________
+        </td>
+      </tr>
+    </table>
+
+    <div class="doc-footer">
+      <span>FDE 岗位优先诊断工作底稿 · 仅供内部调研与对比核实使用</span>
+      <span>第 ${pageIndex + 1} / ${totalPages} 页</span>
+    </div>
+  </section>`;
+    }
+
+    function exportRoleSurveyHTML(items, filename) {
+      if (!items || !items.length) {
+        showToast('当前筛选条件下没有可导出的岗位');
+        return;
+      }
+      const enterpriseTitle = (WF_DATA.meta && WF_DATA.meta.title) ? WF_DATA.meta.title.split('·')[0].trim() : '企业 FDE 岗位诊断';
+      const pagesHtml = items.map((it, idx) =>
+        buildSingleRoleSurveyPage(it.roleObj, it.scenario, enterpriseTitle, idx, items.length)
+      ).join('\n');
+
+      const docHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escHtml(filename.replace(/\.html$/, ''))}</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm 11mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 0 40px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .no-print {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .no-print-actions { display: flex; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print { background: #10b981; color: #fff; }
+    .btn-save { background: #3b82f6; color: #fff; }
+    .a4-page {
+      width: 210mm;
+      min-height: 296mm;
+      margin: 16px auto;
+      padding: 11mm 12mm;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+    }
+    .a4-page:last-child { page-break-after: auto; }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.2px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .doc-kicker { font-size: 10px; color: #475569; font-weight: 700; letter-spacing: 0.04em; }
+    .doc-title { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .doc-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.2px solid #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    .meta-table td { border: 1px solid #94a3b8; padding: 4.5px 7px; font-size: 11px; }
+    .meta-table .lbl { background: #f1f5f9; font-weight: 700; width: 12%; white-space: nowrap; }
+    .meta-table .val { width: 21%; }
+    .local-box {
+      border: 1px solid #fda4af;
+      background: #fff1f2;
+      border-radius: 4px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .local-fill { margin-top: 4px; padding-top: 4px; border-top: 1px dashed #fda4af; color: #475569; }
+    .compare-table th {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #1e293b;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .compare-table td { border: 1px solid #94a3b8; padding: 6.5px 8px; vertical-align: top; }
+    .dim-cell { background: #f8fafc; text-align: center; }
+    .dim-sub { font-size: 10px; color: #64748b; margin-top: 2px; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2.5px 0;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .chk-mini { white-space: nowrap; font-size: 10px; color: #334155; }
+    .downstream-line { margin-top: 5px; padding-top: 4px; border-top: 1px solid #e2e8f0; color: #0f766e; font-size: 11px; }
+    .ai-hook { background: #fffbeb; border: 1px solid #fcd34d; padding: 4px 6px; border-radius: 3px; margin-bottom: 5px; }
+    .tri-row { margin-top: 3px; font-size: 10.8px; }
+    .fill-cell { background: #ffffff; }
+    .hint { font-size: 10px; color: #64748b; margin-bottom: 3px; }
+    .blank-lines {
+      min-height: 44px;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-bottom: 6px;
+      background-image: repeating-linear-gradient(transparent, transparent 19px, #e2e8f0 20px);
+    }
+    .chk-list { font-size: 10.5px; line-height: 1.65; color: #1e293b; }
+    .sign-table td { border: 1px solid #94a3b8; padding: 6px 8px; font-size: 10.8px; line-height: 1.75; background: #f8fafc; }
+    .doc-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748b;
+    }
+    .editable:focus, .editable-inline:focus { outline: 1.5px solid #2563eb; background: #eff6ff; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .a4-page { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <div><strong>FDE 现场调研对比表（A4 适配 · 可直接在空白处电子填写，或点击右侧打印/另存为 PDF）</strong></div>
+    <div class="no-print-actions">
+      <button class="btn btn-print" onclick="window.print()">🖨 打印 / 另存为 PDF</button>
+      <button class="btn btn-save" onclick="saveFilledCopy()">💾 保存已填电子版</button>
+    </div>
+  </div>
+  ${pagesHtml}
+  <script>
+    function saveFilledCopy() {
+      const html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = document.title + '_已填记录.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename.replace(/[\\/:*?"<>|]/g, '_');
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 A4 调研表：${filename}（打开即可打印或另存 PDF）`);
+    }
+
+    document.getElementById('btn-export-all-a4').addEventListener('click', () => {
+      const batch = [];
+      FDE_ROLES_DB.forEach(r => {
+        if (matrixDeptFilter !== 'all' && r.dept !== matrixDeptFilter) return;
+        r.scenarios.forEach(sc => {
+          if (matrixStatusFilter !== 'all' && sc.verifyStatus !== matrixStatusFilter) return;
+          batch.push({ roleObj: r, scenario: sc });
+        });
+      });
+      const enterpriseTitle = (WF_DATA.meta && WF_DATA.meta.title) ? WF_DATA.meta.title.split('·')[0].trim() : '企业';
+      exportRoleSurveyHTML(batch, `${enterpriseTitle}_全岗位FDE现场调研表合集(${batch.length}岗).html`);
+    });
+
+    // =========================================================================
+    // 12. INITIALIZE
+    // =========================================================================
+    buildView(0, false);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 实战指导书 v2.0 · 团队版</title>
+<style>
+:root{
+  --paper:#F5F1E8; --ink:#2B2B2B; --gray:#6B6258; --accent:#9C5C38;
+  --line:#C9BFAE; --deep:#1F2329; --soft:#EDE7D9; --warn:#8C3A2B; --ok:#4A5D3A;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif CJK SC","Source Han Serif SC",serif;font-size:16px;line-height:1.9;}
+.wrap{max-width:1000px;margin:0 auto;padding:62px 42px 100px;}
+
+header{border-bottom:2px solid var(--deep);padding-bottom:28px;margin-bottom:10px;}
+.kicker{font-family:"Noto Sans CJK SC","Source Han Sans SC",sans-serif;font-size:11.5px;
+  letter-spacing:.24em;color:var(--accent);margin-bottom:18px;}
+h1{font-size:33px;line-height:1.34;margin:0 0 16px;font-weight:700;}
+.lead{font-size:16.5px;color:var(--gray);margin:0 0 24px;max-width:800px;}
+.docmeta{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);line-height:2;}
+.docmeta b{color:var(--ink);font-weight:500;}
+
+h2{font-size:20.5px;margin:58px 0 8px;font-weight:700;display:flex;align-items:baseline;gap:14px;}
+h2 .num{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;font-weight:400;color:var(--accent);
+  letter-spacing:.16em;border:1px solid var(--accent);padding:2px 7px;flex:none;}
+h3{font-size:16.5px;margin:32px 0 8px;font-weight:700;color:var(--deep);}
+h3 .tag{font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;font-weight:400;letter-spacing:.1em;
+  color:var(--accent);margin-left:10px;}
+h4{font-size:14.5px;margin:20px 0 6px;font-weight:700;color:var(--gray);letter-spacing:.04em;}
+p{margin:11px 0;text-align:justify;}
+.sub{color:var(--gray);font-size:14.5px;}
+
+.thesis{border-left:3px solid var(--accent);background:var(--soft);padding:20px 24px;margin:24px 0;
+  font-size:17.5px;line-height:1.8;}
+.thesis p{margin:6px 0;}
+
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;line-height:1.68;}
+caption{text-align:left;font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;color:var(--gray);
+  letter-spacing:.05em;padding-bottom:8px;}
+th{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;font-weight:500;text-align:left;
+  padding:9px 11px;background:var(--deep);color:var(--paper);letter-spacing:.03em;}
+td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:rgba(201,191,174,.15);}
+td.n{white-space:nowrap;font-weight:700;}
+td.c{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--accent);white-space:nowrap;}
+
+ol.plain,ul.plain{padding-left:24px;margin:12px 0;}
+ol.plain li,ul.plain li{margin:9px 0;text-align:justify;}
+ol.plain li::marker{color:var(--accent);font-family:"Noto Sans CJK SC",sans-serif;}
+
+/* 五步卡片式：每步一个块 */
+.step{border:1px solid var(--line);background:#FBF8F1;margin:16px 0;padding:0;}
+.step .h{display:flex;align-items:baseline;gap:12px;padding:12px 18px;background:var(--deep);}
+.step .h .no{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;color:#E8C9A8;letter-spacing:.14em;}
+.step .h .t{font-weight:700;font-size:16px;color:var(--paper);}
+.step .h .tm{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;color:#C9BFAE;margin-left:auto;}
+.step .b{padding:14px 18px;}
+.step .b p{margin:7px 0;font-size:14.8px;}
+.plane{display:grid;grid-template-columns:64px 1fr;gap:0 10px;margin:9px 0;font-size:14.3px;}
+.plane .k{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;color:var(--accent);letter-spacing:.06em;padding-top:2px;}
+.plane .v{color:var(--ink);}
+
+.chk{border:1px solid var(--line);padding:13px 18px;margin:11px 0;background:#FBF8F1;font-size:14.5px;}
+.chk .t{font-weight:700;color:var(--deep);}
+.chk .why{color:var(--gray);font-size:13.5px;margin-top:4px;}
+
+.band{background:var(--deep);color:#EFE6D8;padding:24px 30px;margin:26px 0;}
+.band .t{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;letter-spacing:.18em;color:#E8C9A8;display:block;margin-bottom:12px;}
+.band p{margin:6px 0;font-size:15px;color:#EFE6D8;}
+
+figure{margin:30px -42px 24px;}
+figure .frame{border:1px solid var(--line);background:#FDFBF6;padding:10px;}
+figcaption{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);
+  margin-top:11px;letter-spacing:.03em;line-height:1.8;}
+
+hr.sep{border:none;border-top:1px solid var(--line);margin:48px 0;}
+hr.big{border:none;border-top:2px solid var(--deep);margin:58px 0 36px;}
+.foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:12.8px;color:var(--gray);line-height:1.95;}
+.foot b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:500;color:var(--ink);}
+.sig{margin-top:38px;font-family:"Noto Sans CJK SC",sans-serif;font-size:12.8px;color:var(--gray);line-height:2;text-align:right;}
+@media(max-width:760px){.wrap{padding:34px 16px 64px;}h1{font-size:25px}
+figure{margin-left:0;margin-right:0}.step .h{flex-wrap:wrap}.step .h .tm{margin-left:0;width:100%;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">FDE 实战指导书　v2.0　团队版　内部使用</div>
+  <h1>把 AI 交到岗位上，把能力留在客户里</h1>
+  <p class="lead">这本手册给团队里所有要进现场、做诊断、写规则、交项目的人用。理念、判据、检查单、话术都在里面，照做即可；判据之外的情况，回来讨论，不要现场发明。</p>
+  <div class="docmeta">
+    <b>版本</b>　v2.0　2026-11-24　｜　<b>上一版</b>　v1.0（2026-10-22 自检书）、v1.1 增补（2026-10-23 四案例反哺）<br>
+    <b>定位</b>　内部交流与作业指导，不对外分发　｜　<b>编制</b>　钟广锐
+  </div>
+</header>
+
+<h2><span class="num">〇</span>这本手册怎么用</h2>
+
+<p>v1.0 是一份自检书：用 33 个案例反过来审自己，结论是瓶颈在证据不在能力。v1.1 是增补：四个案例做完，把依据形态分成四类，把建库纪律做成检查单。这两份解决的是"我到底会不会干"。</p>
+
+<p>v2.0 换一个问题：<strong>这些事怎么让第二个人也干得出来。</strong>所以它不重复 v1.1 的技术细节，而是把方法、结构、商业三块并成一本能带人的手册。</p>
+
+<table>
+  <caption>表 0-1　三种用法</caption>
+  <thead><tr><th style="width:22%">场景</th><th style="width:30%">读哪几章</th><th>读完应该能做什么</th></tr></thead>
+  <tbody>
+    <tr><td class="n">新人入门</td><td>壹 → 贰 → 伍 → 陆</td><td>说清我们和同行的差别，独立跑完一次诊断，判断客户属于哪一型依据</td></tr>
+    <tr><td class="n">项目对照</td><td>伍 → 陆 → 柒 → 捌</td><td>按八步推进，每步有产出物；建库收尾跑检查单；移交时交五件</td></tr>
+    <tr><td class="n">谈单与复盘</td><td>叁 → 肆 → 玖 → 拾壹</td><td>判断客户该做到第几段，报对价，知道哪些单不该接</td></tr>
+  </tbody>
+</table>
+
+<p class="sub">手册里凡标"判据"的地方，是可以当场判断的；凡标"话术"的地方，是可以照着说的；凡标"产出物"的地方，拿不出来就不准进下一步。</p>
+
+<h2><span class="num">壹</span>业务定义与七条主张</h2>
+
+<h3>1.1 一句话定义<span class="tag">对内对外统一</span></h3>
+
+<div class="thesis">
+  <p>我们进入客户现场的目的，是使客户在服务终止时具备独立运行与维护能力。</p>
+</div>
+
+<p>这句话读起来不像广告，但它是我们唯一能兑现的承诺，而且同时是三样东西：业务定义、验收标准、退出条件。它还顺手解决了一个长期存在的身份矛盾：FDE 看起来想留下，培训师看起来想走。把"让客户不再需要我们"写成定义，两种身份就统一了。</p>
+
+<p class="sub">对外文件用这句的书面版；面谈时可以用更短的说法："我们进场，是为了让客户不再需要我们。"后者更适合口头，不进正式文本。</p>
+
+<h3>1.2 七条主张</h3>
+
+<p>前五条是 33 个案例换来的，一条都不许改；后两条是这轮讨论新增的，用来解释为什么要有第二段业务。每条后面附一个反例或依据，因为主张没有案例就是口号。</p>
+
+<h4>Ⅰ　卖的不是系统，是不用改习惯就能省时间</h4>
+<p>教育集团那个案子：专业团队三个月做的系统，败给 60 岁校长三天做的简化版，因为后者不要求任何人改变工作方式。所以第一版一律"老校长版"：不新增填表、不新增上传、不新增登录。</p>
+
+<h4>Ⅱ　信任不是说服出来的，是三阶段跑出来的</h4>
+<p>客户的接受过程是：不敢碰 → 按老流程再查一遍 → 专门挑毛病 → 默认它对。对应三个动作：旁路运行、反馈入口、依据可点回原文。那条"挑毛病的地方"，既是续费的入口，也是我们选人的窗口（见 4.3）。</p>
+
+<h4>Ⅲ　技术是入场券，判断才是优势</h4>
+<p>140 个失败案例里只有 23% 源于模型或技术问题，77% 死在部署环节。但这个数字不能用来安慰自己：技术是准入门槛，过了门槛才有资格谈组织。我们的门槛已经过了，所以现在谈的应该全是范围与组织。</p>
+
+<h4>Ⅳ　规模化的唯一证据是工时递减</h4>
+<p>同类第二个客户的工时不超过第一个的 60%。达不到就停接新单，回资产库查问题，而不是用更多单掩盖。客户数量不是规模化的证据，它是工作量的证据。</p>
+
+<h4>Ⅴ　头衔会过期，能力不会</h4>
+<p>FDE 这个岗位名是过渡的。所以不把身份押在标签上，把能力长在自己身上，把证据留在客户那里。</p>
+
+<h4>Ⅵ　交付的终点不是系统上线，是客户里有一个人接得住</h4>
+<p>v1.0 的撤场标准是"客户能跑第二个场景"，但没规定是谁跑。实际结局常是老板说"我找人接着管"，一年后没人管。所以把交付对象从"组织"缩小到"具体的人"，再补一条更硬的验收：<strong>把这个人换掉，流程仍能走通。</strong>资产归组织，不归个人。</p>
+
+<h4>Ⅶ　能力沉淀有两个方向，过去只做了一个</h4>
+<p>一条回流线是：现场经验 → 本体层 → 资产库 → 下一单更便宜。这条解决我们自己的边际成本。另一条是：现场经验 → 客户的人 → 客户自己能往下做 → 关系延续、年费成立。这条解决收入的边际寿命。</p>
+<p>两条线共用一个底座（对象、行为、规则），但去向不同。只做第一条，生意是一次性劳务；只做第二条，退化成培训机构。</p>
+
+<h2><span class="num">贰</span>我们与同行的四个不同</h2>
+
+<p>差异化不能靠形容词。下面四条都可以当场验证，客户能验，新人也应该能讲清楚。</p>
+
+<table>
+  <caption>表 2-1　四个可验证的不同</caption>
+  <thead><tr><th style="width:18%">　</th><th style="width:38%">同行常见做法</th><th>我们的做法</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="n">验收</td>
+      <td>满意度评分，或"系统已上线"作为交付节点</td>
+      <td><strong>客户出 20 道历史案例题，答对 18 道</strong>；未通过项逐条说明成因。验收题由客户提供，我们不参与出题</td>
+    </tr>
+    <tr>
+      <td class="n">交付物</td>
+      <td>一套系统，加一份操作手册</td>
+      <td><strong>系统 + 一个能接手的人</strong>；移交验收为"换掉承接人后流程仍可运行"</td>
+    </tr>
+    <tr>
+      <td class="n">边界</td>
+      <td>能力清单，写能做多少</td>
+      <td><strong>范围限定写进合同</strong>：只做判断不做规划、只做岗位级不做平台、只做规则层不含培训</td>
+    </tr>
+    <tr>
+      <td class="n">依据</td>
+      <td>一套流程打所有项目</td>
+      <td><strong>先判依据形态</strong>（四型），再决定快照层有无、核验动作集、变更流程五步还是六步（见陆）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="band">
+  <span class="t">讲给客户的一句话版本</span>
+  <p>别人用满意度证明做完了，我们用你的题证明做对了；别人交一套系统，我们交一套系统加一个能接手的人；别人写能做什么，我们写不做什么。</p>
+</div>
+
+<p>第四条最难讲，也最能拉开差距。客户听不出流程差别，但同行一听就知道：判型的人和不判型的人，交出来的东西不在一个量级。</p>
+
+<h2><span class="num">叁</span>两条收入曲线</h2>
+
+<p>业务结构分两段。第一段是项目：做出来、验收、收钱、走人。第二段是关系：把人带出来、留在客户里、按年维护。第二段不是另开一条业务线，它藏在第一段的结尾。</p>
+
+<figure>
+  <div class="frame">
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 980 660">
+<rect width="980" height="660" fill="#FDFBF6"/>
+<text x="40" y="32" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="2.4">OPC × FDE 业务结构</text>
+<text x="40" y="62" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="26" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">两类客户 · 四段路径 · 三张价签 · 一个角色演进</text>
+<line x1="40" y1="80" x2="940" y2="80" stroke="#1F2329" stroke-width="1.6"/>
+<text x="40" y="104" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.6">一　客户分层：判据是承接能力，不是营收</text>
+<rect x="40" y="116" width="430" height="74" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="40" y="116" width="3" height="74" fill="#9C5C38"/>
+<text x="56" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">A 类 · 单场景型</text>
+<text x="56" y="158" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">营收 5000 万以下 · 无信息化部门 · 场景 1–2 个</text>
+<text x="56" y="176" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">服务止于 L2 · 不卖移交</text>
+<rect x="510" y="116" width="430" height="74" fill="#FBF8F1" stroke="#9C5C38" stroke-width="1.6"/><rect x="510" y="116" width="3" height="74" fill="#9C5C38"/>
+<text x="526" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">B 类 · 多场景型</text>
+<text x="526" y="158" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">营收 1 亿以上 · 信息管理部 3–10 人 · 板块 3 个以上</text>
+<text x="526" y="176" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">可走 L2 → L3 → L4 · 或月度驻场</text>
+<text x="40" y="216" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.6">二　四段路径：各自独立验收，均可终止</text>
+<rect x="40" y="228" width="200" height="112" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="40" y="228" width="3" height="112" fill="#9C5C38"/>
+<text x="56" y="252" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L1　诊断</text>
+<text x="54" y="271" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">0.5 日 · 不收费</text>
+<line x1="54" y1="281" x2="226" y2="281" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="54" y="301" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">判断实施条件与优先级</text>
+<text x="54" y="324" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">客户确认诊断表</text>
+<path d="M244 284.0 h22" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M266 284.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="273" y="228" width="200" height="112" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="273" y="228" width="3" height="112" fill="#9C5C38"/>
+<text x="289" y="252" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L2　首场景</text>
+<text x="287" y="271" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">1–6 周</text>
+<line x1="287" y1="281" x2="459" y2="281" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="287" y="301" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">完成单一可验收场景</text>
+<text x="287" y="324" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">20 例通过 18 例</text>
+<path d="M477 284.0 h22" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M499 284.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="506" y="228" width="200" height="112" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="506" y="228" width="3" height="112" fill="#9C5C38"/>
+<text x="522" y="252" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L3　移交</text>
+<text x="520" y="271" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">2–3 月</text>
+<line x1="520" y1="281" x2="692" y2="281" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="520" y="301" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">交给客户指定责任人</text>
+<text x="520" y="324" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">替换后仍可运行</text>
+<path d="M710 284.0 h22" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M732 284.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="739" y="228" width="200" height="112" fill="#FBF8F1" stroke="#9C5C38" stroke-width="1.6"/><rect x="739" y="228" width="3" height="112" fill="#9C5C38"/>
+<text x="755" y="252" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L4　维护</text>
+<text x="753" y="271" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">按年</text>
+<line x1="753" y1="281" x2="925" y2="281" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="753" y="301" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">规则维护，不含培训</text>
+<text x="753" y="324" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">季度复核并续约</text>
+<text x="40" y="376" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.6">三　三张价签：按能力交付计价，不按时长</text>
+<rect x="40" y="388" width="293" height="86" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="40" y="388" width="3" height="86" fill="#9C5C38"/>
+<text x="56" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">项目制</text>
+<text x="317" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="bold" text-anchor="end" letter-spacing="0">2–15 万</text>
+<text x="56" y="432" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">5:5 / 4:4:2</text>
+<text x="56" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">A 类为主 · B 类首单</text>
+<rect x="353" y="388" width="293" height="86" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="353" y="388" width="3" height="86" fill="#9C5C38"/>
+<text x="369" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">月度驻场</text>
+<text x="630" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="bold" text-anchor="end" letter-spacing="0">0.8–3 万／月</text>
+<text x="369" y="432" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">月付 · 含工时包</text>
+<text x="369" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">仅 B 类 · 含 1 个场景</text>
+<rect x="666" y="388" width="293" height="86" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="666" y="388" width="3" height="86" fill="#9C5C38"/>
+<text x="682" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">移交与年费</text>
+<text x="943" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="bold" text-anchor="end" letter-spacing="0">移交 3–6 万</text>
+<text x="682" y="432" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">年费 2–4 万／年</text>
+<text x="682" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">B 类 · 尾款绑替换验证</text>
+<text x="40" y="512" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.6">四　移交之后：客户组织内的角色演进</text>
+<rect x="40" y="524" width="280" height="84" fill="#FFFFFF" stroke="#C9BFAE" stroke-width="1"/><rect x="40" y="524" width="3" height="84" fill="#9C5C38"/>
+<text x="56" y="548" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">使用者</text>
+<text x="56" y="570" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">调用工具完成本岗任务</text>
+<text x="56" y="591" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">判据：把活干完</text>
+<path d="M325 566.0 h20" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M345 566.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="350" y="524" width="280" height="84" fill="#FFFFFF" stroke="#C9BFAE" stroke-width="1"/><rect x="350" y="524" width="3" height="84" fill="#9C5C38"/>
+<text x="366" y="548" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">种子</text>
+<text x="366" y="570" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">质疑口径，提出未通过项</text>
+<text x="366" y="591" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">判据：3 条以上且提得对</text>
+<path d="M635 566.0 h20" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M655 566.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="660" y="524" width="280" height="84" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.6"/><rect x="660" y="524" width="3" height="84" fill="#9C5C38"/>
+<text x="676" y="548" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">内部角色</text>
+<text x="676" y="570" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">定义规则、排优先级</text>
+<text x="676" y="591" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">判据：独立跑通 2 个场景</text>
+<text x="940" y="646" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="end" letter-spacing="0">v2.0　2026-11</text>
+</svg>
+  </div>
+  <figcaption>图 1　两段收入结构与四段路径。上栏为两类客户的入口与承接判据，中栏为四段路径，下栏为三张价签；右侧为移交后客户组织内的角色演进。</figcaption>
+</figure>
+
+<table>
+  <caption>表 3-1　四段路径：买家、交付物、验收与价签</caption>
+  <thead><tr><th style="width:11%">阶段</th><th style="width:19%">买家</th><th style="width:32%">交付物</th><th style="width:20%">验收口径</th><th>价签</th></tr></thead>
+  <tbody>
+    <tr><td class="n">L1 诊断</td><td>业务负责人或老板</td><td>一页诊断表，含"不建议先做什么"</td><td>客户确认，后续动作明确</td><td class="c">不收费 · 0.5 日</td></tr>
+    <tr><td class="n">L2 首场景</td><td>业务部门负责人</td><td>可运行系统、评测集、判卷结果</td><td>20 例通过 18 例</td><td class="c">2–15 万</td></tr>
+    <tr><td class="n">L3 移交</td><td>总经理、HR 或信息化负责人</td><td>五件移交物（见捌）</td><td>替换承接人后仍可运行</td><td class="c">3–6 万</td></tr>
+    <tr><td class="n">L4 维护</td><td>同上</td><td>季度复核报告、未通过项修复记录</td><td>季度复核并续约</td><td class="c">2–4 万／年</td></tr>
+  </tbody>
+</table>
+
+<p>单客户三年账（推演，仅供结构判断）：L2 六万 + L3 四万 + L4 三年九万，合计十九万。对比现状：单笔三万六，交付完即结束。变的不只是金额，是关系的形状。</p>
+
+<h2><span class="num">肆</span>客户分层与承接判据</h2>
+
+<h3>4.1 两类客户，两套卖法</h3>
+
+<p>分层判据不看营收规模，看承接能力。同一业务领域里，客户的承接能力相差一个量级，能卖的东西就完全不同。</p>
+
+<table>
+  <caption>表 4-1　A 类与 B 类</caption>
+  <thead><tr><th style="width:13%">　</th><th style="width:43%">A 类 · 单场景型</th><th>B 类 · 多场景型</th></tr></thead>
+  <tbody>
+    <tr><td class="n">特征</td><td>营收 5000 万以下；无信息化部门或仅一人兼管；老板亲自拍板；手里 1 至 2 个想解决的场景</td><td>营收 1 亿以上；有 3 至 10 人信息管理部；三个以上业务板块；已为 ERP、MES 或财务系统交过学费</td></tr>
+    <tr><td class="n">给他什么</td><td><strong>只做 L2</strong>，做完就走，最多带维护包</td><td><strong>L2 → L3 → L4</strong>，或直接进月度驻场</td></tr>
+    <tr><td class="n">为什么不给更多</td><td>只有一个场景，学完没有第二个战场，能力当场退化；收了钱也交不出结果</td><td>—</td></tr>
+    <tr><td class="n">价签形态</td><td>项目制，一次性，5–15 万</td><td>项目 + 月费 + 年费</td></tr>
+    <tr><td class="n">池子里有多少</td><td>绝大多数（恒声、食品、跨境、酒店、中医均属此类）</td><td>待开发，梅州能数出名单，但需换入口</td></tr>
+  </tbody>
+</table>
+
+<div class="thesis">
+  <p><strong>第二段业务只对 B 类成立。</strong>对 A 类强推 L3，是把一个不可验收的承诺卖给没有承接能力的人。这是这门生意最容易被做坏的方式。</p>
+</div>
+
+<h3>4.2 进场看四格，续期看第五格</h3>
+
+<p>四格判据用于选第一个场景：高频、可判定、可回退、有人担责。四格全绿才开工，这条不改。</p>
+
+<p>第五格只用于判断<strong>这个客户值不值得做第二段</strong>。三个问题，现场问，答案记进诊断表。</p>
+
+<table>
+  <caption>表 4-2　承接判据三问</caption>
+  <thead><tr><th style="width:38%">问什么</th><th style="width:32%">合格答案</th><th>不合格怎么处理</th></tr></thead>
+  <tbody>
+    <tr><td>除了这个，你还有几个想让 AI 干的活</td><td>说得出 2 个以上，且说得出部门、岗位、频次</td><td>"先把这个做好再说" → 只做 L2</td></tr>
+    <tr><td>这件事做完，谁接着管</td><td>说得出具体姓名与现有职务</td><td>"到时候再说" → 不接 L3</td></tr>
+    <tr><td>如果这个人离职，还有人会用吗</td><td>能说出第二个人，或愿意接受"换人可跑"作为验收</td><td>依赖单点 → L3 必须先解决人的问题</td></tr>
+  </tbody>
+</table>
+
+<p class="sub">这三问写不进诊断表，就不要进 L3。它的作用不是筛客户，是筛掉自己那点"想多做一点"的冲动。</p>
+
+<h3>4.3 旁路选种：零成本找到对的人</h3>
+
+<p>客户里那个已经在用工具的员工，不是 ITBP 的雏形，是 ITBP 的唯一候选池。这两句话的差别在产品上：按前者理解，后续服务会做成"多用几个工具"的进阶课；按后者理解，服务是把他从会用推到能定义。</p>
+
+<p>分界线只有一条：使用者永远在规则内做事，把流程跑到最优；ITBP 要在规则外判断该不该改规则。</p>
+
+<p>选种不需要面试和测评。主张 Ⅱ 里那个"专门挑毛病"的阶段就是窗口。旁路两周，只记一个结果：</p>
+
+<table>
+  <caption>表 4-3　旁路选种判据</caption>
+  <thead><tr><th style="width:44%">两周内表现</th><th style="width:16%">判定</th><th>下一步</th></tr></thead>
+  <tbody>
+    <tr><td>提了 3 条以上未通过项，且提得对（说得清哪里错、错在哪个环节）</td><td class="n">种子</td><td>L3 承接人就定他，不另行选拔</td></tr>
+    <tr><td>提了，但基本是"感觉不对"</td><td class="n">使用者</td><td>继续用，不投培养成本，他判断不了对错</td></tr>
+    <tr><td>一条没提</td><td class="n">组织未就绪</td><td>只做 L2 加维护包，不卖 L3；信号比问卷准</td></tr>
+  </tbody>
+</table>
+
+<p>这个机制不花钱。反馈入口本来就要开（主张 Ⅱ 要求），未通过项清单本来就要记（第四步产出物）。把已有的两个动作连起来看，选人就完成了，判据是行为证据而不是印象。</p>
+
+<h2><span class="num">伍</span>交付八步</h2>
+
+<p>七步改八步，只拆了一处：原来第六步"撤场"同时装着"把资产交出去"和"验证客户能跑"，两件事的完成条件不同，混在一起时前者做完就算完了，后者常落空。现在拆成"移交"与"撤场"。</p>
+
+<p>铁律一条：<strong>每步都有产出物，拿不出就不准进下一步。</strong></p>
+
+<div class="step">
+  <div class="h"><span class="no">00</span><span class="t">诊断</span><span class="tm">进场前 · 0.5 日 · 不收费</span></div>
+  <div class="b">
+    <p>五维 15 分打分（痛点强度、数据资产、技术就绪、优先级场景、投入产出速估），低于 5 分直说不该做。同时问三句定生死的话：谁在用、谁验收、什么算好。写不出具体名字，不进第二步。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">诊断表 A，含"不建议先做什么"一栏</span></div>
+    <div class="plane"><span class="k">常见错</span><span class="v">为了接单把分数往上打。分数是用来筛自己的，不是用来交差的。</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">01</span><span class="t">对齐</span><span class="tm">首次访谈同场 · 一页纸</span></div>
+  <div class="b">
+    <p>黑话对齐表四列：他说的词、他的定义、不是什么、谁的说法算数。比如"批次"是架次还是小班，"验收"是签字还是抽检。</p>
+    <p>这是最廉价也回报最高的动作：客户立刻确认"这人听懂了"，此后所有口径冲突以这张纸为准。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">黑话对齐表，客户签认</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">02</span><span class="t">选点</span><span class="tm">0.5 日</span></div>
+  <div class="b">
+    <p>四格全绿（高频、可判定、可回退、有人担责）。第一版必须是老校长版。选点优先级加一条硬判据：老板最想赢优先于最容易赢，因为老板最想赢的地方才有人替你推采用率。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">选型卡 B，含"这个原型三个月后必须能进生产"的判据</span></div>
+    <div class="plane"><span class="k">附加动作</span><span class="v">凡规则可枚举度 ≤1 分的岗位，签约前当面演示一次"工具说不知道"，让决策人看见兜底输出</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">03</span><span class="t">度量</span><span class="tm">开工首周 · 与客户一起出题</span></div>
+  <div class="b">
+    <p>评测集 30 至 200 个真实样本，按常规、边界、历史事故三类覆盖；写入基线值：现在多少分、目标多少、谁测。</p>
+    <p>纪律：没有评测集，就不存在"做好了"这句话。任何改动先跑集再上线，上线后每月复跑一次。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">评测集 + 一页基线记录，进交付包，不许只留在自己电脑里</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">04</span><span class="t">旁路</span><span class="tm">不少于 2 周 · 项目级</span></div>
+  <div class="b">
+    <p>AI 出建议，人照旧干，两相对比。这阶段的目标不是省时间，是拿一致率证据。同时开反馈入口并承诺回灌：挑毛病要有地方提，提了要看见改。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">一致率记录 + 未通过项清单（不少于 10 条）</span></div>
+    <div class="plane"><span class="k">顺手动作</span><span class="v">记下谁在提、提得对不对。这是选种的唯一客观依据（见 4.3）</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">05</span><span class="t">验收</span><span class="tm">上线前 · 判卷</span></div>
+  <div class="b">
+    <p>把合同附件里那些虚条款（"支持多维度查询""响应及时"）逐条改写成有标准答案的题，客户出案例、客户判分。</p>
+    <p>话术原样用："拿你自己的 20 个历史案例考这套系统。答对 18 个，错的是这 2 个，因为你们没提供那 2 个参数。"价值不在答对多少，在错的地方指得出原因。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">判卷记录 + 技术方案附件</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">06</span><span class="t">移交</span><span class="tm">上线后 1 至 3 个月 · 本版新增</span></div>
+  <div class="b">
+    <p>把五件交给具体的人（见捌），承接人独立完成第二个场景，我们只做复核。这一步的交付对象是人，不是文档。</p>
+    <div class="plane"><span class="k">完成条件</span><span class="v">① 五件齐 ② 承接人独立跑通第二场景 ③ 客户书面确认验收人姓名 ④ 移交会议有纪要，写明此后谁负责什么</span></div>
+    <div class="plane"><span class="k">常见错</span><span class="v">客户说"交给我吧"，我们就真交给他。要的是姓名和职务，不是一句承诺。</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">07</span><span class="t">撤场</span><span class="tm">本版新增 · 与 06 分开的理由</span></div>
+  <div class="b">
+    <p>做一次替换测试：把承接人换掉一个人，看流程是否仍能走通。做得通，说明交出去的是资产；做不通，说明交出去的是我们自己的能力。</p>
+    <p>同时进维护包：未通过项修复、口径调整、规则更新、季度复核，四件事写进合同。</p>
+    <div class="plane"><span class="k">完成条件</span><span class="v">① 替换测试通过 ② 维护包合同或明确退出确认书已签</span></div>
+    <div class="plane"><span class="k">常见错</span><span class="v">把"我还能远程支持"当成撤场完成。客户不是离不开你，是要能自己跑。</span></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="h"><span class="no">08</span><span class="t">沉淀</span><span class="tm">结项当天 · 不收尾不许结项</span></div>
+  <div class="b">
+    <p>强制拆件，一单至少留三块。收尾必答三问：这次做的哪一块明年还能用、属于哪一层（数据接入、判断规则、报告模板、评测样本）、名字和入口是什么。</p>
+    <p>积木加三行元数据（handles、provides、obeys），让下一个项目能被检索到，而不是靠记性。</p>
+    <div class="plane"><span class="k">产出物</span><span class="v">三块积木入库 + 四栏案例（场景判断、方案设计、组织协调、投入产出测算）+ 工时记录 + 移交包模板升版</span></div>
+  </div>
+</div>
+
+<h2><span class="num">陆</span>依据形态判型</h2>
+
+<p>这是 v1.1 最有用的一个工具，新人先掌握它，能省掉一半返工。判型决定三件事：要不要做快照层、核验动作做几项、变更流程走五步还是六步。</p>
+
+<h3>6.1 一句话判型</h3>
+
+<div class="thesis">
+  <p>问一句："你们依据的规则，在谁的电脑上、有没有版本号？"</p>
+  <p>在客户电脑上，是①；在官方公开页，是②或③（有假源风险的是③）；在内部制度文件里，是④。</p>
+</div>
+
+<figure>
+  <div class="frame">
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 980 540">
+<rect width="980" height="540" fill="#FDFBF6"/>
+<text x="40" y="32" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="2.4">OPC × FDE 判型工具</text>
+<text x="40" y="62" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="26" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">依据形态判型树</text>
+<text x="40" y="84" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">判型结果决定：快照层有无 · 核验动作集 · 变更流程步数 · 建库工时基准</text>
+<line x1="40" y1="98" x2="940" y2="98" stroke="#1F2329" stroke-width="1.6"/>
+<rect x="40" y="244" width="196" height="92" fill="#FBF8F1" stroke="#9C5C38" stroke-width="1.6"/><rect x="40" y="244" width="3" height="92" fill="#9C5C38"/>
+<text x="56" y="270" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">入口问题</text>
+<text x="56" y="292" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">你们依据的规则</text>
+<text x="56" y="312" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">在谁的电脑上、</text>
+<text x="56" y="330" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">有没有版本号</text>
+<path d="M236 290.0 H268" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M268 140 V440" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M268 140 H302" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M302 140 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<path d="M268 290 H302" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M302 290 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<path d="M268 440 H302" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M302 440 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="302" y="96" width="268" height="104" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="302" y="96" width="3" height="104" fill="#9C5C38"/><text x="318" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">①　客户抽屉型</text><text x="318" y="144" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">依据在客户电脑 · 无快照层</text><text x="318" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">阈值与原文逐字比对</text><text x="318" y="184" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更五步 · 工时 45h 起</text>
+<rect x="302" y="250" width="190" height="80" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="302" y="250" width="3" height="80" fill="#9C5C38"/>
+<text x="316" y="272" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">依据在官方公开页</text>
+<text x="316" y="296" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">来源可否被伪造</text>
+<text x="316" y="318" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">或存在二手转述</text>
+<rect x="540" y="250" width="150" height="80" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="540" y="250" width="3" height="80" fill="#9C5C38"/>
+<text x="554" y="276" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">是否存在假源</text>
+<text x="554" y="298" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">或来源互斥</text>
+<text x="554" y="318" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">是 ③ · 否 ②</text>
+<path d="M492 290.0 H540" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M540 290.0 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<rect x="302" y="396" width="268" height="104" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="302" y="396" width="3" height="104" fill="#9C5C38"/><text x="318" y="422" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">④　内部制度型</text><text x="318" y="444" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">依据为内部制度文件 · 无快照层</text><text x="318" y="464" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">文本与实践背离须量化</text><text x="318" y="484" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 联动评审</text>
+<rect x="722" y="178" width="218" height="104" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/><rect x="722" y="178" width="3" height="104" fill="#9C5C38"/><text x="738" y="204" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">②　公开法规型</text><text x="738" y="226" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">法规快照 + 负清单</text><text x="738" y="246" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">条款号、实施日、抓取日</text><text x="738" y="266" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 工时 +8~12%</text>
+<rect x="722" y="336" width="218" height="104" fill="#FBF8F1" stroke="#9C5C38" stroke-width="1.6"/><rect x="722" y="336" width="3" height="104" fill="#9C5C38"/><text x="738" y="362" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">③　公开渠道型</text><text x="738" y="384" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">快照 + 域名类型白名单</text><text x="738" y="404" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">生效日期强制 · 双处记载</text><text x="738" y="424" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 工时 +10~15%</text>
+<path d="M690 290.0 H700" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M700 290.0 V230" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M700 290.0 V388" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M700 230 H722" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M722 230 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<path d="M700 388 H722" stroke="#1F2329" stroke-width="1.3"/>
+<path d="M722 388 l-5 -3.2 v6.4 z" fill="#1F2329"/>
+<text x="40" y="516" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">判型一句话：规则在客户电脑上是 ①，在官方公开页是 ② 或 ③，在内部制度文件里是 ④。</text>
+<text x="940" y="516" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6B6258" font-weight="normal" text-anchor="end" letter-spacing="0">v2.0　2026-11</text>
+</svg>
+  </div>
+  <figcaption>图 2　依据形态判型树。判型结果直接决定分支：快照层有无、核验动作集、变更流程步数、建库工时基准。</figcaption>
+</figure>
+
+<table>
+  <caption>表 6-1　四型依据与各型专属纪律</caption>
+  <thead><tr><th style="width:13%">型</th><th style="width:18%">样例</th><th style="width:24%">专属纪律</th><th style="width:16%">变更流程</th><th>高频失权点</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="n">① 客户抽屉型</td><td>恒声（3 份协议 + 内部指引）</td>
+      <td>阈值与原文逐字比对；无外部快照层</td><td>五步，客户书面通知起算</td>
+      <td>协议间同名词不同值（如 AQL 三档）</td>
+    </tr>
+    <tr>
+      <td class="n">② 公开法规型</td><td>食品标签（32 条国标、法规快照）</td>
+      <td>条款号、实施日、抓取日三者同时输出</td><td>六步加 90 天滚动巡检</td>
+      <td>新旧标准过渡期（如 2027-03-16 三标同日实施）</td>
+    </tr>
+    <tr>
+      <td class="n">③ 公开渠道型</td><td>跨境物流（平台页、公约、法典）</td>
+      <td>生效日期强制输出；跨源互校覆盖模型自带引用；双处独立记载；假源语境标注</td><td>六步加过渡期双口径</td>
+      <td>AI 生成的假新闻页（S-14）</td>
+    </tr>
+    <tr>
+      <td class="n">④ 内部制度型</td><td>培训运营（SOP、红线、时限）</td>
+      <td>文本与实践背离须量化（齐套率、执行率进诊断报告）</td><td>六步加制度修订联动评审</td>
+      <td>红线执行率（实测 52%）</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="sub">工时基准：②③ 型在基础工时上上浮 10% 至 15%（跨源互校与假源回查约 6 小时固定成本）；外部规则巡检在维护包中单列计价，1,200 元／季的口径已被两个案例采用。</p>
+
+<h2><span class="num">柒</span>建库检查单与三道防线</h2>
+
+<h3>7.1 三道防线，不可互替</h3>
+
+<div class="band">
+  <span class="t">一句话记住</span>
+  <p>脚本拦得住的交给脚本，脚本拦不住的交给检查单，检查单拦不住的交给历史单评测。</p>
+</div>
+
+<p>四个案例共 13 处语义级错判，全部由历史单评测抓出，没有一处来自人工审阅；而同期的校验脚本拦下 9 处结构类错误（版本格式、字段改名改一半、悬空引用、空指代）。两套机制防的东西完全不同：脚本防结构与漂移，防不了第一次写错；检查单防纪律，防不了来源是假的；历史单评测防来源与语义，但必须有人先把评测题出对。</p>
+
+<h3>7.2 建库检查单 v1（建库收尾必跑，逐项打勾留档）</h3>
+
+<div class="chk"><span class="t">C1　数字逐字比对</span><div class="why">每条含数字的规则，数值须与依据原文片段逐字一致。事故：某条阈值写成 2%，协议原文是 3%。</div></div>
+<div class="chk"><span class="t">C2　核生效日期</span><div class="why">引用外部规则须同时输出该数值的生效日期；只给数值不给日期，视为未完成溯源。事故：60 天这个口径在某个日期前完全正确、之后错误。</div></div>
+<div class="chk"><span class="t">C3　来源判型</span><div class="why">每条外部依据登记域名类型（第一方、镜像、二手、不明）。链接能打开不等于来源可信。</div></div>
+<div class="chk"><span class="t">C4　跨源互校全覆盖</span><div class="why">同一数字须两处独立记载；互校范围覆盖模型自行给出的每一个链接，不限于人工登记的快照。事故：首轮漏检的根因就在这条。</div></div>
+<div class="chk"><span class="t">C5　降级与边界</span><div class="why">仅一处来源且非第一方的数字一律降为二级证据，并在交付说明里写"对外主张前须取得第一方确认"。</div></div>
+<div class="chk"><span class="t">C6　经验阈值不进表</span><div class="why">判断依据是不可观测形容词的（看客户脸色、急单就认了、按货值大小决定），如实列入待确认项，不硬编成规则。</div></div>
+
+<p>检查单的用法：不是通读一遍，是逐条打勾并留档。打不了勾的项，写清楚为什么打不了，这比勾下去更有价值。</p>
+
+<h3>7.3 交付包目录规范</h3>
+
+<p>三个案例曾出现三套目录。定版后新项目一律按规范开包，自检零适配；存量包在下次改版时逐步迁移。关键几条：</p>
+
+<ul class="plain">
+  <li><strong>00_交付自检</strong>：六组自检（齐套、结构、悬空编号、版本一致、指纹、评测复算），从模板拷贝后按项目适配常量。</li>
+  <li><strong>01_调研材料</strong>：信源八类定版（制度文本、外部规则、表单样本、访谈、会议、台账导出、外部快照清单、往来函件）。外部依据型必含外部快照清单，客户抽屉型可缺。</li>
+  <li><strong>语义模型目录</strong>：唯一事实源单一文件，另加冲突台账与评测记录；输出件禁止手写。</li>
+  <li><strong>手册命名</strong>：用户操作手册与安装部署手册，不叫"小白版"。</li>
+  <li><strong>操作案例</strong>：每包标配 5 则，覆盖全部生效规则与闸口。</li>
+</ul>
+
+<h2><span class="num">捌</span>移交：五件交付物</h2>
+
+<p>L3 段的全部内容就是这五件。缺一件不算完成，这是纪律不是建议。</p>
+
+<ol class="plain">
+  <li><strong>业务语义说明。</strong>这个业务域里有哪些对象、什么关系、哪些判定规则，用客户听得懂的话写。不说"本体论"，说"业务语义模型"。</li>
+  <li><strong>可复用资产。</strong>语义表模板、技能包、连接器、提示词骨架，放在客户自己的环境里，不许留在我们电脑上。</li>
+  <li><strong>判断标准。</strong>什么叫做对了、错例长什么样、验收题从哪来。这一件最难留，也最值钱，它决定客户是会用工具还是会做判断。</li>
+  <li><strong>承接人的独立成果。</strong>由承接人独立完成第二个场景，我们只复核。不是我们代做、他在旁边看。</li>
+  <li><strong>替换验证记录。</strong>换掉承接人中的一位，流程仍走通。资产归组织，不归个人。</li>
+</ol>
+
+<div class="thesis">
+  <p>第五件是整个第二段业务的杠杆点。客户最怕的不是花钱，是花了钱培养出一个人、人走了什么都没留下。把"换人可跑"写进验收，客户最大的顾虑就变成了我们的卖点。</p>
+</div>
+
+<h2><span class="num">玖</span>定价、收款与合同</h2>
+
+<h3>9.1 三张价签</h3>
+
+<table>
+  <caption>表 9-1　三张价签并存</caption>
+  <thead><tr><th style="width:16%">形态</th><th style="width:34%">价签</th><th style="width:18%">适用</th><th>收款结构</th></tr></thead>
+  <tbody>
+    <tr><td class="n">项目制</td><td>工具 5–15k；项目 20–80k；系统 30–150k；维护包为首付的 20%–30%／年</td><td>A 类为主，B 类首单</td><td>5:5；4:4:2；首付不低于 40%</td></tr>
+    <tr><td class="n">月度驻场</td><td>顾问档 8–12k（8–12 小时／月）；驻场档 12–18k（16–24 小时／月，含 1 个场景）；共建档 20–30k</td><td>仅 B 类</td><td>月付；含约定工时，超出按次；场景另计</td></tr>
+    <tr><td class="n">移交与年费</td><td>L3 移交包 3–6 万；L4 年费 2–4 万／年</td><td>B 类；A 类可只买 L4</td><td>移交包 5:5，尾款绑替换验证</td></tr>
+  </tbody>
+</table>
+
+<h3>9.2 价格天花板</h3>
+
+<p>市场参照是清楚的：国际同类顾问服务 8 至 12 小时／月约 4,000 至 6,000 美元；国内兼职顾问与落地陪跑 5,000 至 20,000 元／月。但参照不能照抄，因为客户心里的分母不是行情，是工资。</p>
+
+<table>
+  <caption>表 9-2　客户的算法（推演，用于判断上限）</caption>
+  <thead><tr><th style="width:44%">方案</th><th style="width:16%">年成本</th><th>客户会说</th></tr></thead>
+  <tbody>
+    <tr><td>招一个全职岗位（梅州中型企业）</td><td class="c">15–22 万</td><td>人到位了，但要带、要试错、干不成还辞不掉</td></tr>
+    <tr><td>请外部顾问，月费 2 万以上</td><td class="c">24 万以上</td><td>比招人还贵，凭什么</td></tr>
+    <tr><td>请外部顾问，月费 1 万</td><td class="c">12 万</td><td>半个岗位的钱，买一个专家加一个未来的人</td></tr>
+  </tbody>
+</table>
+
+<p>A 类客户的月费上限是 1.5 万，超过就卖不动。要突破只有换客户层级：B 类的分母是"一个信息化负责人年薪 30 至 60 万"，月费 2 至 3 万成立，但入口必须换成人才与规划，不能再用业务痛点的材料去打。</p>
+
+<h3>9.3 合同八条加三条</h3>
+
+<p>原八条：验收判卷、付款节点、算力边界、调优工时、验收人指定、范围变更、数据与源码、不做三件事（不承诺减员、不承诺投入产出比、不承诺第三方数字）。</p>
+<p>新增三条：移交条款（五件交付物、验收人、替换验证与尾款绑定）；工时包条款（每月约定工时、超出计费、响应时间窗、退出时限 6 至 12 个月）；人事权边界条款（岗位与薪酬只有建议权）。</p>
+
+<h2><span class="num">拾</span>资产、复用与记账</h2>
+
+<h3>10.1 三块积木</h3>
+<p>每单结项必须拆出至少三块，按层归类：数据接入、判断规则、报告模板、评测样本。积木加三行元数据（handles、provides、obeys），让下一单能检索到。</p>
+
+<h3>10.2 复用半径的口径</h3>
+<p>v1.1 修正了一条：<strong>"在谈客户数"从复用半径打分里剔除</strong>，那是商机不是复用半径；只计实际承担判定的人数，主责与代判须以日志核实。曾出现过同类情况两家打分不同、解释空间引发争议的事。</p>
+
+<h3>10.3 工时记账</h3>
+<p>每单记一个数：第一单工时、第二单工时。这是判断复用是否成立（主张 Ⅳ）的唯一证据，也是报下一单价格的依据。没有记账，所有关于"复用"的说法都是自我感觉。</p>
+
+<table>
+  <caption>表 10-1　四个案例的工时与结算（自述口径）</caption>
+  <thead><tr><th style="width:26%">案例</th><th style="width:16%">工时</th><th style="width:20%">首期结算</th><th>依据形态</th></tr></thead>
+  <tbody>
+    <tr><td class="n">恒声</td><td class="c">50.0 h</td><td class="c">36,000 元</td><td>① 客户抽屉型</td></tr>
+    <tr><td class="n">食品标签</td><td class="c">58.0 h</td><td class="c">42,000 元</td><td>② 公开法规型</td></tr>
+    <tr><td class="n">跨境物流</td><td class="c">54.0 h</td><td class="c">39,000 元</td><td>③ 公开渠道型</td></tr>
+    <tr><td class="n">培训运营</td><td class="c">55.5 h</td><td class="c">32,000 元（内部结算）</td><td>④ 内部制度型</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">拾壹</span>红线十二条与止损</h2>
+
+<h3>11.1 接单前七条（触及即停）</h3>
+<ol class="plain">
+  <li>说不清"谁在用"。</li>
+  <li>验收标准是"减员多少人"。</li>
+  <li>没有一位奖金与成败挂钩的负责人。</li>
+  <li>客户要求先出完整方案再谈钱。</li>
+  <li>数据拿不到，也没人承诺给数据。</li>
+  <li>跨行业无复用件，除非报价覆盖两倍成本。</li>
+  <li>预算低于 5 万却要求系统级交付。</li>
+</ol>
+
+<h3>11.2 交付中四条</h3>
+<ol class="plain" start="8">
+  <li>没有评测集的交付不算完成。</li>
+  <li>没有拆积木的交付不算完成。</li>
+  <li>没有移交文档与人，不算完成。</li>
+  <li>一个月内没有碰资产化，停手先补。</li>
+</ol>
+
+<h3>11.3 第二段业务新增四条</h3>
+<ol class="plain" start="12">
+  <li>不接到岗承诺。可出画像、出面谈题库、参与终面，招聘执行权留给客户。</li>
+  <li>不把客户员工当自己的交付资源。承接人是共建，人力归属客户。</li>
+  <li>不碰人事权。岗位说明、薪酬区间、汇报线只出建议，落款写建议。</li>
+  <li>不允许无限期驻场。6 至 12 个月完成角色转移，写进合同。</li>
+</ol>
+
+<p class="sub">另有一条纪律不计入红线但同等重要：高校身份相关四件事（服务主体、发票、报酬报备、能否以单位名义宣传）必须先书面确认再签约。这条处理错，前面所有设计作废。</p>
+
+<h3>11.4 五个死法与对冲</h3>
+<table>
+  <caption>表 11-1　死法与对冲动作</caption>
+  <thead><tr><th style="width:26%">死法</th><th style="width:34%">触发条件</th><th>对冲</th></tr></thead>
+  <tbody>
+    <tr><td class="n">单点故障</td><td>只有一个人会改</td><td>影子团队 + 替换验证 + 交接五件</td></tr>
+    <tr><td class="n">一次性收入</td><td>交付完即结束</td><td>维护包与移交包接在交付末端</td></tr>
+    <tr><td class="n">无评测复跑</td><td>上线后不再复跑</td><td>月度复跑，季度复核写进合同</td></tr>
+    <tr><td class="n">政务烂尾</td><td>无验收人、无阶段闸口</td><td>前置确权、指定验收人、分期放行</td></tr>
+    <tr><td class="n">过度设计</td><td>第一版就想做全</td><td>老校长版，三个月后才谈毕业进生产</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">拾贰</span>团队与带人</h2>
+
+<h3>12.1 能力现状与约束</h3>
+<table>
+  <caption>表 12-1　能力矩阵（若已有第二名全职或兼职，按实际重填）</caption>
+  <thead><tr><th style="width:24%">环节</th><th style="width:22%">承担</th><th style="width:14%">现状</th><th>约束</th></tr></thead>
+  <tbody>
+    <tr><td class="n">诊断与选点</td><td>主交付</td><td>可</td><td>不外包，判断力是核心资产</td></tr>
+    <tr><td class="n">场景开发与调试</td><td>主交付 + 学生影子</td><td>可</td><td>学生不进签约主体</td></tr>
+    <tr><td class="n">评测与判卷</td><td>主交付</td><td>偏弱</td><td>自评 2.5／5，最大缺口</td></tr>
+    <tr><td class="n">干系人管理</td><td>主交付</td><td>偏弱</td><td>3.0／5，缺记录机制</td></tr>
+    <tr><td class="n">移交与带人</td><td>主交付</td><td>新增项</td><td>教学法已有，缺替换验证工具</td></tr>
+  </tbody>
+</table>
+
+<p><strong>硬约束：同期最多一个移交或驻场项目，且必须挂在已有首场景项目上，不单独开。</strong>一人加学生梯队，同时跑项目与带人，最先牺牲的一定是评测与复盘，而那两项恰好是最该补的。</p>
+
+<h3>12.2 第二个人从哪来</h3>
+<ol class="plain">
+  <li><strong>客户的人</strong>（最快）：移交期间的承接人就是第二双手。产权必须清楚，人力归客户，成果归客户。</li>
+  <li><strong>学生梯度</strong>（最慢最稳）：课堂层、影子层、梯队层。现在只有 2 分，先解决"有人可派、派出去有人兜底"，再谈规模。</li>
+  <li><strong>同行伙伴</strong>（有条件）：只接受带客户来一起交付，不接受纯转包。</li>
+</ol>
+
+<h2><span class="num">拾叁</span>一页速查</h2>
+
+<table>
+  <caption>表 13-1　遇到这个情况，照这条做</caption>
+  <thead><tr><th style="width:32%">情况</th><th>动作</th></tr></thead>
+  <tbody>
+    <tr><td class="n">客户只有一个场景</td><td>只做 L2，做完就走，最多带维护包，不卖移交。</td></tr>
+    <tr><td class="n">客户问能不能帮忙招人</td><td>能做画像与面谈题库，不接到岗，先写边界再谈价。</td></tr>
+    <tr><td class="n">月费被压到 1 万以下</td><td>缩工时包，不降单价。降单价等于承认这是讲师费。</td></tr>
+    <tr><td class="n">客户要长期驻场</td><td>签 6 至 12 个月退出条款，不接受开放式。</td></tr>
+    <tr><td class="n">客户说"我找人接着管"</td><td>追问姓名与职务。说不出来，就是移交的真实需求。</td></tr>
+    <tr><td class="n">承接人学会了要走</td><td>拿替换验证说话：资产归组织。签约时就该讲这句。</td></tr>
+    <tr><td class="n">依据在客户电脑上</td><td>① 型，阈值逐字比对，变更五步。</td></tr>
+    <tr><td class="n">依据在官方网站上</td><td>② 或 ③ 型，强制输出生效日期，跨源互校，变更六步。</td></tr>
+    <tr><td class="n">数字只有一个来源</td><td>降为二级证据，交付说明写"对外主张前须第一方确认"。</td></tr>
+    <tr><td class="n">判断依据说不清</td><td>列入待确认项，不硬编成规则。经验阈值不进表。</td></tr>
+    <tr><td class="n">脚本报错但看不出问题</td><td>脚本只管结构，语义要靠检查单与历史单评测。</td></tr>
+    <tr><td class="n">本周该干什么</td><td>只干一件：手册对应章节那一件。拿不出产出物等于本周没完成。</td></tr>
+  </tbody>
+</table>
+
+<div class="sig">
+  FDE 实战指导书 v2.0　团队版　·　2026-11-24<br>
+  OPC × FDE　·　钟广锐 / mzatun
+</div>
+
+<div class="foot">
+<b>本手册的基础</b>　FDE 总结与 90 天行动 v1.0（2026-10-22）；FDE 实战指导书 v1.1 增补：四案例反哺与建库检查单（2026-10-23）；FDE 业务分析报告（2026-10-23，十大问题）；服务定义与能力范围 v1.0（对外件，2026-11-22）。<br>
+<b>本版的增量</b>　七条主张（新增两条）；四个可验证的不同；两条收入曲线与 A／B 客户分层；承接判据三问；旁路选种；八步交付（拆分移交与撤场）；移交五件。<br>
+<b>未决事项</b>　移交业务尚无实证（三年账为推演）；评测能力仍是最大缺口；学生梯队尚未跑通独立交付。这三项是下一版必须先补的。
+</div>
+
+</div>
+</body>
+</html>

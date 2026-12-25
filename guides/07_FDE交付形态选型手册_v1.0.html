@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 交付形态选型手册 · 语义库判定与 AI 形态选择 v1.0</title>
+<style>
+:root{
+  --ink:#141a1f; --ink2:#3d4650; --sub:#6b7480; --line:#e3e6ea; --bg:#f5f6f8;
+  --paper:#ffffff; --brand:#1f4e5f; --brand2:#2c6b7d; --soft:#eaf1f3;
+  --accent:#b45309; --accent-soft:#fdf3e7; --ok:#15694a; --ok-soft:#e8f4ee;
+  --stop:#9f1239; --stop-soft:#fbeaee; --violet:#4c3a80; --violet-soft:#efecf8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.78;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 26px;display:grid;grid-template-columns:232px 1fr;gap:34px;align-items:start}
+
+.cover{background:var(--paper);border-bottom:1px solid var(--line);padding:52px 0 40px;margin-bottom:34px}
+.cover .inner{max-width:1180px;margin:0 auto;padding:0 26px}
+.kicker{font-size:12.5px;letter-spacing:.16em;color:var(--brand2);font-weight:700}
+h1{font-size:30px;line-height:1.36;font-weight:800;letter-spacing:-.4px;margin:12px 0 10px}
+.deck{font-size:16px;color:var(--ink2);max-width:790px}
+.meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13px;color:var(--sub)}
+.meta b{color:var(--ink2);font-weight:600}
+.rule{height:3px;width:64px;background:var(--accent);margin:26px 0 0}
+
+nav.toc{position:sticky;top:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 14px;font-size:13px;max-height:calc(100vh - 44px);overflow:auto}
+nav.toc .t{font-size:11.5px;letter-spacing:.14em;color:var(--sub);font-weight:700;margin-bottom:10px}
+nav.toc a{display:block;padding:5px 8px;color:var(--ink2);text-decoration:none;border-radius:5px;border-left:2px solid transparent}
+nav.toc a:hover{background:var(--soft);color:var(--brand)}
+nav.toc a.on{color:var(--brand);font-weight:700;background:var(--soft);border-left-color:var(--accent)}
+nav.toc a.sub{padding-left:20px;font-size:12.4px;color:var(--sub)}
+
+main{padding-bottom:80px;min-width:0}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:30px 32px;margin-bottom:22px}
+h2{font-size:22px;font-weight:800;color:var(--brand);letter-spacing:-.2px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h2 .n{color:var(--accent);font-family:Georgia,serif;font-weight:700;margin-right:9px;font-size:20px}
+h3{font-size:16.5px;font-weight:700;margin:26px 0 10px;padding-left:10px;border-left:3px solid var(--brand2)}
+h3:first-of-type{margin-top:8px}
+h4{font-size:14.5px;font-weight:700;color:var(--brand2);margin:18px 0 8px}
+p{margin:10px 0;color:var(--ink2)}
+p.lead{font-size:15px}
+strong{color:var(--ink);font-weight:700}
+em{font-style:normal;background:linear-gradient(transparent 62%, #fde9c8 62%);padding:0 2px}
+ul,ol{margin:10px 0 10px 4px;padding-left:20px;color:var(--ink2)}
+li{margin:6px 0}
+li::marker{color:var(--brand2)}
+
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:600px}
+th{background:var(--soft);color:var(--brand);font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #eef0f3;color:var(--ink2);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fbfcfd}
+td b,th b{color:var(--ink)}
+.num{font-family:"Consolas",monospace;font-variant-numeric:tabular-nums}
+.c{text-align:center}
+
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:4px;margin-right:5px;vertical-align:1px}
+.tag.a{background:var(--accent-soft);color:var(--accent)}
+.tag.b{background:var(--soft);color:var(--brand)}
+.tag.g{background:var(--ok-soft);color:var(--ok)}
+.tag.r{background:var(--stop-soft);color:var(--stop)}
+.tag.v{background:var(--violet-soft);color:var(--violet)}
+
+.box{border:1px solid var(--line);border-left:3px solid var(--brand2);background:#fafbfc;border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0}
+.box.warn{border-left-color:var(--accent);background:var(--accent-soft)}
+.box.stop{border-left-color:var(--stop);background:var(--stop-soft)}
+.box.v{border-left-color:var(--violet);background:var(--violet-soft)}
+.box .bt{font-size:12px;letter-spacing:.1em;font-weight:800;color:var(--accent);margin-bottom:6px}
+.box.stop .bt{color:var(--stop)}
+.box.v .bt{color:var(--violet)}
+.box p:last-child{margin-bottom:0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fcfdfd}
+.card .ct{font-size:13px;font-weight:800;color:var(--brand);margin-bottom:6px}
+.card p{font-size:13.4px;margin:5px 0}
+
+code{font-family:"Consolas",monospace;font-size:13px;background:#eef1f3;padding:1px 5px;border-radius:3px;color:#22404c}
+pre{background:#141a1f;color:#dfe6ea;border-radius:8px;padding:15px 17px;overflow-x:auto;font-size:12.7px;line-height:1.72;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+
+.check{list-style:none;padding-left:0}
+.check li{position:relative;padding-left:24px;margin:7px 0}
+.check li::before{content:"";position:absolute;left:2px;top:8px;width:11px;height:11px;border:1.5px solid var(--brand2);border-radius:2px}
+
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0;font-size:12px}
+.flow div{background:var(--soft);border:1px solid #d5e3e7;border-radius:7px;padding:10px 8px;text-align:center;color:var(--brand);font-weight:700}
+.flow div span{display:block;font-weight:400;color:var(--sub);font-size:11px;margin-top:3px}
+
+footer{max-width:1180px;margin:0 auto;padding:26px;text-align:center;font-size:12.6px;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  section{padding:22px 18px}
+  h1{font-size:23px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .flow{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  nav.toc{display:none}
+  .wrap{display:block;max-width:none;padding:0}
+  section{border:none;padding:0;margin:0 0 18pt}
+  h2{break-after:avoid}
+  .tw,pre,.box{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="inner">
+    <div class="kicker">FDE 交付形态选型 · 内部指导书</div>
+    <h1>诊断之后：建不建语义库，给什么形态，客户怎么用</h1>
+    <p class="deck">一个岗位的输入单据、判断流程、输出报表拿到手之后，剩下的全是选择题。这份手册把三问拆成可打分的量表与可勾选的判定表，并用三条真实业务线走一遍。</p>
+    <div class="meta">
+      <span><b>编制</b>　钟广锐 / mzatun</span>
+      <span><b>日期</b>　2026-10-22</span>
+      <span><b>版本</b>　v1.0</span>
+      <span><b>配套</b>　《FDE 实战总结与落地建议》v1.0</span>
+    </div>
+    <div class="rule"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<nav class="toc">
+  <div class="t">目录</div>
+  <a href="#q0">零 · 三问与一句话答案</a>
+  <a href="#q1">一 · 先把六样东西分清</a>
+  <a href="#q2">二 · 建不建语义库</a>
+  <a href="#q2-1" class="sub">2.1 五变量打分</a>
+  <a href="#q2-2" class="sub">2.2 四档形态 L0–L3</a>
+  <a href="#q2-3" class="sub">2.3 一条铁律</a>
+  <a href="#q3">三 · 给什么形态</a>
+  <a href="#q3-1" class="sub">3.1 三问定形态</a>
+  <a href="#q3-2" class="sub">3.2 五形态矩阵</a>
+  <a href="#q3-3" class="sub">3.3 操作复杂度预算</a>
+  <a href="#q4">四 · 客户怎么用</a>
+  <a href="#q4-1" class="sub">4.1 三种托管模式</a>
+  <a href="#q4-2" class="sub">4.2 四平台对照</a>
+  <a href="#q4-3" class="sub">4.3 一线三动作</a>
+  <a href="#q5">五 · 七步流程</a>
+  <a href="#q6">六 · 一页判定表</a>
+  <a href="#q7">七 · 三条业务线走一遍</a>
+  <a href="#q8">八 · 六种常见误判</a>
+  <a href="#q9">九 · 验收与复跑</a>
+</nav>
+
+<main>
+
+<!-- ═════ 零 ═════ -->
+<section id="q0">
+  <h2><span class="n">零</span>三问与一句话答案</h2>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:34%">你的问题</th><th>一句话答案</th><th style="width:15%">详见</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>诊断完一个岗位，怎么判断要不要建语义库？</td>
+        <td>不看行业、不看模型，看五个可观测变量：术语歧义度、规则可枚举度、输出稳定度、复用半径、变更频率。总分 7 分以上建，4 到 6 分建最小语义表，3 分以下不建，写一页口径卡。</td>
+        <td>第二章</td>
+      </tr>
+      <tr>
+        <td>给这个岗位提供什么形态：Skill、提示词，还是 MCP？</td>
+        <td>先问三个问题：要读写客户系统吗、步骤是否三步以上、一线人员能操作几步。答案落在系统里就是 MCP，落在多步流程就是 Skill，落在单点判断就是提示词加结构化输出。语义库不参与这个选择，它是给这三者供口径的底座。</td>
+        <td>第三章</td>
+      </tr>
+      <tr>
+        <td>对方在 WorkBuddy 还是豆包里用？</td>
+        <td>按数据归属与客户 IT 能力选：客户有系统有 IT 就嵌进系统；客户没 IT、只要求手机能用就放豆包或 ima；要多步编排且出文件就托管在 WorkBuddy 工作台；政企涉密就私有化或不出域。</td>
+        <td>第四章</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box v">
+    <div class="bt">先立一个总原则</div>
+    <p><b>岗位级交付的默认终点是「语义表 + 一个形态 + 一份移交单」，不是「一套系统」。</b>大多数岗位停在这一步就够了，硬往上做到本体层或全公司知识库，是把交付成本转成自己的负担，而不是给客户增值。</p>
+  </div>
+</section>
+
+<!-- ═════ 一 ═════ -->
+<section id="q1">
+  <h2><span class="n">一</span>先把六样东西分清</h2>
+  <p class="lead">这三问之所以容易答错，是因为六个词常被混用。它们的差别不在技术，在解决的是哪一类问题。</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:12%">名称</th><th style="width:22%">解决什么问题</th><th>具体是什么</th><th style="width:22%">典型失败表现</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>语义库</b><br><span class="tag b">口径层</span></td>
+        <td>这个词在这个企业里指什么、允许取哪些值、按哪条规则判断</td>
+        <td>对象、字段、枚举值、判断规则、例外条款。可读的表格或 YAML，不需要图数据库</td>
+        <td>存成了文档堆，检索得到却算不出来</td>
+      </tr>
+      <tr>
+        <td><b>知识库</b><br><span class="tag b">检索层</span></td>
+        <td>答案写在哪个文件里</td>
+        <td>法规原文、历史案例、模板、SOP，按段落切片可检索</td>
+        <td>知识库里全是没清洗的旧文件，答非所问</td>
+      </tr>
+      <tr>
+        <td><b>提示词模板</b><br><span class="tag b">单点层</span></td>
+        <td>这一次怎么问、输出长什么样</td>
+        <td>角色、输入格式、判断顺序、输出结构、拒答条件</td>
+        <td>规则超过十条还硬塞在提示词里，越改越乱</td>
+      </tr>
+      <tr>
+        <td><b>Skill</b><br><span class="tag b">流程层</span></td>
+        <td>这个动作按什么步骤做，中间要调哪几个工具</td>
+        <td>编排：取数、比对、检索、生成、校验、落文件</td>
+        <td>为了显得先进，把单点判断也包成 Skill，维护成本翻倍</td>
+      </tr>
+      <tr>
+        <td><b>MCP / 连接器</b><br><span class="tag b">接口层</span></td>
+        <td>AI 能读哪个系统、能写回哪个字段</td>
+        <td>标准化的工具接口，背后是 API 或数据库</td>
+        <td>客户没有系统，硬造一个接口层</td>
+      </tr>
+      <tr>
+        <td><b>微应用</b><br><span class="tag b">操作层</span></td>
+        <td>人怎么用最省事，怎么留痕</td>
+        <td>一个网页、一个表单、一个按钮，输入粘贴进去就出结果</td>
+        <td>能力都有，但要点五下才出结果，一线不用</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">最容易错的一处</div>
+    <p><b>语义库不是知识库。</b>知识库回答「哪份文件里写了」，语义库回答「这个字段取什么值、按哪条规则判」。前者靠检索，后者靠查表与规则。把法规原文丢进知识库，AI 能引用，但算不出「这批标签的净含量字符高度是否合规」，因为缺的是把条款翻成判定条件的语义表。反过来，只有语义表没有法规原文，无法追溯依据。两者是配合关系，不是替代关系。</p>
+  </div>
+
+  <h3>为什么这个区分决定了报价</h3>
+  <p>客户听得懂「知识库」，因为市面上的产品都这么叫；听不懂「语义库」。而实际工时里，知识库是几天的活，语义表是决定准确率的那几天。如果不能把这个差别讲清楚，交付就会被按知识库的价买走，再按语义表的活交付，这是当前最典型的亏本结构。</p>
+</section>
+
+<!-- ═════ 二 ═════ -->
+<section id="q2">
+  <h2><span class="n">二</span>建不建语义库</h2>
+  <p class="lead">这个问题不能用「重要不重要」来回答，只能用打分。五个变量，每项 0 到 2 分，满分 10 分。</p>
+
+  <h3 id="q2-1">2.1 五变量打分</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:14%">变量</th><th style="width:26%">现场怎么问出来</th><th class="c" style="width:6%">0 分</th><th class="c" style="width:6%">1 分</th><th class="c" style="width:6%">2 分</th><th>为什么它决定要不要建</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>① 术语歧义度</b></td>
+        <td>「这个词公司里有几种说法？新人多久能分清？」</td>
+        <td class="c">全公司一个意思</td>
+        <td class="c">两三个部门说法不同</td>
+        <td class="c">同一部门内也有两三种理解，靠人记</td>
+        <td>歧义是语义库唯一不可替代的用途。没有歧义，建了也没人查</td>
+      </tr>
+      <tr>
+        <td><b>② 规则可枚举度</b></td>
+        <td>「判断依据能不能列成条款？列出来大概几条？」</td>
+        <td class="c">全凭手感，说不出依据</td>
+        <td class="c">能列三到五条，其余靠经验</td>
+        <td class="c">能列出五条以上显式规则，含例外</td>
+        <td>规则可枚举才值得建成表。不可枚举的正确做法是案例检索，不是建规则</td>
+      </tr>
+      <tr>
+        <td><b>③ 输出稳定度</b></td>
+        <td>「报表字段每次都一样吗？给我看最近三份」</td>
+        <td class="c">每次结构都不同</td>
+        <td class="c">主体固定，附加说明随意</td>
+        <td class="c">字段固定、格式固定、下游要按字段取数</td>
+        <td>输出稳定，才有一张表可以对照着评测</td>
+      </tr>
+      <tr>
+        <td><b>④ 复用半径</b></td>
+        <td>「这套口径还有谁在用？同岗位有几个人？同类客户有几家？」</td>
+        <td class="c">1 个人，用一次</td>
+        <td class="c">2 到 3 人，或 2 家同岗位客户</td>
+        <td class="c">5 人以上，或 3 家以上同类客户</td>
+        <td>复用半径是成本分摊的唯一依据。半径 1，「语义库」只是一页备注，不必叫库</td>
+      </tr>
+      <tr>
+        <td><b>⑤ 变更频率</b></td>
+        <td>「这些规则多久改一次？上次改是什么时候、因为什么？」</td>
+        <td class="c">基本不变，或一次性任务</td>
+        <td class="c">一年一两次（如标准换版）</td>
+        <td class="c">每季度都有调整，来源是法规或产品线</td>
+        <td>变更高频，规则写在提示词里必然失控，必须有单一维护点</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>分数对应的动作</h4>
+  <div class="tw">
+  <table>
+    <thead><tr><th class="c" style="width:12%">总分</th><th style="width:20%">判定</th><th>动作</th><th style="width:16%">工时量级</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="c"><b>7–10</b></td>
+        <td><span class="tag g">建</span>标准语义库</td>
+        <td>建四件套：对象与字段表、枚举值表、判断规则表、例外清单。规则表要能一条条被引用</td>
+        <td>5–15 人日</td>
+      </tr>
+      <tr>
+        <td class="c"><b>4–6</b></td>
+        <td><span class="tag a">建</span>最小语义表</td>
+        <td>只建被反复问到的那 10 到 20 条：术语、取值、判定条件。一个表格文件，不做分层不做建模</td>
+        <td>1–3 人日</td>
+      </tr>
+      <tr>
+        <td class="c"><b>0–3</b></td>
+        <td><span class="tag r">不建</span></td>
+        <td>写一页口径卡，塞进提示词模板的开头，随交付一起移交</td>
+        <td>0.5 人日</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box">
+    <p><b>一个反直觉的推论。</b>得分高的项目，往往不是最赚钱的项目，而是最容易复制的项目。所以语义库的真正受益人不是这个客户，是下一个同类客户。这也意味着：<b>如果短期内不会再有同类客户，即使打了 8 分，也应该只做最小版。</b>判断标准不是客户需不需要，而是这笔投入能不能摊到第二单上。</p>
+  </div>
+
+  <h3 id="q2-2">2.2 四档形态 L0 到 L3</h3>
+  <p>语义库不是二选一，是四档。多数岗位级交付停在 L1，这一条判断能省掉大量无用功。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:8%">档位</th><th style="width:18%">形态</th><th>内容</th><th style="width:14%">成本</th><th style="width:20%">只在什么条件下上</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>L0</b></td>
+        <td>口径卡</td>
+        <td>一页：术语、判定条件、输出字段。Markdown 或表格，写进提示词开头</td>
+        <td>0.5 人日</td>
+        <td>单人单岗，一次性任务</td>
+      </tr>
+      <tr>
+        <td><b>L1</b></td>
+        <td>结构化语义表</td>
+        <td>三张表：对象字段表、枚举值表、判断规则表（条件、结论、依据、例外）</td>
+        <td>1–5 人日</td>
+        <td>同岗位多人使用，或输出报表字段固定</td>
+      </tr>
+      <tr>
+        <td><b>L2</b></td>
+        <td>语义表 + 知识库</td>
+        <td>L1 加法规原文、历史案例、模板库，配检索。语义表负责算，知识库负责溯源</td>
+        <td>5–15 人日</td>
+        <td>判断依据是文本且时效敏感（法规、标准、政策），或需要给客户看引用出处</td>
+      </tr>
+      <tr>
+        <td><b>L3</b></td>
+        <td>本体与关系</td>
+        <td>对象、关系、动作三层，支持跨岗位推理与跨系统取数</td>
+        <td>20 人日以上</td>
+        <td>同一套语义被三个以上岗位或三家以上客户复用，且已有 L2 在跑</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">L3 的门槛</div>
+    <p>L3 不做试点，只做扩写。前提是已经有一到两家客户在 L2 稳定运行，能把对象与关系说清楚。先做 L3 再找客户的顺序，通常会得到一个漂亮的模型和一个没有用户的产品。行业经验是同一个垂直领域做到七到八家，语义才趋于稳定，这个数字可以作为启动 L3 的参考线。</p>
+  </div>
+
+  <h3 id="q2-3">2.3 一条铁律：语义库跟着复用半径生长，不跟着客户要求生长</h3>
+  <p>客户常提「帮我们建个知识库」，这句话的实现方式是 L2 的知识库部分，不是语义库。语义库建不建，取决于这一套口径会不会被第二个人、第二家客户用到。</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">该建的信号</div>
+      <p>同岗位有 3 人以上在干同一件事。</p>
+      <p>新人上手要跟三个月，因为「有些事说不清」。</p>
+      <p>老员工离职，判断标准跟着走。</p>
+      <p>同一批单据，两个人审出不同结论。</p>
+    </div>
+    <div class="card">
+      <div class="ct">不该建的信号</div>
+      <p>只有老板一个人关心这件事。</p>
+      <p>规则一年改不了一次，且改动来自你自己。</p>
+      <p>输出没有下游，做完就归档。</p>
+      <p>客户要的其实是「把文件整理好」，那是知识库或文档工程，不是语义库。</p>
+    </div>
+  </div>
+</section>
+<!-- ═════ 三 ═════ -->
+<section id="q3">
+  <h2><span class="n">三</span>给什么形态</h2>
+  <p class="lead">Skill、提示词、MCP 三者不是先进程度的高低，是三个不同的层。选错的代价不是不好用，是维护成本失控。</p>
+
+  <h3 id="q3-1">3.1 三问定形态</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:8%">次序</th><th style="width:36%">问题</th><th>答案决定什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">Q1</td>
+        <td>这个岗位的判断，需要读客户系统里的数据、或把结果写回系统吗？</td>
+        <td>要读写，且客户有可用接口或数据库：<b>走 MCP 或 API 嵌入</b>。没有系统、只有文件和微信：<b>跳过这一步</b>，别提接口</td>
+      </tr>
+      <tr>
+        <td class="num">Q2</td>
+        <td>从输入到输出，是不是三个以上步骤，且步骤之间有顺序依赖？</td>
+        <td>是：<b>走 Skill 或智能体工作流</b>。否，单点判断：<b>走提示词模板加结构化输出</b></td>
+      </tr>
+      <tr>
+        <td class="num">Q3</td>
+        <td>真正干活的那个人，愿意为这件事操作几步？</td>
+        <td>一步：<b>微应用加一个按钮</b>。三步以内：可以让他在对话框里用。超过三步他一定不用，不管能力多强</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>三问的顺序不能调。先问 Q1 是因为接口成本最高，如果客户根本没有系统，MCP 这条路从一开始就不存在；很多方案写得很漂亮却落不了地，就是漏了这一步核实。先问 Q3 也不行，因为操作步数取决于流程能不能被压成一步，而那是设计完之后才知道的。</p>
+
+  <h3 id="q3-2">3.2 五形态矩阵</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:14%">形态</th><th style="width:16%">解决什么</th><th class="c" style="width:10%">客户操作</th><th class="c" style="width:10%">交付工时</th><th style="width:22%">什么时候用它</th><th>什么时候别用</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>提示词模板</b></td>
+        <td>单点判断：一件输入，一件输出</td>
+        <td class="c">复制粘贴</td>
+        <td class="c">0.5–2 人日</td>
+        <td>规则 10 条以内、判断一次一结、客户就在对话框里干活</td>
+        <td>需要读系统数据、需要多人并发、规则超过 15 条</td>
+      </tr>
+      <tr>
+        <td><b>Skill / 工作流</b></td>
+        <td>多步流程：取数、比对、检索、生成、校验</td>
+        <td class="c">一次触发</td>
+        <td class="c">3–10 人日</td>
+        <td>步骤三步以上、要保证每次走同样顺序、要落成文件</td>
+        <td>只判一次、没有重复劳动、客户不愿学新入口</td>
+      </tr>
+      <tr>
+        <td><b>MCP / 连接器</b></td>
+        <td>读写客户系统</td>
+        <td class="c">无感（后台）</td>
+        <td class="c">5–15 人日</td>
+        <td>数据在 ERP、进销存、审批、OA 里，且要回写结果</td>
+        <td>客户无系统、IT 不配合、数据只在微信和 Excel 里</td>
+      </tr>
+      <tr>
+        <td><b>语义库 L1/L2</b></td>
+        <td>口径统一与依据溯源</td>
+        <td class="c">间接（提准确率）</td>
+        <td class="c">1–15 人日</td>
+        <td>术语有歧义、规则需可追溯、多人共用一套判断</td>
+        <td>一次性任务、单人使用、规则全在人脑里无法枚举</td>
+      </tr>
+      <tr>
+        <td><b>微应用</b></td>
+        <td>让人愿意用、能留痕</td>
+        <td class="c">打开链接或扫码</td>
+        <td class="c">2–8 人日</td>
+        <td>一线岗、多人使用、需要记录谁在什么时候用了</td>
+        <td>只有一个人用、需求还在变</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>矩阵里没有出现的一种组合值得单独说：<b>语义库加微应用</b>，把 Skill 藏在一个网页的按钮后面。这是交付里性价比最高的一种，因为客户看到的是一个输入框和一个结果，看不到编排，也不需要理解 Skill 是什么。工程底线藏在工具后面，交付物只需要会点按钮。</p>
+
+  <h3 id="q3-3">3.3 操作复杂度预算</h3>
+  <p>形态选完之后，还要按客户角色的操作预算过一遍。这张表决定了交付物最终会不会被用。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:20%">角色</th><th class="c" style="width:14%">可接受操作步数</th><th>可接受形态</th><th>不可接受的形态</th></tr></thead>
+    <tbody>
+      <tr><td>一线操作岗<br><span class="tag b">车间、客服、门店</span></td><td class="c">1 步</td><td>网页按钮、扫码、把图片拖进去</td><td>要登录、要选模型、要写提示词</td></tr>
+      <tr><td>业务骨干<br><span class="tag b">审核、报价、申报</span></td><td class="c">3 步</td><td>对话框里粘一段、上传一份、点一次生成</td><td>要自己组装提示词、要在多个窗口间搬数据</td></tr>
+      <tr><td>部门负责人<br><span class="tag b">看结果、签字</span></td><td class="c">2 步</td><td>看板、汇总表、一次提问</td><td>任何需要他操作的流程</td></tr>
+      <tr><td>老板<br><span class="tag b">决策、拍板</span></td><td class="c">0 步</td><td>别人把结论送到他面前</td><td>需要他配置、需要他登录</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box stop">
+    <div class="bt">一条硬约束</div>
+    <p>交付物必须由<b>原岗位的人</b>独立完成一次完整操作，才算验收通过。如果只有你能跑通，那交付的是你的能力，不是他的工具。这一条同时挡住两种失败：一种是一线嫌麻烦不用，一种是负责人以为已经用上了。</p>
+  </div>
+</section>
+
+<!-- ═════ 四 ═════ -->
+<section id="q4">
+  <h2><span class="n">四</span>客户怎么用</h2>
+  <p class="lead">载体选择不是技术题，是三个现实条件的结果：数据能不能出客户环境、客户有没有 IT、谁维护这套东西。</p>
+
+  <h3 id="q4-1">4.1 三种托管模式</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:16%">模式</th><th style="width:24%">做法</th><th>优点</th><th>代价</th><th style="width:20%">适用客户</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>甲 · 客户自带工具</b></td>
+        <td>在客户自己的豆包、ima、飞书、企微里建智能体或知识库，你交付配置方案、提示词、语义表和操作 SOP</td>
+        <td>不用部署、不用运维、账号是客户的、数据留在客户侧；续费压力小，交付快</td>
+        <td>能力受平台限制；你看不到使用数据；平台改版会打乱配置</td>
+        <td>无 IT 的中小企业、咨询与教培机构、需要手机端使用的岗位</td>
+      </tr>
+      <tr>
+        <td><b>乙 · 交付方托管</b></td>
+        <td>在 WorkBuddy 里搭好工作台与 Skill，客户通过分享链接或账号使用</td>
+        <td>能力完整（多步编排、文件产出、表格图纸都能出）；可版本管理，可远程修</td>
+        <td>需要账号与运维；客户会问数据存在哪；离开你就不能自己改</td>
+        <td>需要出交付物（报表、图纸、Excel）的岗位；愿意接受托管的成长型企业</td>
+      </tr>
+      <tr>
+        <td><b>丙 · 嵌进现有系统</b></td>
+        <td>做成系统里的一个按钮或一条接口，AI 在后台跑</td>
+        <td>最贴合流程，用户无感，天然留痕</td>
+        <td>成本最高，需客户 IT 配合，改一次要两边排期</td>
+        <td>有 IT 部门、有既有系统的政企与规上制造企业</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>三问定模式</h4>
+  <ol>
+    <li><b>数据能不能出客户环境？</b>不能（政企、涉密、个人信息密集）→ 只能是丙，或甲里选支持本地化部署的平台。这一条先问，因为它会直接砍掉一半选项。</li>
+    <li><b>客户有没有 IT 能对接？</b>有 → 丙可行。没有 → 甲或乙。</li>
+    <li><b>交付物是文件还是答复？</b>要出报表、图纸、Excel → 乙。只要一句答复或一段文字 → 甲。</li>
+  </ol>
+
+  <h3 id="q4-2">4.2 四平台对照</h3>
+  <p>下面只写各平台适合承接哪一类交付，不评价优劣。判据是交付物的形态与维护责任。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:14%">载体</th><th style="width:24%">强在哪</th><th>适合承接</th><th style="width:24%">不适合承接</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>豆包</b></td>
+        <td>手机端体验好、员工上手快、可建自定义智能体并挂知识库</td>
+        <td>单点问答类：客服话术、销售报价口径、产品知识查询、家长反馈初稿</td>
+        <td>多步编排、批量处理文件、需要出结构化报表</td>
+      </tr>
+      <tr>
+        <td><b>ima</b></td>
+        <td>文档解析强、多格式入库、知识库与技能配置灵活</td>
+        <td>依据在文档里的岗位：法规逐条比对、政策匹配、SOP 查询、案例检索</td>
+        <td>需要读写业务系统、需要复杂计算与文件产出</td>
+      </tr>
+      <tr>
+        <td><b>WorkBuddy</b></td>
+        <td>多步编排、工具调用、文件与图表产出、可封成 Skill 与工作台</td>
+        <td>要出交付物的岗位：审核意见、整改清单、申报材料初稿、批量数据处理、报表生成</td>
+        <td>一线即时查询（打开成本高）、纯手机场景</td>
+      </tr>
+      <tr>
+        <td><b>企微 / 飞书</b></td>
+        <td>长在协作流里，审批、群、机器人触达自然</td>
+        <td>需要触达多人的提醒、审批前置校验、群内问答</td>
+        <td>重计算、重文件处理</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box">
+    <p><b>组合是常态，不要只选一个。</b>一个典型组合：语义表放在交付方托管（乙，便于维护与复用），客户日常查询走豆包（甲，手机随手问），出正式交付物走 WorkBuddy（乙，出文件），最后把结论推回企微群。三种模式同时存在，各自承担一段，不冲突。</p>
+  </div>
+
+  <h3 id="q4-3">4.3 一线三动作：移交说明怎么写</h3>
+  <p>给一线员工的操作说明只写三句，多于三句他就不看。格式固定为：打开什么、放进去什么、看哪里。</p>
+  <pre><code>【这个工具帮你做什么】
+把「标签设计稿」换成「审核意见」。
+原来一张稿子逐条查两个钟头，现在五分钟出初稿，你负责终审。
+
+【三步】
+1. 打开：收藏这个链接（或在工作台点「标签审核」）
+2. 放进去：把标签稿图片和配方表一起上传，选产品类别
+3. 看哪里：先看「不符合项」那一段，每条后面有法规条款号
+
+【你必须做的三件事】
+· 每一条不符合项都要核到条款原文，工具给的条款号可能过版
+· 拿不准的写「存疑」，不要直接删
+· 最终签字的人是你，不是工具
+
+【工具说不知道怎么办】
+它答不出来时会给「无法判断，建议人工核对」。
+这不是故障，是设计。这时候照老办法做，并把这一条记在表最后，
+下次交回，它就会了。</code></pre>
+
+  <p>这四段的顺序有讲究。第一段给价值，让他知道这不是额外负担；第二段给动作，越短越好；第三段划责任，把人工闸口写在明面上，这既是合规要求，也是他不抵触的前提；第四段给兜底，没有兜底的 AI 工具，第一次答错就会被弃用。</p>
+
+  <div class="box warn">
+    <div class="bt">兜底那一段最容易被省</div>
+    <p>省掉的后果是：工具第一次答错，使用者不知道该怎么办，于是回去用老办法，并且不再打开第二次。而你可能三个月后才知道它早就不用了。兜底语句要写进提示词或 Skill 的固定分支里，不是写在说明书里就完事。</p>
+  </div>
+</section>
+<!-- ═════ 五 ═════ -->
+<section id="q5">
+  <h2><span class="n">五</span>七步流程：从诊断产出到移交</h2>
+  <p class="lead">把前面三章串成一条动作序列。前三步是判定，后四步是交付。判定阶段不超过半天，判定不通过就不往下走。</p>
+
+  <div class="flow">
+    <div>S0 三件产出<span>单据/规则/报表字段</span></div>
+    <div>S1 语义库打分<span>五变量，定 L 档</span></div>
+    <div>S2 形态判定<span>三问，定 Skill/提示词</span></div>
+    <div>S3 载体判定<span>三问，定甲乙丙</span></div>
+    <div>S4 最小可用件<span>一岗一入一出</span></div>
+    <div>S5 评测集<span>20–50 条</span></div>
+    <div>S6 移交与复跑<span>SOP+兜底+30天</span></div>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:7%">步骤</th><th style="width:26%">动作</th><th>判定标准</th><th style="width:16%">产出物</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">S0</td>
+        <td>把诊断结果整理成三张清单：能拿到的输入单据、能说清的判断规则、必须交出的报表字段</td>
+        <td>三张清单都填得满，才进入 S1。哪一张空着，说明诊断还没做完，回去补采集</td>
+        <td>岗位三清单（一页）</td>
+      </tr>
+      <tr>
+        <td class="num">S1</td>
+        <td>五变量打分，定 L0 到 L3</td>
+        <td>复用半径为 0 分的，无论总分多少，最高只做 L1</td>
+        <td>打分表 + L 档结论</td>
+      </tr>
+      <tr>
+        <td class="num">S2</td>
+        <td>三问定形态：要不要读写系统、步骤是否三步以上、一线能操作几步</td>
+        <td>操作步数超出角色预算的，必须改形态或加微应用，不能靠培训解决</td>
+        <td>形态结论（一栏）</td>
+      </tr>
+      <tr>
+        <td class="num">S3</td>
+        <td>三问定载体：数据能否出域、客户有无 IT、交付物是文件还是答复</td>
+        <td>数据不能出域的，直接丙或私有化，不再讨论甲乙</td>
+        <td>载体结论（一栏）</td>
+      </tr>
+      <tr>
+        <td class="num">S4</td>
+        <td>只做一个岗位、一种输入、一种输出。多一个输入都是范围外</td>
+        <td>第一版必须在两周内能演示，否则范围定大了</td>
+        <td>可运行件 v0.1</td>
+      </tr>
+      <tr>
+        <td class="num">S5</td>
+        <td>与客户共同出 20 到 50 条评测样本，覆盖常见情况与最在意的边缘情况</td>
+        <td>样本里至少有 5 条是「应该判为无法判断」的，用来测兜底</td>
+        <td>评测集 v1 + 基线分</td>
+      </tr>
+      <tr>
+        <td class="num">S6</td>
+        <td>移交：操作三句、责任三条、兜底一句；写明口径变更找谁</td>
+        <td>原岗位人员独立跑通一次，全程不问你</td>
+        <td>SOP + 移交单 + 复跑提醒</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box">
+    <p><b>S0 是最容易被跳过的一步。</b>诊断做完就直接想方案，跳过三清单，后面每个判断都变成凭印象。三清单的价值在于它把「我觉得他需要」变成「他的单据、规则、报表长这样」，而且这三张纸可以直接当报价依据：单据数量决定接入工作量，规则条数决定语义表规模，报表字段决定输出模板与评测样本。</p>
+  </div>
+</section>
+
+<!-- ═════ 六 ═════ -->
+<section id="q6">
+  <h2><span class="n">六</span>一页判定表</h2>
+  <p class="lead">这张表可以打印出来，每诊断完一个岗位填一份，随诊断报告一起归档。三行结论填不出来的，就是还没判到位。</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">栏目</th><th>填写</th></tr></thead>
+    <tbody>
+      <tr><td>客户 / 岗位</td><td>＿＿＿＿＿ / ＿＿＿＿＿</td></tr>
+      <tr><td>输入单据</td><td>①＿＿＿（格式：纸质/照片/Excel/系统导出）②＿＿＿ ③＿＿＿</td></tr>
+      <tr><td>判断规则（可枚举条数）</td><td>显式规则 ＿＿ 条；不可枚举部分：＿＿＿＿</td></tr>
+      <tr><td>输出报表字段</td><td>＿＿＿＿＿＿＿＿＿＿（是否被下游取用：是 / 否）</td></tr>
+      <tr><td><b>① 术语歧义度</b></td><td>0 / 1 / 2　依据：＿＿＿＿</td></tr>
+      <tr><td><b>② 规则可枚举度</b></td><td>0 / 1 / 2　依据：＿＿＿＿</td></tr>
+      <tr><td><b>③ 输出稳定度</b></td><td>0 / 1 / 2　依据：＿＿＿＿</td></tr>
+      <tr><td><b>④ 复用半径</b></td><td>0 / 1 / 2　依据：同岗位 ＿ 人，同类客户 ＿ 家</td></tr>
+      <tr><td><b>⑤ 变更频率</b></td><td>0 / 1 / 2　依据：上次变更 ＿＿，来源 ＿＿</td></tr>
+      <tr><td><b>总分与 L 档</b></td><td>总分 ＿ / 10　→　L0 / L1 / L2 / L3</td></tr>
+      <tr><td><b>形态</b></td><td>提示词 / Skill / MCP / 微应用（可多选，写出主形态）</td></tr>
+      <tr><td><b>载体</b></td><td>甲 客户自带（豆包/ima/企微）/ 乙 交付方托管（WorkBuddy）/ 丙 嵌入系统</td></tr>
+      <tr><td>使用者与步数预算</td><td>＿ 人，角色 ＿＿，可接受 ＿ 步</td></tr>
+      <tr><td>人工闸口</td><td>哪一步必须人签字：＿＿＿＿</td></tr>
+      <tr><td>兜底策略</td><td>无法判断时输出什么、交给谁：＿＿＿＿</td></tr>
+      <tr><td>评测样本数</td><td>＿ 条（其中「应判无法判断」＿ 条）</td></tr>
+      <tr><td>工时估算</td><td>语义表 ＿ 人日 + 形态 ＿ 人日 + 移交 ＿ 人日 = ＿ 人日</td></tr>
+      <tr><td>报价区间</td><td>＿＿ 元</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>表里最后三行是这次新增的重点。过去诊断报告写到「潜在 AI 切入点」就结束了，缺的是工时与报价的换算。加上这三行，诊断报告可以直接当报价依据用，不必再单独做一轮估算。</p>
+</section>
+
+<!-- ═════ 七 ═════ -->
+<section id="q7">
+  <h2><span class="n">七</span>三条业务线走一遍</h2>
+  <p class="lead">用现有三条真实业务线的岗位，把判定表填完，看结论是否不同。三个案例刚好覆盖三种 L 档、三种形态、三种载体。</p>
+
+  <h3>案例一 · 食品标签合规审核员</h3>
+  <p><b>S0 三清单。</b>输入：客户标签设计稿（图片或 PDF）、配方表、执行标准。规则：GB 7718、GB 28050 及审查细则逐条比对，约二十条显式条款加少量经验判断。输出：审核意见与整改清单，交客户修改，再送审。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">变量</th><th class="c" style="width:10%">得分</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>术语歧义度</td><td class="c">2</td><td>「净含量」「声称」「致敏原」在不同顾问口中口径不一，新人半年才分清</td></tr>
+      <tr><td>规则可枚举度</td><td class="c">2</td><td>条款可逐条列出，含明确例外</td></tr>
+      <tr><td>输出稳定度</td><td class="c">2</td><td>整改清单字段固定，客户按条修改</td></tr>
+      <tr><td>复用半径</td><td class="c">2</td><td>同岗位 3 人以上，同类咨询企业可复制</td></tr>
+      <tr><td>变更频率</td><td class="c">2</td><td>标准换版、细则调整，年度有变动</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>判定：</b>满分 10 分，L2。原因是判断依据是法规文本且时效敏感，必须可溯源，所以语义表之外要配法规原文库。<b>形态：</b>Skill，因为流程是四步（要素抽取、逐条比对、出整改清单、标注条款号），单点提示词做不完。<b>载体：</b>法规库放客户自己的 ima（客户要能自己更新版本），比对与出清单托管在 WorkBuddy（要出结构化文件）。<b>人工闸口：</b>条条款号需人工核到原文，签字放行。<b>形态结论：</b>甲加乙组合，不是单选。</p>
+
+  <h3>案例二 · 厂房布局规划顾问</h3>
+  <p><b>S0 三清单。</b>输入：客户车间平面草图、产品类别、SC 审查细则。规则：卫生规范中可枚举的部分（清洁区划分、人流物流气流分离）加大量不可枚举的经验（哪里放更衣、哪里设洗手）。输出：功能布局图与整改意见。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">变量</th><th class="c" style="width:10%">得分</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>术语歧义度</td><td class="c">1</td><td>行业术语统一，个别内部叫法不同</td></tr>
+      <tr><td>规则可枚举度</td><td class="c">1</td><td>细则可查，但「怎么画更好」说不清，靠老师傅经验</td></tr>
+      <tr><td>输出稳定度</td><td class="c">1</td><td>图纸格式稳定，说明文字每次不同</td></tr>
+      <tr><td>复用半径</td><td class="c">1</td><td>顾问 2 人，同类客户数量中等</td></tr>
+      <tr><td>变更频率</td><td class="c">0</td><td>细则换版周期长，几年一次</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>判定：</b>5 分，L1，只建被反复问到的那十几条（尺寸、间距、分区命名）。<b>形态：</b>微应用加工商式提示词，因为判断里经验部分不可枚举，AI 只能做「细则条款比对初筛」和「图纸要素清单核对」，不能替代画图。<b>载体：</b>乙，网页生成器已成型，出图必须能落成文件。<b>关键限制：</b>这一条必须写进提案，否则客户会以为 AI 能自动出合规图纸，验收时必然争议。</p>
+
+  <h3>案例三 · 教培机构骨干教师的家长反馈</h3>
+  <p><b>S0 三清单。</b>输入：课堂记录要点、作品照片、学员档案。规则：表达口径（夸什么、委婉提醒什么），属教育价值判断，几乎不可枚举。输出：发给家长的一条消息。</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">变量</th><th class="c" style="width:10%">得分</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>术语歧义度</td><td class="c">0</td><td>日常语言，无语义歧义</td></tr>
+      <tr><td>规则可枚举度</td><td class="c">0</td><td>「这条该怎么说得体」全凭教师判断</td></tr>
+      <tr><td>输出稳定度</td><td class="c">1</td><td>格式固定（问候、表现、建议、结尾），内容每次不同</td></tr>
+      <tr><td>复用半径</td><td class="c">2</td><td>每位教师每天都在用，同类机构可复制</td></tr>
+      <tr><td>变更频率</td><td class="c">0</td><td>口径稳定</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>判定：</b>3 分，不建语义库，只写一页口径卡（说什么、不说什么、禁忌词），塞进提示词开头。<b>形态：</b>提示词模板加结构化输出，一次一条。<b>载体：</b>甲，豆包或企微，教师用手机就能开，打开成本必须接近零。<b>人工闸口：</b>每条消息教师终审，AI 只出初稿，且事实（出勤、作品、获奖）必须来自真实数据，不得编造。</p>
+
+  <div class="box v">
+    <div class="bt">三个案例的共同点</div>
+    <p>三个岗位的 AI 都只承担一段：审核员那段是「逐条比对」，顾问那段是「条款初筛」，教师那段是「把要点写成话」。<b>没有一个是「替代这个岗位」，都是「接住这个岗位里最机械的一段」。</b>判断 AI 能不能做，不看他会不会这行，看他最机械的那一段在哪里。</p>
+  </div>
+</section>
+
+<!-- ═════ 八 ═════ -->
+<section id="q8">
+  <h2><span class="n">八</span>六种常见误判</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:24%">误判</th><th style="width:30%">表现</th><th>后果</th><th style="width:22%">改法</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>把知识库当语义库</b></td>
+        <td>客户说建知识库，交付一堆文件加检索，答得出条款却算不出结论</td>
+        <td>能用但不能判，客户觉得 AI 不过如此</td>
+        <td>补 L1 语义表，把条款翻成判定条件</td>
+      </tr>
+      <tr>
+        <td><b>逢单必建本体</b></td>
+        <td>一个岗位就画对象关系图，做三层本体</td>
+        <td>工时翻三倍，第二单没有，成本摊不掉</td>
+        <td>复用半径 0 分最多做 L1</td>
+      </tr>
+      <tr>
+        <td><b>规则塞进提示词</b></td>
+        <td>十五条以上规则堆在一段提示词里，改一条要重测全部</td>
+        <td>口径失控，越改越不准</td>
+        <td>抽成规则表，提示词只做引用与输出格式</td>
+      </tr>
+      <tr>
+        <td><b>单点判断包成智能体</b></td>
+        <td>一次问答也做成多步工作流，为了显得完整</td>
+        <td>维护成本与故障面同时上升</td>
+        <td>单点回归提示词，编排只在三步以上才用</td>
+      </tr>
+      <tr>
+        <td><b>客户没系统硬上接口</b></td>
+        <td>客户数据全在微信和 Excel，方案里写 MCP 与数据库同步</td>
+        <td>签了做不了，或做完没人用</td>
+        <td>先做文件导入，等客户真上了系统再谈接口</td>
+      </tr>
+      <tr>
+        <td><b>只在交付方环境能跑</b></td>
+        <td>演示很顺，客户自己一操作就卡住</td>
+        <td>验收拖期，尾款收不上</td>
+        <td>验收标准改成原岗位人员独立跑通一次</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>六条里出现频率最高的是第一条与第六条。第一条伤的是效果，第六条伤的是回款，两者的共同原因是判定阶段被跳过，直接进入做方案。</p>
+</section>
+
+<!-- ═════ 九 ═════ -->
+<section id="q9">
+  <h2><span class="n">九</span>验收与复跑</h2>
+  <p class="lead">交付完成不是终点。语义表会过版，规则会变，平台会改版，这三件事都会让原本能用的东西悄悄失效。</p>
+
+  <h3>9.1 验收四条</h3>
+  <ul class="check">
+    <li><b>能跑通：</b>原岗位人员独立完成一次完整操作，全程不询问。</li>
+    <li><b>有分数：</b>评测集跑一次，说得出基线分与本次分。</li>
+    <li><b>有出处：</b>每条结论能追到条款、案例或人工判断，不是「模型觉得」。</li>
+    <li><b>有兜底：</b>无法判断时输出固定话术并转人工，不硬猜。</li>
+  </ul>
+
+  <h3>9.2 复跑机制</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:18%">触发</th><th style="width:22%">动作</th><th>为什么必须有</th></tr></thead>
+    <tbody>
+      <tr><td>上线后 30 天</td><td>用同一套评测集复跑一次，与基线比</td><td>这是发现退化的唯一低成本时机，多数问题在第一个月暴露</td></tr>
+      <tr><td>口径变更（法规换版、产品线调整）</td><td>改语义表，跑回归，出变更说明</td><td>没有回归的变更，等于把新错换成旧错</td></tr>
+      <tr><td>平台改版</td><td>重测三个典型样本，确认提示词与知识库仍生效</td><td>客户侧平台不归你管，改版不通知你</td></tr>
+      <tr><td>每季度</td><td>抽十条样本跑分，记一条趋势</td><td>趋势比单次数值更能说明问题，也是报维护包的依据</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">维护包的经济来源就在这里</div>
+    <p>复跑不是售后义务，是维护包的四项内容之一（bad case 修复、口径调整、模型或数据更新、季度复盘）。客户本来就要为运行付费，行业里年度运营成本通常相当于构建成本的两成到三成半。这笔钱不由交付方赚，客户就会花钱找别人修，或者干脆停用。</p>
+  </div>
+
+  <h3>9.3 什么时候该把 L1 升成 L2</h3>
+  <p>三个信号同时出现才升：同类客户出现第二家；客户开始追问「这条依据出自哪」；口径变更频率从一年一次变成一季一次。只出现其中一个，说明还没到时候，继续用 L1 加案例库应付即可。</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  FDE 交付形态选型手册 · 语义库判定与 AI 形态选择 v1.0<br>
+  钟广锐 / mzatun · GIS/遥感高校副教授 × 软件架构师　2026-10-22　配套《FDE 实战总结与落地建议》v1.0
+</footer>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y = window.scrollY + 120, idx = 0;
+    for (var i=0;i<secs.length;i++){ if (secs[i] && secs[i].offsetTop <= y) idx = i; }
+    links.forEach(function(a,i){ a.classList.toggle('on', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

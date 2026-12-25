@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 交付作业指导书 v3.0</title>
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#1A1A1A; --gray:#6E6E66; --tick:#8A8A82;
+  --line:#D8D5CC; --rule:#4A4A4A; --fill:#EFEEEA; --acc:#9C5C38; --warn:#8C3A2B;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+  font-size:14.5px;line-height:1.78;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1000px;margin:0 auto;padding:56px 40px 96px;}
+
+/* 文档头 */
+.dochead{border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0 16px;margin-bottom:12px;}
+.doctype{font-size:11px;letter-spacing:.3em;color:var(--acc);margin-bottom:12px;}
+h1{font-size:27px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:.01em;}
+.docsub{font-size:13.5px;color:var(--gray);margin:0 0 16px;}
+table.meta{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.meta td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;}
+table.meta td.k{background:var(--fill);width:96px;font-weight:500;color:var(--gray);white-space:nowrap;}
+
+h2{font-size:17.5px;margin:52px 0 10px;padding-bottom:7px;font-weight:700;
+  border-bottom:1.5px solid var(--rule);letter-spacing:.02em;}
+h2 .no{color:var(--acc);margin-right:10px;}
+h3{font-size:14.5px;margin:28px 0 8px;font-weight:700;letter-spacing:.02em;}
+h3 .no{color:var(--acc);margin-right:8px;font-weight:500;}
+h4{font-size:13.5px;margin:18px 0 5px;font-weight:700;color:var(--gray);}
+p{margin:9px 0;text-align:justify;}
+p.def{background:var(--fill);border-left:2px solid var(--acc);padding:9px 14px;margin:12px 0;}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:12.8px;line-height:1.62;}
+caption{text-align:left;font-size:11.5px;color:var(--gray);letter-spacing:.04em;padding-bottom:6px;}
+th{font-size:12px;font-weight:500;text-align:left;padding:7px 9px;
+  background:var(--rule);color:#fff;letter-spacing:.02em;border:1px solid var(--rule);}
+td{padding:7px 9px;border:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:#F4F3EF;}
+td.c{text-align:center;white-space:nowrap;}
+td.n{white-space:nowrap;font-weight:700;}
+td.code{white-space:nowrap;color:var(--acc);font-weight:700;font-size:12px;}
+
+/* 阶段块 */
+.stage{border:1px solid var(--line);margin:16px 0;background:#fff;}
+.stage .hd{background:var(--fill);border-bottom:1px solid var(--line);padding:8px 14px;
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.stage .hd .no{color:var(--acc);font-weight:700;font-size:12.5px;letter-spacing:.08em;}
+.stage .hd .nm{font-weight:700;font-size:14px;}
+.stage .hd .tm{margin-left:auto;font-size:11.5px;color:var(--gray);}
+.stage .bd{padding:10px 14px 12px;}
+.row{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line);}
+.row:last-child{border-bottom:none;}
+.row .k{font-size:11.5px;color:var(--acc);letter-spacing:.05em;padding-top:1px;}
+.row .v{font-size:13.2px;line-height:1.7;}
+.row .v ul{margin:0;padding-left:16px;}
+.row .v li{margin:2px 0;}
+
+/* 图 */
+figure{margin:22px 0;padding:10px;border:1px solid var(--line);background:#fff;}
+figure img,figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:11.5px;color:var(--gray);margin-top:8px;line-height:1.7;letter-spacing:.02em;}
+
+/* 约定卡 */
+.conv{border:1px solid var(--line);margin:10px 0;background:#fff;}
+.conv .t{background:var(--fill);border-bottom:1px solid var(--line);padding:6px 12px;font-size:13px;font-weight:700;}
+.conv .t .id{color:var(--acc);margin-right:8px;font-size:11.5px;letter-spacing:.06em;}
+.conv .b{padding:8px 12px;font-size:13px;line-height:1.7;}
+.conv .b .ln{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:2px 0;}
+.conv .b .ln .k{font-size:11px;color:var(--gray);padding-top:2px;}
+
+/* 禁止事项 */
+.ban{border:1px solid var(--line);border-left:3px solid var(--warn);padding:9px 14px;margin:8px 0;background:#fff;font-size:13px;}
+.ban .id{color:var(--warn);font-weight:700;margin-right:8px;font-size:11.5px;letter-spacing:.06em;}
+
+hr.sep{border:none;border-top:1px solid var(--line);margin:40px 0;}
+.pgbreak{page-break-before:always;}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--rule);
+  font-size:11.5px;color:var(--gray);line-height:1.9;}
+footer b{color:var(--ink);font-weight:500;}
+.tocnav{font-size:12.8px;line-height:2.1;columns:2;column-gap:36px;margin:14px 0;}
+.tocnav div{border-bottom:1px dotted var(--line);}
+.tocnav span{color:var(--acc);display:inline-block;width:34px;}
+@media(max-width:760px){
+  .wrap{padding:32px 16px 60px;} h1{font-size:21px}
+  .tocnav{columns:1} table.meta td.k{width:80px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="dochead">
+  <div class="doctype">作 业 指 导 书　·　内 部 使 用</div>
+  <h1>FDE 交付作业指导书</h1>
+  <p class="docsub">适用范围：岗位级与场景级 AI 应用交付　·　全流程作业规范、判据与检查表</p>
+  <table class="meta">
+    <tr><td class="k">文件编号</td><td>FDE-WI-003</td><td class="k">版本</td><td>v3.0</td></tr>
+    <tr><td class="k">编制</td><td>钟广锐</td><td class="k">生效日期</td><td>2026-11-24</td></tr>
+    <tr><td class="k">替代版本</td><td colspan="3">v1.0（2026-10-22 自检版）、v1.1 增补（2026-10-23 四案例反哺）、v2.0（2026-11-24 草稿）</td></tr>
+    <tr><td class="k">引用文件</td><td colspan="3">语义库建库工作流 v0.1；建库检查单 v1（可勾选留档版）；FDE 业务分析报告（2026-10-23）；服务定义与能力范围 v1.0（对外件）</td></tr>
+  </table>
+</div>
+
+<h3 style="margin-top:26px">目录</h3>
+<div class="tocnav">
+  <div><span>1</span>总则与设计约定</div>
+  <div><span>2</span>客户分类与路径选择</div>
+  <div><span>3</span>交付程序</div>
+  <div><span>4</span>依据形态判型</div>
+  <div><span>5</span>质量保证</div>
+  <div><span>6</span>移交规格</div>
+  <div><span>7</span>计价与合同</div>
+  <div><span>8</span>资产与计量</div>
+  <div><span>9</span>风险控制</div>
+  <div><span>10</span>组织与配置</div>
+  <div><span>附A</span>检查表汇总</div>
+  <div><span>附B</span>判据索引</div>
+  <div><span>附C</span>术语表</div>
+</div>
+
+<h2><span class="no">1</span>总则与设计约定</h2>
+
+<h3><span class="no">1.1</span>目的与适用范围</h3>
+
+<p>本文件规定 AI 应用交付全过程的标准动作、判据与检查表，用于统一同一项目在不同人员手上的执行口径。适用于岗位级与场景级交付，不适用于企业级平台建设与纯培训服务。</p>
+
+<p>文件中的"判据"指可当场判断成立与否的条件；"输出物"指可核对、可留档的实体；"闸口"指未通过即不得进入下一阶段的一票否决点。三项用语在全文中保持固定含义，不作引申。</p>
+
+<h3><span class="no">1.2</span>服务定义与终止条件</h3>
+
+<p class="def">服务目标：客户方在服务终止时具备独立运行与维护能力。该条件同时构成验收判据与退出条件。</p>
+
+<table>
+  <caption>表 1-1　终止条件的两种界定及其后果</caption>
+  <thead><tr><th style="width:20%">界定方式</th><th style="width:40%">判据</th><th>已观察到的后果</th></tr></thead>
+  <tbody>
+    <tr><td class="n">以系统上线为节点</td><td>系统通过验收测试，交付文档齐备</td><td>四案例中两例在上线后三个月内出现维护缺位，规则无人调整</td></tr>
+    <tr><td class="n">以独立运行为节点<br>（本文件采用）</td><td>客户方在服务方不介入条件下，独立完成不少于一个同类场景</td><td>需要额外 2 至 3 个月的移交期，前期投入增加约 30%</td></tr>
+  </tbody>
+</table>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 470">
+<rect width="960" height="470" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 1-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">服务边界与终止条件</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">进入条件三项均成立方可启动；任一路径均以客户具备独立运行能力为终止判据</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<text x="32" y="100" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">进入条件</text>
+<rect x="32" y="114" width="196" height="24" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="42" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">□</text>
+<text x="60" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">判断标准可明确表述</text>
+<rect x="32" y="144" width="196" height="24" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="42" y="160" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">□</text>
+<text x="60" y="160" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">差错具备可识别性</text>
+<rect x="32" y="174" width="196" height="24" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="42" y="190" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">□</text>
+<text x="60" y="190" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">责任主体明确</text>
+<rect x="240" y="116" width="140" height="64" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1.2"/>
+<text x="252" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L1</text>
+<text x="292" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">诊断</text>
+<line x1="252" y1="146" x2="368" y2="146" stroke="#8A8A82" stroke-width="0.6" stroke-dasharray="2 2"/>
+<text x="252" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">0.5 日</text>
+<path d="M382 148 L392 148" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M392 148 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="394" y="116" width="140" height="64" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1.2"/>
+<text x="406" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L2</text>
+<text x="446" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">首场景</text>
+<line x1="406" y1="146" x2="522" y2="146" stroke="#8A8A82" stroke-width="0.6" stroke-dasharray="2 2"/>
+<text x="406" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">1–6 周</text>
+<path d="M536 148 L546 148" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M546 148 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="548" y="116" width="140" height="64" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1.2"/>
+<text x="560" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L3</text>
+<text x="600" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">移交</text>
+<line x1="560" y1="146" x2="676" y2="146" stroke="#8A8A82" stroke-width="0.6" stroke-dasharray="2 2"/>
+<text x="560" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">2–3 月</text>
+<path d="M690 148 L700 148" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M700 148 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="702" y="116" width="140" height="64" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1.6"/>
+<text x="714" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L4</text>
+<text x="754" y="138" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">维护</text>
+<line x1="714" y1="146" x2="830" y2="146" stroke="#8A8A82" stroke-width="0.6" stroke-dasharray="2 2"/>
+<text x="714" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">按年</text>
+<path d="M232 148 L236 148" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M236 148 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<text x="236" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">通过</text>
+<path d="M855 148 L852 148" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M852 148 l5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="856" y="126" width="78" height="44" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.4"/>
+<text x="866" y="145" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">终止</text>
+<text x="866" y="161" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">客户独立</text>
+<text x="32" y="224" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">阶段规格</text>
+<rect x="32" y="238" width="896" height="26" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="44" y="255" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">阶段</text>
+<text x="110" y="255" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">交付物</text>
+<text x="356" y="255" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">闸口判据</text>
+<text x="640" y="255" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">不满足时</text>
+<rect x="32" y="264" width="896" height="28" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="282" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L1</text>
+<text x="110" y="282" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">诊断表 A</text>
+<text x="356" y="282" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">客户确认诊断表</text>
+<text x="640" y="282" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">条件不成立则终止</text>
+<rect x="32" y="292" width="896" height="28" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="310" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L2</text>
+<text x="110" y="310" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">可运行系统、评测集</text>
+<text x="356" y="310" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">20 例通过 18 例</text>
+<text x="640" y="310" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不通过则调优，不计交付</text>
+<rect x="32" y="320" width="896" height="28" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L3</text>
+<text x="110" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">移交五件</text>
+<text x="356" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">替换承接人仍可运行</text>
+<text x="640" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不通过则退回 L3</text>
+<rect x="32" y="348" width="896" height="28" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="366" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">L4</text>
+<text x="110" y="366" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">季度复核报告</text>
+<text x="356" y="366" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">复核完成并续约</text>
+<text x="640" y="366" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不续约则自然终止</text>
+<path d="M454 180 V206 H604 V180" stroke="#4A4A4A" stroke-width="1" fill="none" stroke-dasharray="4 3"/>
+<text x="456" y="202" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">判卷不通过：调优后重测，不进入 L3</text>
+</svg><figcaption>图 1-1　服务边界与终止条件。三项进入条件均成立方可启动；四段路径各有闸口，不通过时按表列方式处置。</figcaption></figure>
+
+<p>采用后一种界定的理由：前者可验收但不能证明能力留存，后者增加周期但可证明。两种界定的差别不在工作量，在交付物构成（见 1.4）。</p>
+
+<h3><span class="no">1.3</span>承接条件</h3>
+
+<p>项目承接须同时满足下列三项。任一项不成立，不予承接，并在诊断表 A 中记录不成立的具体项。</p>
+
+<table>
+  <caption>表 1-2　承接条件与不成立时的处置</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:22%">条件</th><th style="width:36%">判定方式</th><th>不成立时</th></tr></thead>
+  <tbody>
+    <tr><td class="code">Q-1</td><td>判断标准可明确表述</td><td>该环节的对错能写出成文条款，且客户方内部无实质分歧</td><td>先做对齐（阶段 01），仍不成立则终止</td></tr>
+    <tr><td class="code">Q-2</td><td>差错具备可识别性</td><td>错误结果可被发现，且发现时点早于造成实质损失</td><td>不予承接</td></tr>
+    <tr><td class="code">Q-3</td><td>责任主体明确</td><td>存在职务明确、对交付结果承担责任的客户方人员</td><td>不予承接</td></tr>
+  </tbody>
+</table>
+
+<p>依据：v1.0 版 33 个案例中，验收失败的项目有 9 例源于 Q-3 缺失，即签约时无法指出承担责任的个人。此类项目在第三方交付方手中同样难以成立，承接的实质为延后失败时点。</p>
+
+<h3><span class="no">1.4</span>交付物构成</h3>
+
+<p>交付物为两项：可运行的系统，与客户方指定的承接人员。两项须同时交付。</p>
+
+<table>
+  <caption>表 1-3　两种单项交付的后果</caption>
+  <thead><tr><th style="width:24%">交付组合</th><th style="width:36%">客户方获得</th><th>失效表现</th></tr></thead>
+  <tbody>
+    <tr><td class="n">仅系统</td><td>可运行但缺少维护能力的系统</td><td>规则需调整时无内部承接，系统在 6 至 12 个月内退化为静态工具</td></tr>
+    <tr><td class="n">仅人员</td><td>具备工具使用能力的人员</td><td>服务性质等同于培训，客户方未获得可运行成果</td></tr>
+    <tr><td class="n">系统 + 承接人</td><td>可运行系统与维护能力</td><td>—（本文件要求）</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">1.5</span>设计约定</h3>
+
+<p>下列七条为已固化的设计约定，每条附依据与违反后果。约定与具体方法冲突时，以约定为准；约定需要修改时，须有第五个案例的实证支持。</p>
+
+<div class="conv">
+  <div class="t"><span class="id">D-01</span>最小改动原则</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>第一版不新增表单、不新增上传入口、不新增登录环节。任何要求使用者改变既有操作顺序的设计，须先在不改动流程的条件下证明其必要性。</span></div>
+    <div class="ln"><span class="k">依据</span><span>教育集团案例：专业团队三个月开发的系统，采用率低于校长自行搭建的简化版本，差别仅在是否要求改变既有操作习惯。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>系统功能正常但使用率低，验收可通过而实际闲置。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-02</span>旁路先行</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>不得以替换主流程方式启动。首期采用旁路运行，AI 输出建议、人工照常执行，两相对比取得一致率后方可讨论替换。</span></div>
+    <div class="ln"><span class="k">依据</span><span>客户接受过程呈四阶段：拒绝接触、并行复核、主动挑错、默认采信。跳过前两阶段直接替换的项目，均在采用率上失败。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>出现差错时责任无法划清，项目中止。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-03</span>反馈通道强制设置</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>交付物须包含一处明确的差错反馈入口，并承诺回灌周期。无此入口的交付视为未完成。</span></div>
+    <div class="ln"><span class="k">依据</span><span>反馈通道是维护期续约的实际触发点；同时是承接人识别的主要观测窗口（见 2.4）。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>维护包无法报价，第二段服务缺乏依据。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-04</span>技术为前置条件而非差异来源</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>技术能力不列入对外差异陈述。差异陈述限于验收方式、交付物构成、范围限定与依据判型四项。</span></div>
+    <div class="ln"><span class="k">依据</span><span>140 个失败案例中 23% 源于模型或技术问题，77% 源于部署环节；技术为门槛，越过门槛后不构成区分。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>与平台厂商在同一维度竞争，价格被压缩至工具采购区间。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-05</span>以工时递减衡量复用</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>同类项目第二单工时须不高于首单的 60%。超出该值，暂停承接新单，先修资产库。</span></div>
+    <div class="ln"><span class="k">依据</span><span>客户数量不构成复用证据，工时递减构成。四案例工时集中在 50 至 58 小时，尚未取得第二单对比数据。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>承接量增加而单位成本不降，规模扩大等同于负担扩大。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-06</span>移交对象为个人而非组织</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>移交须落实到具体姓名与职务，不得以部门名义替代。验收判据为替换该人后流程仍可运行。</span></div>
+    <div class="ln"><span class="k">依据</span><span>以组织为对象的移交，在无指定个人时无法验收，合同条款无从执行。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>出现系统孤儿状态，维护包失去续约理由。</span></div>
+  </div>
+</div>
+
+<div class="conv">
+  <div class="t"><span class="id">D-07</span>依据判型先于建库</div>
+  <div class="b">
+    <div class="ln"><span class="k">条款</span><span>建库前须完成依据形态判型（见第 4 章）。未判型直接建库的，视为程序缺失。</span></div>
+    <div class="ln"><span class="k">依据</span><span>四案例依据形态各异，混用同一流程导致核验动作缺失，13 处语义错判中 7 处与判型缺失相关。</span></div>
+    <div class="ln"><span class="k">违反后果</span><span>外部规则过期未被发现、假源进入规则库、变更流程步数错误。</span></div>
+  </div>
+</div>
+
+<h2><span class="no">2</span>客户分类与路径选择</h2>
+
+<h3><span class="no">2.1</span>分类判据</h3>
+
+<p>分类依据为可交付场景数量与客户方承接能力两项，不依据营业收入规模。营业收入仅用于估算客户方支付区间，不参与路径判定。</p>
+
+<table>
+  <caption>表 2-1　两类客户的识别特征</caption>
+  <thead><tr><th style="width:16%">维度</th><th style="width:42%">A 类</th><th>B 类</th></tr></thead>
+  <tbody>
+    <tr><td class="n">营业收入</td><td>5000 万元以下</td><td>1 亿元以上</td></tr>
+    <tr><td class="n">信息化编制</td><td>无专职人员，或一人兼管</td><td>信息管理部 3 至 10 人</td></tr>
+    <tr><td class="n">业务板块</td><td>单一或两个</td><td>三个以上</td></tr>
+    <tr><td class="n">可交付场景</td><td>1 至 2 个</td><td>3 个以上</td></tr>
+    <tr><td class="n">系统化经验</td><td>无，或仅有单点工具</td><td>已完成 ERP、MES 或财务系统实施</td></tr>
+    <tr><td class="n">现有样本</td><td>四案例全部属于此类</td><td>本区域尚无成交样本，需开发</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">2.2</span>路径选择矩阵</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 460">
+<rect width="960" height="460" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 2-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">客户分层与路径选择矩阵</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">横轴为可交付场景数量，纵轴为客户方承接能力；象限决定可售路径上限</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<line x1="110" y1="110" x2="440" y2="110" stroke="#4A4A4A" stroke-width="1.2"/>
+<line x1="110" y1="110" x2="110" y2="410" stroke="#4A4A4A" stroke-width="1.2"/>
+<text x="440" y="100" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">场景数量</text>
+<text x="100" y="102" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">承接能力</text>
+<line x1="275.0" y1="110" x2="275.0" y2="410" stroke="#8A8A82" stroke-width="0.8" stroke-dasharray="4 3"/>
+<line x1="110" y1="260.0" x2="440" y2="260.0" stroke="#8A8A82" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="192.5" y="428" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">1–2 个</text>
+<text x="357.5" y="428" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">3 个以上</text>
+<text x="96" y="189.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">无</text>
+<text x="96" y="339.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">有</text>
+<rect x="110" y="110" width="165.0" height="150.0" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="124" y="132" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">A 类</text>
+<text x="124" y="154" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">仅 L2</text>
+<text x="124" y="174" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">只交付首场景，不售移交</text>
+<rect x="275.0" y="110" width="165.0" height="150.0" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="289.0" y="132" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">A+ 类</text>
+<text x="289.0" y="154" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">L2 + L4</text>
+<text x="289.0" y="174" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">可加年费维护，不做移交</text>
+<rect x="110" y="260.0" width="165.0" height="150.0" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="124" y="282.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">B− 类</text>
+<text x="124" y="304.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">L2 + 建承接</text>
+<text x="124" y="324.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">先解决承接人，再谈移交</text>
+<rect x="275.0" y="260.0" width="165.0" height="150.0" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.4"/>
+<text x="289.0" y="282.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">B 类</text>
+<text x="289.0" y="304.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">L2 → L3 → L4</text>
+<text x="289.0" y="324.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">可走全程，或月度驻场</text>
+<text x="480" y="110" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">路径上限规则</text>
+<text x="480" y="136" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">A 类</text>
+<text x="480" y="154" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">仅 L2。客户无第二场景，交付移交物无承接场所，能力必然</text>
+<text x="480" y="170" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">退化</text>
+<text x="480" y="210" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">A+ 类</text>
+<text x="480" y="228" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">L2 + L4。有承接意向但场景不足，不做移交包</text>
+<text x="480" y="284" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">B− 类</text>
+<text x="480" y="302" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">L2 + 建承接。先补齐承接人与第二场景，再谈移交</text>
+<text x="480" y="358" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">B 类</text>
+<text x="480" y="376" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">L2 → L3 → L4，或直接进入月度驻场</text>
+<rect x="480" y="410" width="448" height="34" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1"/>
+<text x="492" y="432" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">判据取自场景数量与承接能力，不取营收规模；营收仅作参考</text>
+</svg><figcaption>图 2-1　客户分类与路径选择矩阵。象限由可交付场景数量与承接能力共同确定，决定可售路径上限。</figcaption></figure>
+
+<table>
+  <caption>表 2-2　路径上限与理由</caption>
+  <thead><tr><th style="width:10%">象限</th><th style="width:20%">可售路径</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td class="n">A 类</td><td>仅 L2</td><td>客户方无第二场景，移交物无承接场所，能力必然退化。售出移交包即构成不可交付承诺。</td></tr>
+    <tr><td class="n">A+ 类</td><td>L2 + L4</td><td>有承接意向但场景不足，可保留年费维护，不出售移交包。</td></tr>
+    <tr><td class="n">B− 类</td><td>L2 + 建立承接能力</td><td>场景充足但无承接人。先由服务方代行该角色，同步完成人员选拔。</td></tr>
+    <tr><td class="n">B 类</td><td>L2 → L3 → L4，或月度驻场</td><td>承接能力与场景数量均具备，可执行完整路径。</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">2.3</span>承接能力评估程序</h3>
+
+<p>用于判定客户方可走至第几段。三项问询须在诊断阶段完成，答案记入诊断表 A 的对应栏位。</p>
+
+<table>
+  <caption>表 2-3　承接能力三项问询</caption>
+  <thead><tr><th style="width:34%">问询内容</th><th style="width:34%">成立标准</th><th>不成立时的路径限止</th></tr></thead>
+  <tbody>
+    <tr><td>除本项目外，尚有几个待处理场景</td><td>不少于两个，且可指出部门、岗位、发生频次</td><td>限 L2</td></tr>
+    <tr><td>项目完成后由何人承接</td><td>可给出姓名与现有职务</td><td>不进入 L3，或由服务方代行并另立选拔程序</td></tr>
+    <tr><td>该人员离职时是否仍有可用之人</td><td>可指出第二位人员，或接受替换验证作为验收判据</td><td>L3 须先解决单点依赖</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">2.4</span>承接人识别程序</h3>
+
+<p>承接人识别不采用面试或测评，采用旁路期行为观测。观测数据来自反馈通道，不额外增加动作。</p>
+
+<table>
+  <caption>表 2-4　旁路期行为判据（观测期不少于两周）</caption>
+  <thead><tr><th style="width:36%">观测结果</th><th style="width:14%">判定</th><th>处置</th></tr></thead>
+  <tbody>
+    <tr><td>提出的未通过项不少于 3 条，且指出错误位置与成因</td><td class="n">可承接</td><td>列为 L3 承接人唯一候选，不另行选拔</td></tr>
+    <tr><td>提出未通过项，但未指出成因</td><td class="n">仅可使用</td><td>继续作为使用者，不投入培养成本</td></tr>
+    <tr><td>观测期内无反馈</td><td class="n">组织未就绪</td><td>限 L2，不售移交包</td></tr>
+  </tbody>
+</table>
+
+<p>判据说明：区分点不在工具熟练度，在能否指出规则层面的错误。仅熟练使用而不质疑规则的人员，可长期停留在使用者角色，不构成承接人。</p>
+
+<h2><span class="no">3</span>交付程序</h2>
+
+<h3><span class="no">3.1</span>流程总则</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 470">
+<rect width="960" height="470" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 3-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">交付八阶段与三道闸口</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">每阶段设产出物；三道闸口为一票否决点，未通过不得进入下一阶段</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32.0" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="40.0" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">00</text>
+<text x="40.0" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">诊断</text>
+<path d="M125.55555555555554 138 L131.05555555555554 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M131.05555555555554 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="131.55555555555554" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="139.55555555555554" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">01</text>
+<text x="139.55555555555554" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">对齐</text>
+<path d="M225.1111111111111 138 L230.6111111111111 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M230.6111111111111 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="231.11111111111111" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="239.11111111111111" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">02</text>
+<text x="239.11111111111111" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">选点</text>
+<path d="M324.6666666666667 138 L330.1666666666667 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M330.1666666666667 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="330.6666666666667" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="338.6666666666667" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">03</text>
+<text x="338.6666666666667" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">度量</text>
+<path d="M424.22222222222223 138 L429.72222222222223 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M429.72222222222223 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="430.22222222222223" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="438.22222222222223" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">04</text>
+<text x="438.22222222222223" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">旁路</text>
+<path d="M523.7777777777778 138 L529.2777777777778 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M529.2777777777778 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="529.7777777777778" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="537.7777777777778" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">05</text>
+<text x="537.7777777777778" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">验收</text>
+<path d="M623.3333333333334 138 L628.8333333333334 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M628.8333333333334 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="629.3333333333334" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="637.3333333333334" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">06</text>
+<text x="637.3333333333334" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">移交</text>
+<path d="M722.8888888888889 138 L728.3888888888889 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M728.3888888888889 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="728.8888888888889" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="736.8888888888889" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">07</text>
+<text x="736.8888888888889" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">撤场</text>
+<path d="M822.4444444444445 138 L827.9444444444445 138" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M827.9444444444445 138 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="828.4444444444445" y="112" width="93.55555555555556" height="52" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="836.4444444444445" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">08</text>
+<text x="836.4444444444445" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">沉淀</text>
+<line x1="390.40000000000003" y1="96" x2="390.40000000000003" y2="300" stroke="#9C5C38" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="388.40000000000003" y="88" width="2" height="2" fill="none" stroke="#4A4A4A" stroke-width="1"/>
+<text x="395.40000000000003" y="100" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G1</text>
+<line x1="619.3777777777779" y1="96" x2="619.3777777777779" y2="300" stroke="#9C5C38" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="617.3777777777779" y="88" width="2" height="2" fill="none" stroke="#4A4A4A" stroke-width="1"/>
+<text x="624.3777777777779" y="100" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G2</text>
+<line x1="818.4888888888889" y1="96" x2="818.4888888888889" y2="300" stroke="#9C5C38" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="816.4888888888889" y="88" width="2" height="2" fill="none" stroke="#4A4A4A" stroke-width="1"/>
+<text x="823.4888888888889" y="100" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G3</text>
+<rect x="32" y="320" width="896" height="24" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="44" y="336" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">闸口</text>
+<text x="96" y="336" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">名称</text>
+<text x="210" y="336" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">通过判据</text>
+<text x="540" y="336" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">未通过处置</text>
+<rect x="32" y="344" width="896" height="30" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="363" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G1</text>
+<text x="96" y="363" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">判卷闸</text>
+<text x="210" y="363" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">20 例通过 18 例</text>
+<text x="540" y="363" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不通过：调优重测，不计交付</text>
+<rect x="32" y="374" width="896" height="30" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="393" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G2</text>
+<text x="96" y="393" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">移交闸</text>
+<text x="210" y="393" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">五件齐备且承接人独立跑通</text>
+<text x="540" y="393" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不足：退回 06，不结项</text>
+<rect x="32" y="404" width="896" height="30" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="423" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">G3</text>
+<text x="96" y="423" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">撤场闸</text>
+<text x="210" y="423" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">替换承接人后流程可运行</text>
+<text x="540" y="423" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">不通过：回 06 补交付物</text>
+<text x="32" y="196" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">产出物</text>
+<text x="40.0" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">诊断表</text>
+<text x="139.55555555555554" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">对齐表</text>
+<text x="239.11111111111111" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">选型卡</text>
+<text x="338.6666666666667" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">评测集</text>
+<text x="438.22222222222223" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">一致率</text>
+<text x="537.7777777777778" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">判卷记录</text>
+<text x="637.3333333333334" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">五件</text>
+<text x="736.8888888888889" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">替换记录</text>
+<text x="836.4444444444445" y="212" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">三块积木</text>
+<line x1="32" y1="272" x2="928" y2="272" stroke="#8A8A82" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="32" y="290" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">阶段 00–05 属于首场景交付范围；06 与 07 属于移交范围；08 为强制收尾动作，缺项不得结项。</text>
+</svg><figcaption>图 3-1　交付八阶段与三道闸口。阶段 00 至 05 属首场景范围，06 与 07 属移交范围，08 为强制收尾。</figcaption></figure>
+
+<p>每一阶段设有指定输出物。未取得输出物的，不得进入下一阶段。三道闸口为一票否决点，判据与未通过处置见表 3-1。</p>
+
+<table>
+  <caption>表 3-1　三道闸口</caption>
+  <thead><tr><th style="width:8%">闸口</th><th style="width:16%">位置</th><th style="width:30%">通过判据</th><th>未通过处置</th></tr></thead>
+  <tbody>
+    <tr><td class="code">G1</td><td>阶段 05 之后</td><td>客户方提供 20 例历史案例，通过不少于 18 例</td><td>调优后重测；未通过部分不计入交付，不得进入 L3</td></tr>
+    <tr><td class="code">G2</td><td>阶段 06 之后</td><td>移交五件齐备，且承接人独立完成第二个场景</td><td>退回阶段 06，不结项</td></tr>
+    <tr><td class="code">G3</td><td>阶段 07</td><td>替换承接人后流程仍可运行</td><td>退回阶段 06 补充交付物，D5 不得代签</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">3.2</span>阶段 00　诊断</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 00</span><span class="nm">诊断</span><span class="tm">进场前　0.5 日　不收费</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">客户方业务说明；目标环节样本不少于 5 例；现有工具与数据来源清单</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>五维评分：痛点强度、数据资产、技术就绪、场景优先级、投入产出速估，每维 0 至 3 分，合计 15 分</li>
+      <li>三项前置问询：使用者、验收人、合格标准，均须给出姓名与职务</li>
+      <li>三项承接条件核查（表 1-2）</li>
+      <li>承接能力三项问询（表 2-3）</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">诊断表 A：五维得分、三项问询答案、承接条件核查结果、路径建议、不建议实施事项栏</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">五维合计不低于 5 分；三项问询均可给出姓名与职务；承接条件三项均成立</span></div>
+    <div class="row"><span class="k">失效</span><span class="v">为承接项目而调高评分。处置：评分须由第二人复核，复核记录入交付包</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.3</span>阶段 01　对齐</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 01</span><span class="nm">对齐</span><span class="tm">与首次访谈同场　一页</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">诊断表 A；客户方现行术语表或流程文件</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>编制黑话对齐表，四列：客户方用词、客户方定义、不属于的范围、以何方说法为准</li>
+      <li>逐条当面向客户方确认，冲突项当场裁决</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">黑话对齐表（客户方签认）</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">全部词条有唯一解释；冲突项已标注裁决方</span></div>
+    <div class="row"><span class="k">作用</span><span class="v">此后所有口径争议以本表为准；量表同时构成依据形态判型的输入</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.4</span>阶段 02　选点</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 02</span><span class="nm">选点</span><span class="tm">0.5 日</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">诊断表 A；黑话对齐表；场景候选清单</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>四格核查：高频、可判定、可回退、有人担责，四项须全部成立</li>
+      <li>优先级判定：客户方决策人最关注的场景优先于实现难度最低的场景</li>
+      <li>第一版按 D-01 最小改动原则设计</li>
+      <li>规则可枚举度不高于 1 分的岗位，签约前当面演示一次工具无法判定的情形</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">选型卡 B：场景描述、四格核查结果、MVA 判据（该原型三个月后可进入生产）</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">四格全部成立；MVA 判据可量化</span></div>
+    <div class="row"><span class="k">失效</span><span class="v">以最容易实现的场景替代决策人关注场景。后果：无人推动采用率，项目止步于试用</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.5</span>阶段 03　度量</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 03</span><span class="nm">度量</span><span class="tm">开工首周　与客户方共同出题</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">客户方历史业务记录；选型卡 B</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>构建评测集，样本量 30 至 200，按常规、边界、历史事故三类覆盖</li>
+      <li>记录基线：当前准确率、目标准确率、测试责任人</li>
+      <li>评测题由客户方提供，服务方不参与出题</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">评测集与基线记录（入交付包，不得留存于个人设备）</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">三类样本均有覆盖；基线三项数据完整</span></div>
+    <div class="row"><span class="k">纪律</span><span class="v">无评测集时不存在"完成"的判定依据；任何规则修改须先跑评测集再上线，上线后按月复跑</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.6</span>阶段 04　旁路</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 04</span><span class="nm">旁路</span><span class="tm">不少于 2 周</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">评测集与基线；旁路运行方案</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>AI 输出建议，人工按原流程执行，双轨记录</li>
+      <li>开通反馈通道并公示回灌周期</li>
+      <li>记录反馈提出人及其指出的错误位置（用于 2.4 承接人识别）</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">一致率记录；未通过项清单不少于 10 条；反馈人记录表</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">观测期不少于两周；一致率有稳定统计；未通过项均已归类</span></div>
+    <div class="row"><span class="k">说明</span><span class="v">本阶段目标为取得一致率证据，不以节省工时为考核项</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.7</span>阶段 05　验收</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 05</span><span class="nm">验收</span><span class="tm">上线前　闸口 G1</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">评测集；合同附件中的验收条款</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>将合同附件中的模糊条款改写为有标准答案的题目</li>
+      <li>客户方出题、客户方判分</li>
+      <li>未通过项逐条给出成因说明，指向缺失参数或规则缺口</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">判卷记录；技术方案附件</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">20 例中通过不少于 18 例；未通过项均有成因说明</span></div>
+    <div class="row"><span class="k">话术</span><span class="v">"以贵方 20 例历史案例为考卷，当前通过 18 例。未通过的 2 例原因为贵方未提供相应参数，可在补充参数后重测。"</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.8</span>阶段 06　移交</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 06</span><span class="nm">移交</span><span class="tm">上线后 1 至 3 个月　闸口 G2</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">已验收系统；承接人名单（依 2.4 判定）</span></div>
+    <div class="row"><span class="k">动作</span><span class="v">按第 6 章五件交付物逐项完成；承接人独立完成第二个场景，服务方仅作复核</span></div>
+    <div class="row"><span class="k">输出</span><span class="v">五件交付物；移交会议纪要（载明此后各方职责）</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">五件齐备；承接人独立成果可查；客户方书面确认验收人姓名与职务</span></div>
+    <div class="row"><span class="k">失效</span><span class="v">以部门名义替代个人、以口头承诺替代确认。处置：退回，不结项</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.9</span>阶段 07　撤场</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 07</span><span class="nm">撤场</span><span class="tm">闸口 G3</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">输入</span><span class="v">五件交付物；承接人清单</span></div>
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>替换测试：在承接人中替换一人，观察流程是否仍可运行</li>
+      <li>签订维护协议或出具退出确认书</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">替换验证记录；维护协议或退出确认书</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">替换后流程可运行；维护协议已签或退出已确认</span></div>
+    <div class="row"><span class="k">说明</span><span class="v">未通过替换测试，表明交付对象为服务方自身能力而非客户方资产，不得以远程支持替代</span></div>
+  </div>
+</div>
+
+<h3><span class="no">3.10</span>阶段 08　沉淀</h3>
+
+<div class="stage">
+  <div class="hd"><span class="no">STAGE 08</span><span class="nm">沉淀</span><span class="tm">结项当日　强制</span></div>
+  <div class="bd">
+    <div class="row"><span class="k">动作</span><span class="v"><ul>
+      <li>拆件，每项目不少于三块，按数据接入、判断规则、报告模板、评测样本四层归类</li>
+      <li>每块积木登记三项元数据：适用范围、对外提供的能力、所遵循的规则</li>
+      <li>记录工时（首单、次单分别计量）</li>
+      <li>填写四栏案例：场景判断、方案设计、组织协调、投入产出测算</li>
+    </ul></span></div>
+    <div class="row"><span class="k">输出</span><span class="v">积木入库记录；工时表；四栏案例；移交包模板升版</span></div>
+    <div class="row"><span class="k">判据</span><span class="v">三块积木可被检索到；工时数据完整</span></div>
+    <div class="row"><span class="k">纪律</span><span class="v">未完成本阶段的项目不计为结项</span></div>
+  </div>
+</div>
+
+<h2><span class="no">4</span>依据形态判型</h2>
+
+<h3><span class="no">4.1</span>判型程序</h3>
+
+<p>建库前须确定依据形态。判型结果决定快照层设置、核验动作集、变更流程步数与工时基准四项参数。</p>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 508">
+<rect width="960" height="508" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 4-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">依据形态判型程序</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">判型结果决定快照层有无、核验动作集、变更流程步数与建库工时基准</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32" y="220" width="180" height="86" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.4"/>
+<text x="44" y="240" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1">入口问题</text>
+<text x="44" y="262" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">规则在谁的</text>
+<text x="44" y="282" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">电脑或网页上</text>
+<text x="44" y="300" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">有无版本号</text>
+<line x1="212" y1="263.0" x2="232" y2="263.0" stroke="#4A4A4A" stroke-width="1.1"/>
+<line x1="232" y1="130" x2="232" y2="410" stroke="#4A4A4A" stroke-width="1.1"/>
+<line x1="232" y1="130" x2="258" y2="130" stroke="#4A4A4A" stroke-width="1.1"/>
+<path d="M258 130 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="none"/>
+<line x1="232" y1="290" x2="258" y2="290" stroke="#4A4A4A" stroke-width="1.1"/>
+<path d="M258 290 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="none"/>
+<line x1="232" y1="410" x2="258" y2="410" stroke="#4A4A4A" stroke-width="1.1"/>
+<path d="M258 410 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="none"/>
+<rect x="262" y="86" width="250" height="92" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="274" y="110" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">①　客户抽屉型</text>
+<text x="274" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">依据在客户电脑 · 无快照层</text>
+<text x="274" y="147" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">阈值与原文逐字比对</text>
+<text x="274" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更五步 · 工时 45h 起</text>
+<rect x="262" y="244" width="250" height="92" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="274" y="268" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">②③　公开页归属判断</text>
+<text x="274" y="288" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">来源可否被伪造</text>
+<text x="274" y="305" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">或存在二手转述</text>
+<text x="274" y="322" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">见右列细分</text>
+<rect x="262" y="368" width="250" height="92" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="274" y="392" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">④　内部制度型</text>
+<text x="274" y="412" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">依据为内部制度文件</text>
+<text x="274" y="429" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">文本与实践背离须量化</text>
+<text x="274" y="446" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 联动评审</text>
+<line x1="512" y1="290" x2="556" y2="290" stroke="#4A4A4A" stroke-width="1.1"/>
+<line x1="556" y1="234" x2="556" y2="332" stroke="#4A4A4A" stroke-width="1.1"/>
+<path d="M556 234 L594 234" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M594 234 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<path d="M556 332 L594 332" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M594 332 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<text x="560" y="228" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">否</text>
+<text x="560" y="348" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">是</text>
+<rect x="598" y="192" width="330" height="84" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="610" y="216" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">②　公开法规型</text>
+<text x="610" y="236" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">法规快照 + 负清单</text>
+<text x="610" y="253" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">条款号、实施日、抓取日同步输出</text>
+<text x="610" y="270" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 工时 +8%–12%</text>
+<rect x="598" y="290" width="330" height="84" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.4"/>
+<text x="610" y="314" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">③　公开渠道型</text>
+<text x="610" y="334" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">快照 + 域名类型白名单</text>
+<text x="610" y="351" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">生效日期强制 · 两处独立记载</text>
+<text x="610" y="368" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">变更六步 · 工时 +10%–15%</text>
+<text x="32" y="486" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">判型不成立时按最严一档处理：来源不可完全验证者，一律适用 ③ 型核验动作集。</text>
+</svg><figcaption>图 4-1　依据形态判型程序。入口问询为规则所在位置与版本状态，三个分支分别对应四种形态。</figcaption></figure>
+
+<p>入口问询：规则存放于何处、是否有版本号。存于客户方设备为第①型；存于官方公开页面为第②或第③型，两者以来源可否被伪造区分；存于内部制度文件为第④型。</p>
+
+<h3><span class="no">4.2</span>四型规格</h3>
+
+<table>
+  <caption>表 4-1　四种依据形态的规格与专属纪律</caption>
+  <thead><tr><th style="width:13%">形态</th><th style="width:17%">样本</th><th style="width:26%">专属纪律</th><th style="width:13%">变更流程</th><th>高频失权点</th></tr></thead>
+  <tbody>
+    <tr><td class="n">① 客户抽屉型</td><td>三份协议与内部指引</td><td>阈值与原文逐字比对；不设外部快照层</td><td>五步，以客户书面通知起算</td><td>同名词不同值，如三档抽样标准的定义冲突</td></tr>
+    <tr><td class="n">② 公开法规型</td><td>32 条国家标准与法规快照</td><td>条款号、实施日、抓取日三者同步输出</td><td>六步，附 90 日滚动巡检</td><td>新旧标准过渡期，多标准同日实施</td></tr>
+    <tr><td class="n">③ 公开渠道型</td><td>平台页面、公约、法典</td><td>生效日期强制输出；跨源互校覆盖模型自带引用；同一数值须两处独立记载；假源语境标注</td><td>六步，附过渡期双口径</td><td>模型生成的失效页面被当作有效来源</td></tr>
+    <tr><td class="n">④ 内部制度型</td><td>作业规程、红线、时限</td><td>文本与实践背离须量化，齐套率与执行率入诊断报告</td><td>六步，附制度修订联动评审</td><td>红线条款执行率偏低，实测为 52%</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">4.3</span>核验动作对应表</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 400">
+<rect width="960" height="400" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 4-2</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">依据形态与强制性核验动作对应表</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">● 为强制动作，○ 为建议动作；工时系数为在基准工时之上的上浮</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32" y="104" width="900" height="42" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.8"/>
+<text x="44" y="129.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="bold" text-anchor="start" letter-spacing="0">依据形态</text>
+<text x="247.625" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">原文</text>
+<text x="247.625" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">逐字比对</text>
+<text x="338.875" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">生效</text>
+<text x="338.875" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">日期</text>
+<text x="430.125" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">来源</text>
+<text x="430.125" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">判型</text>
+<text x="521.375" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">跨源</text>
+<text x="521.375" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">互校</text>
+<text x="612.625" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">降级</text>
+<text x="612.625" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">标注</text>
+<text x="703.875" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">经验值</text>
+<text x="703.875" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">剔除</text>
+<text x="795.125" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">变更</text>
+<text x="795.125" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">步数</text>
+<text x="886.375" y="122" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">工时</text>
+<text x="886.375" y="135" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">系数</text>
+<rect x="32" y="146" width="900" height="42" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="171.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">① 客户抽屉型</text>
+<text x="247.625" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="338.875" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8A8A82" font-weight="normal" text-anchor="middle" letter-spacing="0">○</text>
+<text x="430.125" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0"></text>
+<text x="521.375" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0"></text>
+<text x="612.625" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8A8A82" font-weight="normal" text-anchor="middle" letter-spacing="0">○</text>
+<text x="703.875" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="795.125" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">5</text>
+<text x="886.375" y="172.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">1.00</text>
+<rect x="32" y="188" width="900" height="42" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="213.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">② 公开法规型</text>
+<text x="247.625" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="338.875" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="430.125" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="521.375" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8A8A82" font-weight="normal" text-anchor="middle" letter-spacing="0">○</text>
+<text x="612.625" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="703.875" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="795.125" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">6</text>
+<text x="886.375" y="214.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">1.08–1.12</text>
+<rect x="32" y="230" width="900" height="42" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="255.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">③ 公开渠道型</text>
+<text x="247.625" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="338.875" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="430.125" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="521.375" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="612.625" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="703.875" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="795.125" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">6</text>
+<text x="886.375" y="256.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">1.10–1.15</text>
+<rect x="32" y="272" width="900" height="42" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="297.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">④ 内部制度型</text>
+<text x="247.625" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="338.875" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8A8A82" font-weight="normal" text-anchor="middle" letter-spacing="0">○</text>
+<text x="430.125" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8A8A82" font-weight="normal" text-anchor="middle" letter-spacing="0">○</text>
+<text x="521.375" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0"></text>
+<text x="612.625" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="703.875" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#9C5C38" font-weight="normal" text-anchor="middle" letter-spacing="0">●</text>
+<text x="795.125" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">6</text>
+<text x="886.375" y="298.0" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">1.05–1.08</text>
+<text x="32" y="340" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">矩阵用法：判型后按行取强制动作，缺一项视为核验未完成。外部规则巡检在维护包中单列计价，不并入基础工时。</text>
+</svg><figcaption>图 4-2　依据形态与强制性核验动作对应表。实心标记为强制动作，空心为建议动作。</figcaption></figure>
+
+<p>工时基准：第②与第③型在基准工时上上浮 10% 至 15%，对应跨源互校与假源回查约 6 小时的固定成本。外部规则巡检在维护协议中单列计价，不并入基础工时，现行口径为 1,200 元／季，已由两个案例采用。</p>
+
+<h2><span class="no">5</span>质量保证</h2>
+
+<h3><span class="no">5.1</span>三道防线及其作用域</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 424">
+<rect width="960" height="424" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 5-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">质量保证三道防线及其作用域</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">三线不可互替：每条防线只覆盖其作用域内的失效类型</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32" y="100" width="896" height="84" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<rect x="32" y="100" width="4" height="84" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="50" y="124" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">第一道 · 校验脚本</text>
+<text x="50" y="144" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">作用域：结构与漂移</text>
+<text x="50" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">版本格式 · 字段改名未同步 · 悬空引用 · 空指代</text>
+<text x="700" y="124" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">执行时点</text>
+<text x="884" y="124" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="end" letter-spacing="0">编辑后即时</text>
+<text x="700" y="152" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">覆盖失效</text>
+<text x="884" y="152" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="end" letter-spacing="0">结构类错误</text>
+<rect x="32" y="196" width="896" height="84" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<rect x="32" y="196" width="4" height="84" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="50" y="220" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">第二道 · 建库检查单</text>
+<text x="50" y="240" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">作用域：纪律与溯源</text>
+<text x="50" y="260" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">数值与原文不一致 · 缺生效日期 · 来源不可信 · 单源未降级</text>
+<text x="700" y="220" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">执行时点</text>
+<text x="884" y="220" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="end" letter-spacing="0">建库收尾</text>
+<text x="700" y="248" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">覆盖失效</text>
+<text x="884" y="248" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="end" letter-spacing="0">语义与来源类错误</text>
+<rect x="32" y="292" width="896" height="84" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<rect x="32" y="292" width="4" height="84" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="50" y="316" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">第三道 · 历史单评测</text>
+<text x="50" y="336" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">作用域：真实分布</text>
+<text x="50" y="356" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">训练集外的失败模式 · 规则分支缺失 · 口径过期</text>
+<text x="700" y="316" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">执行时点</text>
+<text x="884" y="316" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="end" letter-spacing="0">交付前</text>
+<text x="700" y="344" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">覆盖失效</text>
+<text x="884" y="344" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="end" letter-spacing="0">分布与语义类错误</text>
+<text x="32" y="406" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.6" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">实测：四案例脚本拦下结构类错误 9 处；检查单针对 13 处语义错判的根因收敛为 6 条；评测为唯一具备分布代表性的一道。</text>
+</svg><figcaption>图 5-1　三道防线及其作用域。三条防线覆盖的失效类型不同，不可互相替代。</figcaption></figure>
+
+<p>实测数据：四个案例中，校验脚本拦下结构类错误 9 处（版本格式、字段改名未同步、悬空引用、空指代）；13 处语义级错判全部由历史单评测发现，人工审阅未发现其中任何一处；检查单由这 13 处的根因归纳而成，共 6 条。</p>
+
+<p>三线的关系为串联而非并联：脚本失败则流程中止，不进入检查单；检查单未通过则不得进入评测；评测未通过则不具备交付条件。</p>
+
+<h3><span class="no">5.2</span>建库检查单</h3>
+
+<p>建库收尾时逐项执行，逐项留档。无法勾选的项，须写明原因，不得留空。</p>
+
+<table>
+  <caption>表 5-1　建库检查单 v1（六项）</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:20%">检查项</th><th style="width:40%">判据</th><th>来源事故</th></tr></thead>
+  <tbody>
+    <tr><td class="code">C1</td><td>数值逐字比对</td><td>每条含数值的规则，其条件中的数值与依据原文片段逐字一致</td><td>阈值写作 2%，协议原文为 3%</td></tr>
+    <tr><td class="code">C2</td><td>生效日期核查</td><td>引用外部规则时须同时输出该数值的生效日期；仅给数值不给日期视为溯源未完成</td><td>同一期限在两单中分别正确与错误，差异点为生效日</td></tr>
+    <tr><td class="code">C3</td><td>来源判型</td><td>每条外部依据登记域名类型：第一方、镜像、二手、不明。链接可达不构成溯源</td><td>模型生成的失效页面存活至评测阶段</td></tr>
+    <tr><td class="code">C4</td><td>跨源互校覆盖</td><td>同一数值须两处独立记载；互校范围覆盖模型自行给出的每一个链接，不限于人工登记的快照</td><td>首轮漏检的直接原因</td></tr>
+    <tr><td class="code">C5</td><td>降级与边界标注</td><td>仅一处来源且非第一方的数值，一律降为二级证据，并在交付说明中标注"对外主张前须取得第一方确认"</td><td>多个数值仅单一来源支撑</td></tr>
+    <tr><td class="code">C6</td><td>经验阈值剔除</td><td>判断依据为不可观测形容词的，列入待确认项，不得编为规则</td><td>两条规则依据为"按货值大小决定"</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">5.3</span>交付包结构</h3>
+
+<p>新项目一律按本结构开包，自检零适配。存量项目于下次改版时迁移。</p>
+
+<table>
+  <caption>表 5-2　交付包目录规范</caption>
+  <thead><tr><th style="width:34%">目录</th><th>内容要求</th></tr></thead>
+  <tbody>
+    <tr><td class="n">00_交付自检</td><td>六组自检：齐套、结构、悬空编号、版本一致、指纹、评测复算</td></tr>
+    <tr><td class="n">01_调研材料</td><td>信源八类：制度文本、外部规则、表单样本、访谈记录、会议记录、台账导出、外部快照清单、往来函件。外部依据型必含第七类</td></tr>
+    <tr><td class="n">02_来源分级说明</td><td>分级结果、核验动作、负清单、未核事项</td></tr>
+    <tr><td class="n">03_业务诊断与形态评估</td><td>量化基线、五变量、形态判定、风险、定价、实施概要、遗留事项</td></tr>
+    <tr><td class="n">04_项目实施说明</td><td>里程碑、实施决策记录、版本记录（可并入 03）</td></tr>
+    <tr><td class="n">05_语义模型</td><td>唯一事实源文件、冲突台账、评测记录、输出件（输出件禁止手写）</td></tr>
+    <tr><td class="n">06_交付文档</td><td>需求规格、验收报告、交付说明一页、维护协议</td></tr>
+    <tr><td class="n">07_手册与部署包</td><td>用户操作手册、安装部署手册（HTML 与 PDF 各一份）；技能整包与校验脚本</td></tr>
+    <tr><td class="n">08_操作案例</td><td>5 则，覆盖全部生效规则与闸口，含判定结果记录与测试报告</td></tr>
+    <tr><td class="n">09_总览</td><td>单页项目总览与交付索引</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">6</span>移交规格</h2>
+
+<h3><span class="no">6.1</span>五件交付物与依赖关系</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 440">
+<rect width="960" height="440" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 6-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">移交五件交付物的依赖关系与缺项失效</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">箭头表示依赖；缺任一前置件，后续件的验收均不成立</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32" y="120" width="160" height="86" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="44" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">D1</text>
+<text x="44" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">业务语义说明</text>
+<text x="44" y="186" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">对象、关系、判定规则</text>
+<path d="M194 163 L212 163" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M212 163 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="214" y="120" width="160" height="86" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="226" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">D2</text>
+<text x="226" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">可复用资产</text>
+<text x="226" y="186" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">模板、技能包、连接器</text>
+<path d="M376 163 L394 163" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M394 163 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="396" y="120" width="160" height="86" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="408" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">D3</text>
+<text x="408" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">判断标准</text>
+<text x="408" y="186" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">对错判据、错例、出题口径</text>
+<path d="M558 163 L576 163" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M576 163 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="578" y="120" width="160" height="86" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="590" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">D4</text>
+<text x="590" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">承接人独立成果</text>
+<text x="590" y="186" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">独立完成第二场景</text>
+<path d="M740 163 L758 163" stroke="#4A4A4A" stroke-width="1.2" fill="none"/><path d="M758 163 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<rect x="760" y="120" width="160" height="86" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.4"/>
+<text x="772" y="142" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">D5</text>
+<text x="772" y="164" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">替换验证记录</text>
+<text x="772" y="186" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">换人后流程仍可运行</text>
+<text x="32" y="250" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">缺项失效链</text>
+<rect x="32" y="264" width="896" height="30" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="283" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">缺 D1</text>
+<text x="110" y="283" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">承接人无法说明规则来源，规则变更时无人判断是否越界</text>
+<rect x="32" y="294" width="896" height="30" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="313" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">缺 D2</text>
+<text x="110" y="313" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">资产留在服务方环境，客户侧无法迭代，退回系统孤儿状态</text>
+<rect x="32" y="324" width="896" height="30" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="343" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">缺 D3</text>
+<text x="110" y="343" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">承接人只会操作不会判断，遇未覆盖情形即停摆</text>
+<rect x="32" y="354" width="896" height="30" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="373" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">缺 D4</text>
+<text x="110" y="373" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">承接人未独立完成过场景，能力停留在观摩层面</text>
+<rect x="32" y="384" width="896" height="30" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="0.6"/>
+<text x="44" y="403" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">缺 D5</text>
+<text x="110" y="403" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">替换验证未做，能力实际绑定于个人而非组织</text>
+<text x="32" y="428" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.6" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">D5 为移交闸口的一票否决项；D1 至 D4 齐备但 D5 未通过，视为移交未完成。</text>
+</svg><figcaption>图 6-1　移交五件交付物的依赖关系与缺项失效。D5 为闸口 G3 的一票否决项。</figcaption></figure>
+
+<table>
+  <caption>表 6-1　五件交付物的规格</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:22%">交付物</th><th style="width:38%">内容要求</th><th>形式</th></tr></thead>
+  <tbody>
+    <tr><td class="code">D1</td><td>业务语义说明</td><td>本业务域的对象、关系、判定规则。不使用本体论术语，采用业务语义模型表述</td><td>文档，客户方可读</td></tr>
+    <tr><td class="code">D2</td><td>可复用资产</td><td>语义表模板、技能包、连接器、提示词骨架</td><td>部署于客户方环境</td></tr>
+    <tr><td class="code">D3</td><td>判断标准</td><td>对错判据、错例样本、验收题来源与出题口径</td><td>文档 + 样本集</td></tr>
+    <tr><td class="code">D4</td><td>承接人独立成果</td><td>承接人独立完成的第二个场景，服务方仅作复核</td><td>可运行成果 + 复核记录</td></tr>
+    <tr><td class="code">D5</td><td>替换验证记录</td><td>替换承接人后流程仍可运行的验证过程与结论</td><td>验证记录，含参与人</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">6.2</span>替换验证程序</h3>
+
+<ol>
+  <li>确认承接人清单，不少于两人；仅一人的，不具备验证条件，须先扩充。</li>
+  <li>移除其中一人（模拟离职），保留另一人。</li>
+  <li>由保留人员独立完成一次规则调整或场景新增，服务方不介入。</li>
+  <li>记录过程、耗时、受阻环节与最终结果。</li>
+  <li>结论写入 D5，由客户方验收人签署。</li>
+</ol>
+
+<p>判据：保留人员可独立完成调整，无需服务方介入。未通过时，说明交付对象为服务方自身能力，须退回阶段 06 补充 D3 或 D2。</p>
+
+<h3><span class="no">6.3</span>缺项处理</h3>
+
+<table>
+  <caption>表 6-2　缺项与失效后果</caption>
+  <thead><tr><th style="width:10%">缺项</th><th>失效后果</th></tr></thead>
+  <tbody>
+    <tr><td class="code">缺 D1</td><td>承接人无法说明规则来源，规则变更时无人判断是否越界</td></tr>
+    <tr><td class="code">缺 D2</td><td>资产留存于服务方环境，客户方无法迭代，退回系统孤儿状态</td></tr>
+    <tr><td class="code">缺 D3</td><td>承接人仅会操作不会判断，遇未覆盖情形即停摆</td></tr>
+    <tr><td class="code">缺 D4</td><td>承接人未独立完成过场景，能力停留于观摩层面</td></tr>
+    <tr><td class="code">缺 D5</td><td>能力实际绑定于个人，组织层面未获留存，维护包失去依据</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">7</span>计价与合同</h2>
+
+<h3><span class="no">7.1</span>计价单元</h3>
+
+<p>三类计价单元并存，按交付形态选择，不按时长计价。</p>
+
+<table>
+  <caption>表 7-1　三类计价单元</caption>
+  <thead><tr><th style="width:16%">形态</th><th style="width:38%">计价方式</th><th style="width:18%">适用</th><th>付款结构</th></tr></thead>
+  <tbody>
+    <tr><td class="n">项目制</td><td>工具 5 至 15 千元；项目 20 至 80 千元；系统 30 至 150 千元；维护包为合同金额的 20% 至 30%／年</td><td>A 类为主，B 类首单</td><td>5:5；4:4:2；首付不低于 40%</td></tr>
+    <tr><td class="n">月度驻场</td><td>顾问档 8 至 12 千元（8 至 12 小时／月）；驻场档 12 至 18 千元（16 至 24 小时／月，含一个场景）；共建档 20 至 30 千元</td><td>仅 B 类</td><td>月付；含约定工时，超出按次计</td></tr>
+    <tr><td class="n">移交与年费</td><td>移交包 30 至 60 千元；年费 20 至 40 千元／年</td><td>B 类；A 类可仅购年费</td><td>移交包 5:5，尾款绑定 D5</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">7.2</span>计价约束</h3>
+
+<p>月费上限受客户方比较基准约束。客户方的比较对象为同等职能人员的年度用工成本，而非市场行情。</p>
+
+<table>
+  <caption>表 7-2　客户方比较基准（推演，用于确定上限）</caption>
+  <thead><tr><th style="width:42%">方案</th><th style="width:16%">年度成本</th><th>客户方判断</th></tr></thead>
+  <tbody>
+    <tr><td>招聘专职人员（本区域中型企业）</td><td class="c">15 至 22 万</td><td>人员到位，但需培养、试错成本高、退出困难</td></tr>
+    <tr><td>外部顾问，月费 2 万元以上</td><td class="c">24 万元以上</td><td>高于专职用工成本，缺乏理由</td></tr>
+    <tr><td>外部顾问，月费 1 万元</td><td class="c">12 万元</td><td>约为专职成本的一半，可接受</td></tr>
+  </tbody>
+</table>
+
+<p>A 类客户月费上限为 1.5 万元，超出即难以成交。突破该上限的途径为客户层级变更：B 类客户的比较基准为信息化负责人年度薪酬 30 至 60 万元，月费 2 至 3 万元成立。相应地，入口材料须更换，不得复用业务痛点类材料。</p>
+
+<h3><span class="no">7.3</span>合同条款清单</h3>
+
+<table>
+  <caption>表 7-3　合同必备条款</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:24%">条款</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td class="code">T-01</td><td>验收判卷</td><td>客户方提供 20 例，通过 18 例；未通过部分调优期 1 个月</td></tr>
+    <tr><td class="code">T-02</td><td>付款节点</td><td>按阶段付款，首付不低于 40%</td></tr>
+    <tr><td class="code">T-03</td><td>算力边界</td><td>约定调用额度，超出由客户方承担</td></tr>
+    <tr><td class="code">T-04</td><td>调优工时</td><td>免费调优上限 5 人日，超出按人日计价</td></tr>
+    <tr><td class="code">T-05</td><td>验收人指定</td><td>载明姓名与职务，口头确认不构成验收</td></tr>
+    <tr><td class="code">T-06</td><td>范围变更</td><td>书面确认，另行报价</td></tr>
+    <tr><td class="code">T-07</td><td>数据与源码</td><td>数据不出客户方环境；源码与文档一并交付</td></tr>
+    <tr><td class="code">T-08</td><td>不作承诺事项</td><td>不承诺减员数量、未经实测的投入产出比例、第三方数据</td></tr>
+    <tr><td class="code">T-09</td><td>移交条款</td><td>五件交付物清单、验收人、D5 与尾款绑定</td></tr>
+    <tr><td class="code">T-10</td><td>工时包（驻场）</td><td>月度约定工时、超出计费、响应时间窗、退出时限 6 至 12 个月</td></tr>
+    <tr><td class="code">T-11</td><td>人事权边界（驻场）</td><td>岗位设置、薪酬、汇报线仅出具建议，决定权属客户方</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">8</span>资产与计量</h2>
+
+<h3><span class="no">8.1</span>积木规格</h3>
+
+<p>积木为可跨项目复用的最小单元，按四层归类：数据接入、判断规则、报告模板、评测样本。每块积木登记三项元数据：适用范围（可处理的对象与条件）、对外提供的能力（其他积木可调用的接口）、所遵循的规则（依赖的判定口径）。</p>
+
+<p>三项元数据的作用是支持检索。缺少元数据的积木无法被下一项目发现，等同于未沉淀。</p>
+
+<h3><span class="no">8.2</span>工时计量</h3>
+
+<table>
+  <caption>表 8-1　四个案例的工时与结算（自述口径，未经第三方审计）</caption>
+  <thead><tr><th style="width:22%">案例</th><th style="width:14%">形态</th><th style="width:14%">工时</th><th style="width:18%">首期结算</th><th>结构</th></tr></thead>
+  <tbody>
+    <tr><td class="n">恒声</td><td>① 客户抽屉型</td><td class="c">50.0 h</td><td class="c">36,000 元</td><td>工具层级上端</td></tr>
+    <tr><td class="n">食品标签</td><td>② 公开法规型</td><td class="c">58.0 h</td><td class="c">42,000 元</td><td>工具层级上端</td></tr>
+    <tr><td class="n">跨境物流</td><td>③ 公开渠道型</td><td class="c">54.0 h</td><td class="c">39,000 元</td><td>工具层级上端</td></tr>
+    <tr><td class="n">培训运营</td><td>④ 内部制度型</td><td class="c">55.5 h</td><td class="c">32,000 元</td><td>内部结算价</td></tr>
+  </tbody>
+</table>
+
+<p>工时差异的来源：第②型含制度比对约 8% 至 12%；第③型含跨源互校与假源回查约 10% 至 15%。四案例结算均位于工具层级上端，系统层级尚无样本。</p>
+
+<h3><span class="no">8.3</span>复用率计量</h3>
+
+<p>复用率以同类项目第二单工时与首单工时之比表示。计算口径两点：一是"在谈客户数"不计入复用半径，该指标属商机不属复用；二是承担判定的人数以工作日志为准，主责与代判须分别记录。</p>
+
+<p>现行状态：首单数据已具备，次单对比数据尚未取得。D-05 的 60% 阈值因此仍属待验证指标，不作为对客户方的承诺。</p>
+
+<h2><span class="no">9</span>风险控制</h2>
+
+<h3><span class="no">9.1</span>禁止事项</h3>
+
+<p>下列十六项为禁止事项。触及任一项，项目中止，不因客户方要求而变更。</p>
+
+<h4>承接阶段（P-01 至 P-07）</h4>
+<div class="ban"><span class="id">P-01</span>无法指明具体使用者的项目</div>
+<div class="ban"><span class="id">P-02</span>验收标准表述为减员数量的项目</div>
+<div class="ban"><span class="id">P-03</span>无奖金或考核与结果挂钩的负责人的项目</div>
+<div class="ban"><span class="id">P-04</span>要求先出具完整方案再议价的项目</div>
+<div class="ban"><span class="id">P-05</span>数据无法取得且无书面承诺的项目</div>
+<div class="ban"><span class="id">P-06</span>跨行业且无复用件的项目，除非报价覆盖两倍成本</div>
+<div class="ban"><span class="id">P-07</span>预算低于 5 万元却要求系统级交付的项目</div>
+
+<h4>交付阶段（P-08 至 P-11）</h4>
+<div class="ban"><span class="id">P-08</span>无评测集的交付</div>
+<div class="ban"><span class="id">P-09</span>无拆件的交付</div>
+<div class="ban"><span class="id">P-10</span>无移交文档与承接人的交付</div>
+<div class="ban"><span class="id">P-11</span>连续一个月未进行资产化工作</div>
+
+<h4>移交与驻场阶段（P-12 至 P-16）</h4>
+<div class="ban"><span class="id">P-12</span>承诺招聘到岗。可提供岗位画像、面谈题库、参与终面，招聘执行权属客户方</div>
+<div class="ban"><span class="id">P-13</span>将客户方人员作为服务方交付资源使用。承接人属共建关系，人力归属客户方</div>
+<div class="ban"><span class="id">P-14</span>介入客户方人事决定。岗位说明、薪酬区间、汇报线仅出具建议</div>
+<div class="ban"><span class="id">P-15</span>无限期驻场。角色转移时限 6 至 12 个月，须写入合同</div>
+<div class="ban"><span class="id">P-16</span>以单位名义对外承接或宣传。服务主体、发票、报酬报备事项须先行书面确认</div>
+
+<h3><span class="no">9.2</span>失效模式与处置</h3>
+
+<table>
+  <caption>表 9-1　五类主要失效模式</caption>
+  <thead><tr><th style="width:18%">失效模式</th><th style="width:30%">触发条件</th><th style="width:26%">预防动作</th><th>发生后的处置</th></tr></thead>
+  <tbody>
+    <tr><td class="n">单点依赖</td><td>仅一人掌握规则调整能力</td><td>D5 替换验证；承接人不少于两人</td><td>补充 D3，扩充承接人，重新验证</td></tr>
+    <tr><td class="n">一次性收入</td><td>交付完成后无后续服务</td><td>维护协议随交付签订</td><td>以季度复核重启关系，不降价续约</td></tr>
+    <tr><td class="n">评测缺失</td><td>上线后未复跑评测</td><td>月度复跑写入维护协议</td><td>补建评测集，回溯标定当前基线</td></tr>
+    <tr><td class="n">政务类中止</td><td>无验收人、无阶段放行机制</td><td>前置确权；阶段 go／no-go</td><td>停止投入，出具已完成部分清单</td></tr>
+    <tr><td class="n">过度设计</td><td>首版即按完整形态开发</td><td>D-01 最小改动原则</td><td>回退至最小可用版本，重排范围</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">10</span>组织与配置</h2>
+
+<h3><span class="no">10.1</span>角色与能力</h3>
+
+<table>
+  <caption>表 10-1　环节、承担与能力现状</caption>
+  <thead><tr><th style="width:22%">环节</th><th style="width:20%">承担</th><th style="width:12%">可替代性</th><th>现状与缺口</th></tr></thead>
+  <tbody>
+    <tr><td class="n">诊断与选点</td><td>主交付</td><td>不可外包</td><td>判断力为核心资产，暂无替代方案</td></tr>
+    <tr><td class="n">场景开发与调试</td><td>主交付 + 学生影子</td><td>部分可</td><td>学生不进入签约主体，仅作影子层</td></tr>
+    <tr><td class="n">评测与判卷</td><td>主交付</td><td>可分工</td><td>自评 2.5／5，为当前最大缺口</td></tr>
+    <tr><td class="n">干系人管理</td><td>主交付</td><td>可分工</td><td>自评 3.0／5，缺记录机制</td></tr>
+    <tr><td class="n">移交与带人</td><td>主交付</td><td>可分工</td><td>教学法已具备，缺替换验证工具</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">10.2</span>并行上限</h3>
+
+<p>同期并行移交或驻场项目不超过一个，且须依附于已执行的首场景项目，不单独立项。理由：一人加学生梯队的配置下，并行项目首先挤占评测与复盘工时，该两项为质量保证的前置环节。</p>
+
+<h3><span class="no">10.3</span>人员供给路径</h3>
+
+<table>
+  <caption>表 10-2　三条供给路径及其约束</caption>
+  <thead><tr><th style="width:20%">路径</th><th style="width:14%">周期</th><th style="width:30%">适用</th><th>约束</th></tr></thead>
+  <tbody>
+    <tr><td class="n">客户方承接人</td><td>1 至 3 个月</td><td>移交期内的第二双手</td><td>人力归属客户方，成果归客户方</td></tr>
+    <tr><td class="n">学生梯度</td><td>6 个月以上</td><td>课堂层、影子层、梯队层三级</td><td>现为 2 分，须先解决派的出、兜得住</td></tr>
+    <tr><td class="n">同行伙伴</td><td>视项目</td><td>带客户来源并共同交付</td><td>不接受纯转包</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">附 A</span>检查表汇总</h2>
+
+<table>
+  <caption>表 A-1　各阶段必查项（汇总，供现场使用）</caption>
+  <thead><tr><th style="width:14%">阶段</th><th style="width:44%">必查项</th><th>未通过处置</th></tr></thead>
+  <tbody>
+    <tr><td class="n">00 诊断</td><td>五维评分不低于 5；三项问询有姓名与职务；Q-1 至 Q-3 成立</td><td>终止或不进入 01</td></tr>
+    <tr><td class="n">01 对齐</td><td>黑话对齐表客户方签认；冲突项有裁决方</td><td>退回重做</td></tr>
+    <tr><td class="n">02 选点</td><td>四格全部成立；MVA 可量化；首版符合 D-01</td><td>重选场景</td></tr>
+    <tr><td class="n">03 度量</td><td>三类样本齐；基线三项完整；客户方出题</td><td>不得进入 04</td></tr>
+    <tr><td class="n">04 旁路</td><td>不少于两周；未通过项不少于 10 条；反馈人已记录</td><td>延长观测期</td></tr>
+    <tr><td class="n">05 验收</td><td>20 例通过 18 例；未通过项有成因</td><td>G1 不通过，调优重测</td></tr>
+    <tr><td class="n">06 移交</td><td>D1 至 D5 齐；验收人有姓名职务；移交纪要在案</td><td>G2 不通过，退回</td></tr>
+    <tr><td class="n">07 撤场</td><td>替换测试通过；维护协议或退出确认</td><td>G3 不通过，退回 06</td></tr>
+    <tr><td class="n">08 沉淀</td><td>积木不少于 3 块且可检索；工时已记；四栏案例已填</td><td>不计结项</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">附 B</span>判据索引</h2>
+
+<table>
+  <caption>表 B-1　按判据类型索引</caption>
+  <thead><tr><th style="width:24%">判据类型</th><th style="width:34%">具体判据</th><th>位置</th></tr></thead>
+  <tbody>
+    <tr><td class="n">承接类</td><td>Q-1 判断标准可表述／Q-2 差错可识别／Q-3 责任主体明确</td><td>1.3</td></tr>
+    <tr><td class="n">分层类</td><td>场景数量、承接能力、信息化编制</td><td>2.1、2.3</td></tr>
+    <tr><td class="n">选人类</td><td>未通过项不少于 3 条且指出成因</td><td>2.4</td></tr>
+    <tr><td class="n">选点类</td><td>高频、可判定、可回退、有人担责</td><td>3.4</td></tr>
+    <tr><td class="n">验收类</td><td>20 例通过 18 例；未通过项可归因</td><td>3.7</td></tr>
+    <tr><td class="n">移交类</td><td>五件齐备；替换承接人后可运行</td><td>6.1、6.2</td></tr>
+    <tr><td class="n">核验类</td><td>C1 至 C6 六项</td><td>5.2</td></tr>
+    <tr><td class="n">计量类</td><td>第二单工时不超过首单 60%（待验证）</td><td>8.3</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">附 C</span>术语表</h2>
+
+<table>
+  <caption>表 C-1　本文件固定用语</caption>
+  <thead><tr><th style="width:20%">用语</th><th>定义</th></tr></thead>
+  <tbody>
+    <tr><td class="n">判据</td><td>可当场判断成立与否的条件，不作引申</td></tr>
+    <tr><td class="n">输出物</td><td>可核对、可留档的实体，形式包括表、记录、文件、可运行成果</td></tr>
+    <tr><td class="n">闸口</td><td>未通过即不得进入下一阶段的一票否决点</td></tr>
+    <tr><td class="n">旁路</td><td>AI 输出建议、人工照原流程执行的双轨运行方式</td></tr>
+    <tr><td class="n">承接人</td><td>客户方指定的、负责移交后规则维护的具体人员，须有姓名与职务</td></tr>
+    <tr><td class="n">积木</td><td>可跨项目复用的最小单元，按数据接入、判断规则、报告模板、评测样本四层归类</td></tr>
+    <tr><td class="n">依据形态</td><td>判定规则所依托的文本来源类型，分四型，决定核验动作集与变更流程</td></tr>
+    <tr><td class="n">证据等级</td><td>一级为自有实存或第一方来源；二级为单一或非第一方来源；三级为推演值，不进入承诺</td></tr>
+  </tbody>
+</table>
+
+<footer>
+<b>文件信息</b>　FDE-WI-003　v3.0　2026-11-24　｜　内部作业指导，不对外分发<br>
+<b>修订记录</b>　v1.0 建立十章结构与 90 日行动；v1.1 增补依据形态四分化、建库检查单与目录规范；v3.0 重构为编号体例，将原设计主张改为附依据与后果的约定，补入移交规格、替换验证程序与计价约束，配图七幅。<br>
+<b>待补事项</b>　移交业务尚无成交样本，第 7 章价格区间除项目制外均为推演；复用率阈值缺少次单数据；评测能力自评 2.5／5，为质量保证环节的主要缺口。上述三项须在下一版前取得数据。<br>
+<b>配图</b>　图 1-1 至图 6-1 为矢量图，随文件单件分发，不依赖外部资源。
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专家兼职形态：从「建岗位」改为「当那个人」</title>
+<style>
+:root{
+  --paper:#F5F1E8; --ink:#2B2B2B; --gray:#6B6258; --accent:#9C5C38;
+  --line:#C9BFAE; --deep:#1F2329; --soft:#EDE7D9; --warn:#8C3A2B; --ok:#4A5D3A;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif CJK SC","Source Han Serif SC",serif;font-size:16.5px;line-height:1.85;}
+.wrap{max-width:980px;margin:0 auto;padding:60px 40px 96px;}
+header{border-bottom:2px solid var(--deep);padding-bottom:26px;margin-bottom:40px;}
+.kicker{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;letter-spacing:.22em;color:var(--accent);margin-bottom:16px;}
+h1{font-size:32px;line-height:1.35;margin:0 0 16px;font-weight:700;}
+.lead{font-size:17px;color:var(--gray);margin:0;max-width:770px;}
+h2{font-size:21px;margin:54px 0 6px;font-weight:700;display:flex;align-items:baseline;gap:14px;}
+h2 .num{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;font-weight:400;color:var(--accent);
+  letter-spacing:.18em;border:1px solid var(--accent);padding:2px 7px;flex:none;}
+h3{font-size:16.5px;margin:30px 0 8px;font-weight:700;}
+h3::before{content:"▍";color:var(--accent);margin-right:6px;font-size:12px;}
+p{margin:12px 0;}
+.sub{color:var(--gray);font-size:15px;}
+.verdict{border-left:3px solid var(--accent);background:var(--soft);padding:20px 24px;margin:24px 0;}
+.verdict p{margin:6px 0;}
+.verdict .tag{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;letter-spacing:.16em;color:var(--accent);display:block;margin-bottom:8px;}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;line-height:1.7;}
+caption{text-align:left;font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);letter-spacing:.06em;padding-bottom:8px;}
+th{font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;font-weight:500;text-align:left;
+  padding:9px 12px;background:var(--deep);color:var(--paper);letter-spacing:.04em;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:rgba(201,191,174,.16);}
+td.n{white-space:nowrap;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--accent);}
+td.k{font-weight:700;white-space:nowrap;}
+.badge{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;padding:2px 7px;letter-spacing:.08em;white-space:nowrap;}
+.b-ok{background:var(--ok);color:#fff;}
+.b-mid{background:#B08A4F;color:#fff;}
+.b-no{background:var(--warn);color:#fff;}
+.flow{display:flex;margin:24px 0;flex-wrap:wrap;}
+.flow .step{flex:1 1 0;min-width:175px;border:1px solid var(--line);background:#FBF8F1;padding:16px 14px;}
+.flow .step + .step{border-left:none;}
+.flow .step .l{font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;letter-spacing:.14em;color:var(--accent);display:block;margin-bottom:6px;}
+.flow .step .t{font-weight:700;font-size:15px;display:block;margin-bottom:6px;}
+.flow .step .d{font-size:13.5px;color:var(--gray);line-height:1.65;}
+.flow .step .p{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);}
+ol.plain,ul.plain{padding-left:22px;margin:12px 0;}
+ol.plain li,ul.plain li{margin:8px 0;}
+ol.plain li::marker{color:var(--accent);font-family:"Noto Sans CJK SC",sans-serif;font-size:14px;}
+.risk{border:1px solid var(--line);padding:15px 19px;margin:12px 0;background:#FBF8F1;}
+.risk .h{font-weight:700;font-size:15.5px;}
+.risk p{margin:7px 0 0;font-size:14.5px;}
+hr.sep{border:none;border-top:2px solid var(--deep);margin:64px 0 40px;}
+.warnband{background:var(--deep);color:var(--paper);padding:14px 20px;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;letter-spacing:.08em;margin-bottom:30px;}
+.warnband b{color:#E8C9A8;}
+
+/* 对外卡 */
+.card{border:1px solid var(--deep);background:#FDFBF6;padding:40px 44px;margin-top:26px;}
+.card h2{margin-top:0;}
+.card h1{font-size:26px;}
+.card .row{display:flex;border-bottom:1px solid var(--line);padding:9px 0;font-size:14.5px;}
+.card .row .lab{width:120px;flex:none;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--gray);}
+.card .row .val{flex:1;}
+.tier{display:flex;gap:14px;margin:20px 0;flex-wrap:wrap;}
+.tier .t{flex:1 1 0;min-width:200px;border:1px solid var(--line);padding:16px;background:#fff;}
+.tier .t .nm{font-weight:700;font-size:15.5px;display:block;margin-bottom:4px;}
+.tier .t .pr{font-family:"Noto Sans CJK SC",sans-serif;font-size:17px;color:var(--accent);font-weight:700;display:block;margin-bottom:8px;}
+.tier .t .ds{font-size:13.5px;color:var(--gray);line-height:1.65;}
+.tier .t.main{border:1.5px solid var(--accent);background:#FBF4EC;}
+.sig{margin-top:36px;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--gray);text-align:right;line-height:1.9;}
+.foot{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--gray);line-height:1.9;}
+.foot b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:500;color:var(--ink);}
+@media(max-width:720px){.wrap{padding:34px 18px 64px;}h1{font-size:24px}.flow{flex-direction:column}
+.flow .step + .step{border-left:1px solid var(--line);border-top:none}.card{padding:26px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Internal · 形态定义 · 2026-11-22</div>
+  <h1>专家兼职这个形态是对的，<br>但你列的四个模块，顺序反了</h1>
+  <p class="lead">"选人 → 招聘 → 岗位责权利 → AI 赋能"是按组织设计的正向顺序排的。六家企业的实证显示，真实世界是倒着来的：先有一个人在现场干，岗位才长得出来。</p>
+</header>
+
+<div class="warnband">
+  <b>第一部分为内部判断，不外发。</b>　第二部分可对外打印。
+</div>
+
+<h2><span class="num">01</span>四个模块，先拆清楚谁能做</h2>
+
+<table>
+  <caption>表 1　你列的四个模块，能力归属与可验收性</caption>
+  <thead><tr><th style="width:22%">模块</th><th style="width:14%">能不能做</th><th>判断依据</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="k">业务能力的 AI 赋能</td>
+      <td><span class="badge b-ok">核心能力</span></td>
+      <td>33 例交付 + 认知行三段法 + 四档培训产品，已有验证。这是唯一你现在就能卖、且别人替代不了的部分。</td>
+    </tr>
+    <tr>
+      <td class="k">选人<br><span class="sub">画像、面试、评估</span></td>
+      <td><span class="badge b-ok">能做</span></td>
+      <td>你知道这岗位要什么，因为你在现场干过——这是外部 HR 给不出的东西。<strong>但只承诺"给出可判断的标准与面试题库"，不承诺"选对人"。</strong></td>
+    </tr>
+    <tr>
+      <td class="k">招聘<br><span class="sub">渠道、到岗</span></td>
+      <td><span class="badge b-no">不做</span></td>
+      <td>没有 HR 渠道、没有雇主品牌，梅州中型企业招人靠人脉。接"到岗"就是把不可控结果写进合同。要做只做 JD 起草 + 面试官培训，主体仍是客户 HR。</td>
+    </tr>
+    <tr>
+      <td class="k">岗位责权利设置</td>
+      <td><span class="badge b-mid">只建议</span></td>
+      <td>这是组织变革，不可验收、政治性强——要动客户的编制、薪酬、汇报线，直接和客户 HR 争夺人事权。而且六家里没一家是外部顾问设计的（三棵树是 CFO 亲自主导的组织变革）。<strong>作为附带建议送，不单独收费、不写进验收。</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>换句话说：<em>你提的四件事里，两件是你的（赋能、选人画像），一件不该接（招聘），一件不能当产品卖（责权利设计）。</em></p>
+
+<h2><span class="num">02</span>顺序为什么是反的：六家企业的实证</h2>
+
+<table>
+  <caption>表 2　ITBP 岗位是怎么长出来的（V1 公开实证）</caption>
+  <thead><tr><th style="width:20%">企业</th><th style="width:34%">先发生的事</th><th>后发生的事</th></tr></thead>
+  <tbody>
+    <tr><td class="k">广发银行</td><td>研发中心甄选骨干，派驻业务部门干活</td><td>驻场机制成型后，才成为考核进体系的岗位</td></tr>
+    <tr><td class="k">三棵树</td><td>CFO 主导推动财务数智化，卡在"业务说不清需求"</td><td>作为组织变革设立 ITBP 岗</td></tr>
+    <tr><td class="k">视源股份</td><td>零代码在业务侧铺开，已经有人在搭应用</td><td>把这些人的角色固化为 ITBP</td></tr>
+    <tr><td class="k">中控技术等</td><td>企业已跑完 2 个以上完整数字化项目</td><td>才敢社招一个 5–10 年经验的 ITBP</td></tr>
+  </tbody>
+</table>
+
+<p>四行读下来只有一条规律：<strong>先有实践，后有编制。</strong>没有一家是先写岗位说明书、再招人、再赋能。</p>
+
+<p>所以按你那个顺序卖，第一件事就要老板为一个还不存在的岗位付咨询费。老板只会问一句："你先证明这事值钱。"——这个证明，只能靠有人在现场干出来。</p>
+
+<div class="verdict">
+  <span class="tag">形态修正</span>
+  <p><strong>别卖"帮你建 ITBP 体系"，卖"我先来当你们的 0 号 ITBP"。</strong></p>
+  <p>你先占住那个位置干 3 个月，把要什么人说清楚、把第一个人带出来、把编制到底该怎么设摸明白。岗位不是你设计出来的，是你干出来之后客户自己长出来的——你只是把长得出来的条件摆好。</p>
+  <p>国外这个形态很成熟，叫 Fractional / Embedded CIO，按月收 retainer；国内叫兼职 CIO 或 AI 落地陪跑。市场在，价格锚也清楚。</p>
+</div>
+
+<h2><span class="num">03</span>三段式与退出机制</h2>
+
+<div class="flow">
+  <div class="step"><span class="l">第 1 段 · 1–3 月</span><span class="t">占位干活</span><span class="d">你以外部专家身份驻场，同时交付 1–2 个真实场景。既出成果，也是选人的现场考题</span><span class="p">月费 · 含 1 个场景</span></div>
+  <div class="step"><span class="l">第 2 段 · 2–3 月</span><span class="t">带人交接</span><span class="d">客户选出 1 人做跟班，与你并岗；判断标准、复核清单逐项交出去</span><span class="p">月费 + 交接包</span></div>
+  <div class="step"><span class="l">第 3 段 · 之后</span><span class="t">转顾问或退出</span><span class="d">客户自己跑第 2、第 3 个场景，你只做季度复盘与复核</span><span class="p">年费，或干净退出</span></div>
+</div>
+
+<p><strong>最硬的一条：设退出时限。</strong>6–12 个月必须完成角色转移，合同里写死。<em>驻场顾问最常见的死法不是没单，是永远不走——最后变成客户的技术保姆，既不算项目收入，也谈不上顾问费。</em>你自己在 FDE 七步 SOP 里已经把"撤场"做成标准动作了，这里照搬，并且比 FDE 更严格。</p>
+
+<h2><span class="num">04</span>定价：先算客户那笔账</h2>
+
+<table>
+  <caption>表 3　市场锚（国际为 V1 公开报价，国内为 V2 自媒体口径）</caption>
+  <thead><tr><th style="width:38%">参照</th><th style="width:24%">价格</th><th>口径</th></tr></thead>
+  <tbody>
+    <tr><td>Fractional CIO · 顾问档</td><td class="n">$4,000–6,000 / 月</td><td>8–12 小时/月，策略与治理（2026 美国市场）</td></tr>
+    <tr><td>Fractional CIO · 运营档</td><td class="n">$7,000–10,000 / 月</td><td>15–25 小时/月，含团队与项目督导</td></tr>
+    <tr><td>Fractional CIO · 嵌入档</td><td class="n">$10,000–14,000 / 月</td><td>25–40 小时/月，等于代为承担整个 IT 职能</td></tr>
+    <tr><td>国内兼职 CIO / AI 落地陪跑</td><td class="n">5,000–20,000 / 月</td><td>每周 1–2 天或远程，自媒体整理口径，可信度偏低</td></tr>
+  </tbody>
+</table>
+
+<p>但价格锚不能直接用，要先算客户那笔账：</p>
+
+<table>
+  <caption>表 4　梅州中型企业视角的对照（V3 推演）</caption>
+  <thead><tr><th style="width:40%">方案</th><th style="width:22%">年成本</th><th>客户的真实感受</th></tr></thead>
+  <tbody>
+    <tr><td>招一个全职 ITBP</td><td class="n">15–22 万</td><td>人到位了，但要带、要试错、干不成还辞不掉</td></tr>
+    <tr><td>请一个专家驻场（月费 2 万 + ）</td><td class="n">24 万 +</td><td><strong>比招人还贵，凭什么？</strong></td></tr>
+    <tr><td>请一个专家驻场（月费 8,000–12,000）</td><td class="n">10–14 万</td><td>半个 ITBP 的钱，买一个专家 + 一个未来的人，账算得过来</td></tr>
+  </tbody>
+</table>
+
+<p>这就是定价天花板所在：<strong>梅州年营收 5,000 万以下的企业，月费超过 1.5 万就卖不动。</strong>不是因为你不值这个价，是因为他心里的分母是"招个人的工资"。</p>
+
+<p>要突破这条线，只有一条路：<em>换客户层级——年营收 1 亿以上、已有信息管理部、三个以上业务板块的企业，分母是"一个 CIO 的年薪 30–60 万"，你的月费就可以到 2–3 万。</em>梅州这类企业数得出来，但需要换入口：从老板/HR 的"人才梯队"焦虑进，不从业务痛点进。</p>
+
+<h2><span class="num">05</span>六条红线</h2>
+
+<div class="risk"><div class="h">① 不接到岗承诺</div><p>可以出画像、出面试题库、参与终面。招聘执行权留给客户 HR，否则人选不来就是你的责任。</p></div>
+<div class="risk"><div class="h">② 不碰人事权</div><p>岗位说明书、薪酬区间、汇报线，只出建议书，落款是"建议"，决定权在客户。动了别人的编制，项目会死在内部政治上，跟你干得好不好无关。</p></div>
+<div class="risk"><div class="h">③ 月费必须含工时包</div><p>每月 X 小时写死，超出按次计费，响应时间窗写清（工作时间，不是 7×24）。不写这条，月费顾问三个月就会变成免费 IT 部。</p></div>
+<div class="risk"><div class="h">④ 不允许无限期驻场</div><p>6–12 个月角色转移，写进合同。到期要么转为低频顾问，要么干净退出。</p></div>
+<div class="risk"><div class="h">⑤ 不把客户员工当自己的交付资源</div><p>跟班是"共建"，人力归属客户、工作成果归客户。反过来用他的人干你的活，一旦被发现，信誉和合同一起没。</p></div>
+<div class="risk"><div class="h">⑥ 高校身份先书面确认</div><p>服务主体、发票、报酬报备、能否挂单位名义宣传——四件事先跟所在单位确认清楚再签约。对外统一身份表述为"GIS/遥感高校副教授"，不借用单位名义。</p></div>
+
+<p>最后补一个战略上的好处，值得写进你的账：<strong>这个形态能顺手补上"没有第二个人"这个洞。</strong>你一直缺可复制的第二个人（学生梯队自评 2 分），而驻场期间客户的人就是你的第二双手——但前提是产权清楚（红线⑤）。同时，驻场意味着你能看见客户所有在排队的场景，FDE 的单子不再需要靠获客引擎去撞，而是自然浮出来。</p>
+
+<hr class="sep">
+
+<div class="warnband">以下为对外内容 · 可直接打印为 A4</div>
+
+<div class="card">
+  <div class="kicker">服务说明 · 2026</div>
+  <h1>AI 能力驻场共建：先把事干成，再把人交给你</h1>
+  <p class="lead" style="font-size:15.5px;margin-bottom:24px;">面向已经知道 AI 有用、但缺一个能拍板怎么用的角色的中型企业。</p>
+
+  <div class="row"><div class="lab">解决什么</div><div class="val">不是缺工具，是缺一个既懂业务、又能指挥 AI、还能说清要什么的人。这个人招不到，也不该先招。</div></div>
+  <div class="row"><div class="lab">怎么解决</div><div class="val">我们先以外部专家身份驻场，坐在这个位置上干活，3 个月内交付真实场景；同时帮你选出并带出你们自己的第一个人，然后我们退出。</div></div>
+  <div class="row"><div class="lab">适合谁</div><div class="val">手里已经有 3 个以上"想用 AI 但没人接得住"的具体场景；有一位能拍板的信息化负责人或老板本人；能拿出每月 2–3 天的时间窗口。</div></div>
+  <div class="row"><div class="lab">不适合谁</div><div class="val">只有一个场景的；希望我们长期驻场代做的；希望我们负责招聘到岗的。</div></div>
+
+  <h3>三段式</h3>
+  <table>
+    <thead><tr><th style="width:16%">阶段</th><th style="width:16%">周期</th><th>你会拿到什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">一 · 占位</td><td class="n">1–3 月</td><td>1–2 个真实场景跑通（按判卷验收）；一份场景清单与优先级；一份"这个岗位到底要什么样的人"的判断标准</td></tr>
+      <tr><td class="k">二 · 交接</td><td class="n">2–3 月</td><td>跟班 1 人与我们并岗；对象与规则说明、可复用资产、判断标准、复核清单四项交付；跟班独立完成第 2 个场景</td></tr>
+      <tr><td class="k">三 · 退出</td><td class="n">之后</td><td>我们退到季度复盘；你们的第 2、第 3 个场景自己做。换人仍能跑通，是这一阶段唯一验收标准</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三个档位</h3>
+  <div class="tier">
+    <div class="t"><span class="nm">顾问档</span><span class="pr">8,000–12,000 / 月</span><span class="ds">每月 8–12 小时。出判断、定优先级、审方案，不动手。适合已有信息化负责人、只缺 AI 判断的企业。</span></div>
+    <div class="t main"><span class="nm">驻场档 · 主推</span><span class="pr">12,000–18,000 / 月</span><span class="ds">每月 2–3 天（16–24 小时），含 1 个场景交付。边干边带人，是最常见的起点。</span></div>
+    <div class="t"><span class="nm">共建档</span><span class="pr">20,000–30,000 / 月</span><span class="ds">每月 4 天，含交接包与跟班培养验收。适合已决定设岗、要在 6 个月内完成转移的企业。</span></div>
+  </div>
+  <p class="sub" style="font-size:13.5px;">月费含约定工时，超出按次计费；场景交付可按项目单独报价；差旅与算力另计。</p>
+
+  <h3>我们不做什么</h3>
+  <ul class="plain" style="font-size:14.5px;">
+    <li>不承诺招聘到岗，只提供岗位画像与面试评估标准。</li>
+    <li>不代客户决定编制、薪酬与汇报线，只出建议书。</li>
+    <li>不做长期代做。到期必须完成角色转移，这是我们对自己的约束。</li>
+  </ul>
+
+  <div class="sig">
+    钟广锐 / mzatun　·　GIS/遥感高校副教授 × 软件架构师<br>
+    github.com/mzatun　·　梅州本地可驻场，全国可远程
+  </div>
+</div>
+
+<div class="foot">
+<b>依据与口径</b><br>
+1. 岗位实证：广发银行研发中心公开文章（2022）、三棵树 CFO 专访（2026-10）、视源股份专访（2022）、智联招聘与猎聘在招 ITBP 岗位（2026-01 至 2026-11）。<br>
+2. 国际报价为公开市场报价页（Fractional CIO 服务商，2026），V1 可直接引用；国内价格为自媒体整理口径（V2），仅作区间参考，不写入报价。<br>
+3. 表 4 为结构推演（V3），用于判断价格天花板，不构成对外承诺。<br>
+4. 本文第一部分为内部判断，含风险与自我约束条款，不对外分发。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 指导书 · 企业业务场景中的智能效率落地</title>
+<style>
+  :root{
+    --bg:#f4f9fb; --ink:#0f2e3d; --sub:#4a6b7a; --line:#d9e7ee;
+    --teal:#0f9d8f; --blue:#1a7fd6; --cyan:#22c1c3; --deep:#0b5566;
+    --card:#ffffff; --soft:#eef7f8; --warn:#e8720c; --purple:#6a5cd6;
+    --shadow:0 6px 22px rgba(15,85,102,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#eef7fa 0%,#f6fbfc 30%,#ffffff 100%);
+    color:var(--ink);line-height:1.75;padding:0 0 60px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 18px}
+  header{background:linear-gradient(135deg,#0b5566 0%,#0f9d8f 55%,#22c1c3 100%);
+    color:#fff;padding:46px 0 40px;text-align:center;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 40%),
+               radial-gradient(circle at 15% 80%,rgba(255,255,255,.12),transparent 40%)}
+  header .wrap{position:relative;z-index:2}
+  header .tag{display:inline-block;background:rgba(255,255,255,.16);
+    padding:5px 14px;border-radius:20px;font-size:13px;letter-spacing:1px;margin-bottom:16px}
+  header h1{font-size:26px;font-weight:800;letter-spacing:.5px;margin-bottom:12px}
+  header p{font-size:15px;opacity:.94;max-width:680px;margin:0 auto}
+  section{margin-top:34px}
+  .kicker{color:var(--teal);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  h2{font-size:21px;margin:6px 0 14px;display:flex;align-items:center;gap:10px}
+  h2 .n{background:linear-gradient(135deg,var(--teal),var(--cyan));color:#fff;
+    width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;
+    justify-content:center;font-size:15px;flex:0 0 auto;box-shadow:var(--shadow)}
+  h3{font-size:17px;margin:20px 0 8px;color:var(--deep)}
+  p{margin:10px 0;color:var(--ink)}
+  .lead{color:var(--sub);font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px;box-shadow:var(--shadow);margin:16px 0}
+  .callout{background:linear-gradient(135deg,#eafaf6,#eaf4fd);border-left:4px solid var(--teal);
+    border-radius:10px;padding:14px 18px;margin:14px 0;font-size:15px}
+  .callout b{color:var(--deep)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;background:#fff;
+    border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:linear-gradient(135deg,#0b5566,#0f7e73);color:#fff;font-weight:600;font-size:13px}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:#fafcfd}
+  .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600}
+  .p-teal{background:#e2f7f2;color:#0b7a6f}
+  .p-blue{background:#e5f1fb;color:#1567b3}
+  .p-warn{background:#fdeede;color:#c25f0a}
+  .p-purple{background:#eeeafb;color:#5a4bc4}
+  /* 象限图 */
+  .quad{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:560px;margin:18px auto;
+    border:2px solid var(--deep);border-radius:14px;overflow:hidden;position:relative;background:#fff}
+  .quad .cell{padding:18px 16px;min-height:120px;border:1px solid var(--line)}
+  .quad .cell h4{font-size:15px;margin-bottom:6px}
+  .quad .cell p{font-size:12.5px;color:var(--sub);margin:4px 0}
+  .q1{background:linear-gradient(135deg,#e9f9f2,#f4fffb)}
+  .q2{background:linear-gradient(135deg,#e9f2fc,#f4faff)}
+  .q3{background:linear-gradient(135deg,#fdf3e7,#fff9f2)}
+  .q4{background:linear-gradient(135deg,#f0edfb,#f8f6ff)}
+  .axis-x,.axis-y{text-align:center;font-size:12px;color:var(--deep);font-weight:700;
+    background:var(--soft);padding:6px}
+  .center-badge{grid-column:1/3;text-align:center;background:linear-gradient(135deg,#0b5566,#0f9d8f);
+    color:#fff;font-weight:700;font-size:13px;padding:8px;letter-spacing:1px}
+  /* 流程SVG容器 */
+  .svgbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;
+    box-shadow:var(--shadow);overflow-x:auto}
+  /* 案例卡 */
+  .case{border-left:4px solid var(--cyan);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:14px 18px;margin:12px 0}
+  .case .who{font-weight:800;color:var(--deep);font-size:15px}
+  .case .metric{display:inline-block;background:#fff;border:1px dashed var(--teal);
+    color:#0b7a6f;font-weight:700;padding:3px 10px;border-radius:8px;font-size:13px;margin:4px 6px 4px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .mini h4{font-size:15px;color:var(--deep);margin-bottom:6px}
+  .mini p{font-size:13.5px;color:var(--sub)}
+  .step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+  .step .dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(135deg,var(--teal),var(--cyan));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:40px;padding-top:20px;
+    border-top:1px dashed var(--line)}
+  .quote{font-style:italic;color:var(--deep);border-left:3px solid var(--cyan);
+    padding-left:12px;margin:12px 0;font-size:14.5px}
+  @media(max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    header h1{font-size:21px}
+    .quad{max-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">FDE 团队交付指导书 · 增补章节</span>
+    <h1>从“能跑”到“跑得快”：智能效率在企业场景中的落地</h1>
+    <p>把“智能效率 = AI普惠”这一命题，落到 FDE 交付现场——用真实业务场景讲清我们在做什么、怎么算账、如何规模化。</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <span class="kicker">Chapter · 企业业务场景</span>
+    <h2><span class="n">0</span>为什么要把这篇写进指导书</h2>
+    <p class="lead">我们此前的“四维价值罗盘”回答的是<b>怎么给客户算账</b>；而企业 AI 落地的最新实践回答的是<b>怎么在现场把账做出来</b>。两者是同一命题的一体两面：罗盘是标尺，现场落地是动作。这一章把它们焊在一起，成为 FDE 交付的“标准动作 + 标准话术 + 标准账本”。</p>
+    <div class="callout">
+      <b>核心判断：</b>今天企业拥抱 AI，既在找“更好的面粉”（更强的模型），也在研究“怎么把面包做得更好”（更强的工程化交付）。<b>FDE 的价值，就落在“做面包”这一段</b>——把模型能力，转成客户看得见的单任务成本、回本周期和人均产出。
+    </div>
+  </section>
+
+  <section>
+    <span class="kicker">The Shift</span>
+    <h2><span class="n">1</span>企业用 AI 的范式变了：从“调模型”到“跑 Agent”</h2>
+    <p>过去交付一个 AI 功能，本质是“把 prompt 调好、接个 API”。现在企业要的是 <b>Agent 能在真实业务里自己跑起来</b>。这对 FDE 的交付内容提出了三个新要求，也是我们指导书必须新增的能力项：</p>
+    <table>
+      <tr><th>新要求</th><th>客户真正的诉求</th><th>FDE 交付动作</th></tr>
+      <tr>
+        <td><span class="pill p-teal">隔离环境</span></td>
+        <td>每个任务要独立沙箱，不能互相串数据、串状态</td>
+        <td>为每类任务配云沙箱 / 容器，任务结束释放算力，但<b>状态不丢</b></td>
+      </tr>
+      <tr>
+        <td><span class="pill p-blue">状态延续</span></td>
+        <td>会话到哪、处理过哪些文件、产出过什么，都要留痕</td>
+        <td>落一套“任务记忆”机制：上下文、中间产物、结果可回溯</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-purple">知识供给</span></td>
+        <td>散落在各系统的业务知识，要能被 Agent 理解、调用、沉淀</td>
+        <td>用知识引擎把多源数据整理成 Agent 可调用的“组织上下文”</td>
+      </tr>
+    </table>
+    <p class="quote">“任务结束，算力可以释放，但工作不能失忆。”——这句话应当刻进每个 FDE 的交付清单。</p>
+  </section>
+
+  <section>
+    <span class="kicker">Framework</span>
+    <h2><span class="n">2</span>把“智能效率”放进象限：FDE 交付的四象限罗盘</h2>
+    <p class="lead">这是我们四维评价体系的可视化。横轴看“算力/知识供给是否到位”，纵轴看“业务结果是否兑现”。FDE 的每一次交付，都要能在图上标出客户当前的位置，并规划下一步往哪走。</p>
+
+    <div class="quad">
+      <div class="axis-x" style="grid-column:1/3">算力与知识供给（能否跑稳）→</div>
+      <div class="cell q2">
+        <h4>② 运营效率 · 跑得快</h4>
+        <p>流程耗时压缩率、人力释放率、一次通过率</p>
+        <p><span class="pill p-blue">业务侧</span> 已经在用，但没跑进主流程</p>
+      </div>
+      <div class="cell q1">
+        <h4>① 经济效率 · 跑得赚</h4>
+        <p>单任务成本、ROI、回本周期</p>
+        <p><span class="pill p-teal">理想区</span> 供给稳、结果兑现，AI 成生产力</p>
+      </div>
+      <div class="center-badge">智能生产力 = FDE 交付目标</div>
+      <div class="cell q3">
+        <h4>③ 质量与可信 · 跑得稳</h4>
+        <p>准确率/幻觉率、合规风险、可用率</p>
+        <p><span class="pill p-warn">起步区</span> 有算力没知识，先保准确</p>
+      </div>
+      <div class="cell q4">
+        <h4>④ 普惠渗透 · 跑得广</h4>
+        <p>DAA、场景覆盖率、员工驾驭度</p>
+        <p><span class="pill p-purple">扩散区</span> 从单点到全员、从试点到规模化</p>
+      </div>
+      <div class="axis-y" style="grid-column:1/3;writing-mode:horizontal-tb">↑ 业务结果兑现度（能否跑出钱）</div>
+    </div>
+    <p class="lead" style="text-align:center">交付路线：③ 起步（保准确）→ ② 提速（进主流程）→ ① 兑现（算清账）→ ④ 扩散（规模化普惠）。</p>
+  </section>
+
+  <section>
+    <span class="kicker">Cases</span>
+    <h2><span class="n">3</span>三个真实场景：智能效率怎么被“跑出来”</h2>
+    <p class="lead">下面三个案例，分别对应制造业研发、制造维保、消费品排产。它们不是“模型多强”的故事，而是 <b>FDE + 客户成功团队如何把 Agent 塞进现有业务流</b>的故事——这正是我们能复用到自己客户身上的。</p>
+
+    <div class="case">
+      <div class="who">🏭 比亚迪 · 研发提效（对应象限②运营效率 → ①经济效率）</div>
+      <p>引入 AI 编程工具后，FDE 与客户成功团队协助<b>优化整个 SDLC 流程</b>，而非只给开发者一个补全插件。关键动作：把编码、评审、测试、缺陷修复串成 Agent 可接管的链路。</p>
+      <span class="metric">开发任务平均交付周期 ↓ 近 30%</span>
+      <p class="lead"><b>对我们的启发：</b>客户买的不是“更强的代码模型”，而是“更短的交付周期”。交付话术要落在“每两周多交付几个需求 = 多赚/省多少人力”。</p>
+    </div>
+
+    <div class="case">
+      <div class="who">🚜 徐工 · 制造维保（对应象限③质量可信 → ④普惠渗透）</div>
+      <p>过去一条维保视频从脚本到成片要跨团队、周期长。改造后：Agent 辅助生成脚本与素材，把“知识（维保手册）+ 生成（视频）+ 人工审核”跑成标准流水线。</p>
+      <span class="metric">单条视频制作周期 → 约 1 周</span>
+      <span class="metric">单条成本 ≈ 3 万元 → 约 5000 元</span>
+      <p class="lead"><b>对我们的启发：</b>“降本 6 倍”是把单任务成本打下来的教科书案例。对内容/文档/物料类客户，直接套用“单条成本”话术最杀伤。</p>
+    </div>
+
+    <div class="case">
+      <div class="who">🥛 飞鹤 · 生产排产（对应象限②运营效率，进主流程）</div>
+      <p>排产原本靠经验、耗时长、难应对插单。Agent 结合业务规则与实时数据做排程，分钟级出方案，人只做最终拍板。</p>
+      <span class="metric">排产耗时 3 小时 → 分钟级</span>
+      <p class="lead"><b>对我们的启发：</b>制造/零售客户最吃“从 N 小时到 N 分钟”的对比。这就是“流程耗时压缩率”最好的销售素材。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="kicker">Playbook</span>
+    <h2><span class="n">4</span>FDE 交付标准动作：五步闭环</h2>
+    <p class="lead">把上面的认知和案例，固化成团队可复制的动作。这五步就是我们指导书里“接到一个客户后怎么干”的 SOP。</p>
+    <div class="card">
+      <div class="step"><div class="dot">1</div><div><b>效率体检</b>：用四维罗盘给客户当前痛点场景算“单任务成本 / 耗时压缩率”，先让老板看见账。</div></div>
+      <div class="step"><div class="dot">2</div><div><b>沙盘推演</b>：不卖“大模型”，卖“客服/排产/研发/内容套餐”，给标准 ROI 与回本周期。</div></div>
+      <div class="step"><div class="dot">3</div><div><b>跑通沙箱</b>：为任务配隔离环境 + 状态延续 + 知识供给（对齐第 1 节三要求），先保准确。</div></div>
+      <div class="step"><div class="dot">4</div><div><b>塞进主流程</b>：把 Agent 接进客户现有 SDLC / 排产 / 内容管线，人只做把关，跑出提速。</div></div>
+      <div class="step"><div class="dot">5</div><div><b>价值对账单</b>：每月出《智能效率价值报告》——完成任务数、省下工时、避免差错、多赚利润，作为续费依据。</div></div>
+    </div>
+
+    <div class="svgbox">
+      <svg viewBox="0 0 760 150" width="100%" height="150" role="img" aria-label="FDE五步闭环流程图">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0f9d8f"/><stop offset="1" stop-color="#22c1c3"/>
+          </linearGradient>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#0b5566"/>
+          </marker>
+        </defs>
+        <!-- 节点 -->
+        <g font-family="sans-serif" font-size="12" text-anchor="middle">
+          <g>
+            <rect x="10" y="55" width="120" height="44" rx="10" fill="url(#g1)"/>
+            <text x="70" y="74" fill="#fff" font-weight="700">① 效率体检</text>
+            <text x="70" y="89" fill="#eafffb" font-size="10">算清单任务成本</text>
+          </g>
+          <g>
+            <rect x="150" y="55" width="120" height="44" rx="10" fill="url(#g1)"/>
+            <text x="210" y="74" fill="#fff" font-weight="700">② 沙盘推演</text>
+            <text x="210" y="89" fill="#eafffb" font-size="10">给ROI与回本</text>
+          </g>
+          <g>
+            <rect x="290" y="55" width="120" height="44" rx="10" fill="url(#g1)"/>
+            <text x="350" y="74" fill="#fff" font-weight="700">③ 跑通沙箱</text>
+            <text x="350" y="89" fill="#eafffb" font-size="10">隔离+记忆+知识</text>
+          </g>
+          <g>
+            <rect x="430" y="55" width="120" height="44" rx="10" fill="url(#g1)"/>
+            <text x="490" y="74" fill="#fff" font-weight="700">④ 进主流程</text>
+            <text x="490" y="89" fill="#eafffb" font-size="10">Agent接管链路</text>
+          </g>
+          <g>
+            <rect x="570" y="55" width="120" height="44" rx="10" fill="url(#g1)"/>
+            <text x="630" y="74" fill="#fff" font-weight="700">⑤ 价值对账</text>
+            <text x="630" y="89" fill="#eafffb" font-size="10">月度价值报告</text>
+          </g>
+          <!-- 箭头 -->
+          <line x1="130" y1="77" x2="148" y2="77" stroke="#0b5566" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="270" y1="77" x2="288" y2="77" stroke="#0b5566" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="410" y1="77" x2="428" y2="77" stroke="#0b5566" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="550" y1="77" x2="568" y2="77" stroke="#0b5566" stroke-width="1.6" marker-end="url(#ar)"/>
+          <!-- 回流闭环 -->
+          <path d="M630,99 C630,135 70,135 70,101" fill="none" stroke="#0f9d8f" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+          <text x="350" y="128" fill="#0b7a6f" font-size="10.5">价值报告回流 → 反哺下一轮体检与推演（持续闭环）</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <span class="kicker">Takeaways</span>
+    <h2><span class="n">5</span>写进指导书的四条“铁律”</h2>
+    <div class="grid2">
+      <div class="mini"><h4>① 不卖模型，卖结果</h4><p>客户不为 Token 买单，只为“周期缩短 30%”“单条成本降 6 倍”“排产从小时到分钟”买单。</p></div>
+      <div class="mini"><h4>② 先保准确，再谈提速</h4><p>没过质量可信象限，就别急着扩散。幻觉和合规是中小企业不敢用 AI 的头号心魔。</p></div>
+      <div class="mini"><h4>③ 状态不能失忆</h4><p>隔离沙箱 + 任务记忆 + 知识供给，是 Agent 能进主流程的三大前提，缺一不可。</p></div>
+      <div class="mini"><h4>④ 用对账单续费</h4><p>月度《智能效率价值报告》既是交付物，也是续费理由，更是“智能效率=普惠”最直观的教材。</p></div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <b>结语：</b>真正的智能效率，是让一家中小制造企业、一家零售门店、一位设计师、一位普通职员，都能以合理成本拿到高质量、可信赖的智能服务。FDE 的使命，就是把这句话，翻译成客户账本上那一行行省下的钱、多出的产出。
+    </div>
+  </section>
+
+  <footer>
+    FDE 团队交付指导书 · 增补章节 ｜ 主题：智能效率在企业业务场景中的落地<br>
+    整合自“四维价值罗盘 + 企业 Agent 落地实践”，供内部沉淀与对外沟通使用
+  </footer>
+
+</div>
+</body>
+</html>

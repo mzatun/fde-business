@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能体企业时代的理念迭代与错位突围 · FDE 业务 2027 发展规划深度研究报告（v2.0）</title>
+<style>
+
+:root{
+  --bg:#F4F8FB;
+  --surface:#FFFFFF;
+  --surface-soft:#F8FBFD;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --muted:#64748B;
+  --line:#E2ECF4;
+  --line-strong:#CBD8E6;
+  --tech:#0284C7;
+  --tech-mid:#0EA5E9;
+  --tech-light:#E0F2FE;
+  --tech-deep:#0369A1;
+  --mint:#0D9488;
+  --mint-mid:#10B981;
+  --mint-light:#CCFBF1;
+  --amber:#D97706;
+  --amber-light:#FEF3C7;
+  --rose:#E11D48;
+  --rose-light:#FFE4E6;
+  --indigo:#4F46E5;
+  --indigo-light:#E0E7FF;
+  --sidebar-w:282px;
+  --topbar-h:54px;
+  --radius:12px;
+  --shadow:0 2px 14px rgba(15,23,42,.045);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.84;
+  -webkit-font-smoothing:antialiased;
+}
+body.compact{font-size:14px;line-height:1.68}
+body.compact section.chapter{padding:24px 28px;margin-bottom:18px}
+
+/* 顶部阅读进度条 */
+.progress-track{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:200;pointer-events:none}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--tech),var(--mint));transition:width .1s linear}
+
+/* 顶部工具栏 */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:120;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-pill{
+  display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.8px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-dot{
+  width:9px;height:9px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--tech),var(--mint));
+  box-shadow:0 0 0 3px var(--tech-light);
+}
+.ver-chip{
+  font-size:11px;font-weight:700;color:var(--mint);background:var(--mint-light);
+  padding:2px 8px;border-radius:999px;flex:none;
+}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
+.btn{
+  appearance:none;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:all .16s ease;font-family:inherit;
+}
+.btn:hover{border-color:var(--tech);color:var(--tech);background:var(--surface-soft)}
+.btn.active{background:var(--tech-light);border-color:var(--tech);color:var(--tech-deep)}
+.btn.primary{background:linear-gradient(135deg,var(--tech),var(--mint));color:#fff;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+
+/* 主体布局：左可收放菜单 + 右内容 */
+.layout{display:flex;padding-top:var(--topbar-h);min-height:100vh}
+.sidebar{
+  position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:110;
+  transition:transform .24s cubic-bezier(.4,0,.2,1);
+}
+body.sidebar-collapsed .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+.sidebar-head{
+  padding:15px 16px 11px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sidebar-head .stitle{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.icon-btn{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface-soft);
+  color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all .15s;
+}
+.icon-btn:hover{border-color:var(--tech);color:var(--tech);background:var(--tech-light)}
+.toc-scroll{flex:1;overflow-y:auto;padding:10px 10px 24px}
+.toc-scroll::-webkit-scrollbar{width:5px}
+.toc-scroll::-webkit-scrollbar-thumb{background:#CBD8E6;border-radius:3px}
+.toc-group{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#94A3B8;padding:10px 10px 4px}
+.toc-link{
+  display:flex;align-items:flex-start;gap:8px;padding:6.5px 10px;border-radius:8px;
+  text-decoration:none;color:var(--ink-2);font-size:12.6px;line-height:1.45;
+  border-left:2.5px solid transparent;margin-bottom:2px;transition:all .15s;
+}
+.toc-link .idx{
+  font-size:11px;font-weight:700;color:var(--tech);flex:none;width:22px;padding-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+.toc-link:hover{background:var(--bg);color:var(--ink)}
+.toc-link.active{
+  background:linear-gradient(90deg,var(--tech-light),rgba(204,251,241,.38));
+  color:var(--tech-deep);font-weight:700;border-left-color:var(--tech);
+}
+.sidebar-foot{
+  padding:12px 16px;border-top:1px solid var(--line);background:var(--surface-soft);
+  font-size:11.5px;color:var(--muted);line-height:1.65;
+}
+.sidebar-foot b{color:var(--ink-2)}
+.backdrop{
+  display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(15,23,42,.32);
+  z-index:105;backdrop-filter:blur(2px);
+}
+body.mobile-nav-open .backdrop{display:block}
+
+/* 内容区 */
+.main{
+  flex:1;min-width:0;margin-left:var(--sidebar-w);
+  transition:margin-left .24s cubic-bezier(.4,0,.2,1);
+  padding:28px 28px 84px;
+}
+body.sidebar-collapsed .main{margin-left:0}
+.container{max-width:980px;margin:0 auto}
+
+/* 封面英雄卡 */
+.hero{
+  background:linear-gradient(135deg,#FFFFFF 0%,#F0F9FF 55%,#ECFDF5 100%);
+  border:1px solid var(--line);border-radius:16px;padding:36px 40px 30px;
+  box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;top:-60px;right:-60px;width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.14) 0%,rgba(13,148,136,.05) 55%,transparent 70%);
+  pointer-events:none;
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;
+  letter-spacing:.14em;color:var(--tech-deep);background:rgba(2,132,199,.1);
+  padding:4px 12px;border-radius:999px;margin-bottom:14px;
+}
+.hero h1{
+  font-size:29px;line-height:1.34;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+  margin-bottom:12px;
+}
+.hero .subtitle{
+  font-size:15.2px;color:var(--ink-2);max-width:840px;margin-bottom:20px;line-height:1.8;
+}
+.meta-strip{
+  display:flex;flex-wrap:wrap;gap:8px 22px;padding-top:15px;border-top:1px solid rgba(2,132,199,.15);
+  font-size:12.5px;color:var(--muted);
+}
+.meta-strip b{color:var(--ink);font-weight:600}
+
+/* KPI 网格 */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 4px}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:15px 15px 13px;box-shadow:0 1px 6px rgba(15,23,42,.03);
+}
+.kpi-card .k-val{
+  font-size:23px;font-weight:800;line-height:1.2;color:var(--tech-deep);
+  font-variant-numeric:tabular-nums;
+}
+.kpi-card.mint .k-val{color:var(--mint)}
+.kpi-card.amber .k-val{color:var(--amber)}
+.kpi-card.rose .k-val{color:var(--rose)}
+.kpi-card .k-label{font-size:12.5px;font-weight:700;color:var(--ink);margin-top:6px}
+.kpi-card .k-sub{font-size:11.4px;color:var(--muted);margin-top:3px;line-height:1.45}
+
+/* 章节卡片 */
+section.chapter{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:32px 36px;margin-bottom:22px;box-shadow:var(--shadow);
+  scroll-margin-top:calc(var(--topbar-h) + 16px);
+}
+.ch-head{
+  display:flex;align-items:baseline;gap:12px;padding-bottom:14px;
+  border-bottom:1.5px solid var(--line);margin-bottom:18px;
+}
+.ch-num{
+  font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;
+  background:linear-gradient(135deg,var(--tech),var(--mint));
+  padding:3px 10px;border-radius:6px;flex:none;
+}
+.ch-head h2{font-size:20px;line-height:1.38;font-weight:800;color:var(--ink)}
+h3{
+  font-size:16px;font-weight:700;color:var(--ink);margin:24px 0 10px;
+  padding-left:11px;border-left:3.5px solid var(--tech);line-height:1.45;
+}
+h3.mint{border-left-color:var(--mint)}
+h3.amber{border-left-color:var(--amber)}
+h3.rose{border-left-color:var(--rose)}
+p{margin:10px 0;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:700}
+ul,ol{margin:10px 0 12px 4px;padding-left:20px;color:var(--ink-2)}
+li{margin:6px 0}
+li::marker{color:var(--tech);font-weight:700}
+
+/* 高亮框 */
+.callout{
+  border:1px solid var(--line);border-left:4px solid var(--tech);
+  background:var(--surface-soft);border-radius:0 10px 10px 0;
+  padding:15px 18px;margin:16px 0;
+}
+.callout.mint{border-left-color:var(--mint);background:#F0FDFA}
+.callout.amber{border-left-color:var(--amber);background:#FFFBEB}
+.callout.rose{border-left-color:var(--rose);background:#FFF1F2}
+.callout .c-tag{
+  font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--tech-deep);
+  margin-bottom:5px;display:block;
+}
+.callout.mint .c-tag{color:var(--mint)}
+.callout.amber .c-tag{color:var(--amber)}
+.callout.rose .c-tag{color:var(--rose)}
+.callout p:last-child{margin-bottom:0}
+
+/* 章节小结判词 */
+.verdict-bar{
+  margin-top:22px;padding:14px 18px;border-radius:10px;
+  background:linear-gradient(135deg,#0F172A,#1E3A5F);color:#F8FAFC;
+  border-left:4px solid var(--mint-mid);font-size:14.2px;line-height:1.72;
+}
+.verdict-bar b{color:#7DD3FC}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13.4px;min-width:580px}
+th{
+  background:#F1F7FB;color:var(--ink);font-weight:700;text-align:left;
+  padding:10px 12px;border-bottom:1.5px solid var(--line-strong);white-space:nowrap;
+}
+td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;line-height:1.64}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFDFE}
+.num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 徽章 */
+.badge{
+  display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  white-space:nowrap;vertical-align:1px;
+}
+.b-v1{background:var(--mint-light);color:#0F766E}
+.b-v2{background:var(--tech-light);color:var(--tech-deep)}
+.b-v3{background:var(--amber-light);color:#B45309}
+.b-risk{background:var(--rose-light);color:#BE123C}
+.b-ind{background:var(--indigo-light);color:#3730A3}
+
+/* 图表容器 */
+.fig-card{
+  background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px 14px;margin:20px 0;
+}
+.fig-title{
+  font-size:13.8px;font-weight:700;color:var(--ink);margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.fig-title span.ftag{
+  font-size:11px;font-weight:700;color:var(--tech-deep);background:var(--tech-light);
+  padding:2px 8px;border-radius:6px;
+}
+.fig-card svg{width:100%;height:auto;display:block;border-radius:8px;background:#FFFFFF;border:1px solid #EAF1F7}
+.fig-cap{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.6}
+
+/* 卡片网格 */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.mini-card{
+  background:var(--surface-soft);border:1px solid var(--line);border-radius:11px;
+  padding:15px 16px;
+}
+.mini-card.top-tech{border-top:3px solid var(--tech)}
+.mini-card.top-mint{border-top:3px solid var(--mint)}
+.mini-card.top-amber{border-top:3px solid var(--amber)}
+.mini-card.top-rose{border-top:3px solid var(--rose)}
+.mini-card h4{font-size:14.2px;font-weight:700;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mini-card p{font-size:13.2px;margin:5px 0;line-height:1.64}
+.mini-card ul{margin:6px 0 0;padding-left:16px;font-size:13px}
+.mini-card li{margin:4px 0}
+
+/* 交互式筛选条 */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.filter-btn{
+  appearance:none;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;
+  cursor:pointer;transition:all .15s;font-family:inherit;
+}
+.filter-btn:hover{border-color:var(--tech);color:var(--tech)}
+.filter-btn.active{
+  background:linear-gradient(135deg,var(--tech),var(--mint));color:#fff;border-color:transparent;
+}
+.rm-card{
+  border:1px solid var(--line);border-left:4px solid var(--tech);border-radius:10px;
+  padding:15px 18px;margin-bottom:12px;background:var(--surface-soft);
+}
+.rm-card[data-q="Q2"]{border-left-color:var(--mint)}
+.rm-card[data-q="Q3"]{border-left-color:var(--amber)}
+.rm-card[data-q="Q4"]{border-left-color:var(--indigo)}
+.rm-card.hidden{display:none}
+.rm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rm-head .qtag{font-size:12px;font-weight:800;color:var(--tech-deep);background:var(--tech-light);padding:2px 9px;border-radius:6px}
+.rm-card[data-q="Q2"] .qtag{color:#0F766E;background:var(--mint-light)}
+.rm-card[data-q="Q3"] .qtag{color:#B45309;background:var(--amber-light)}
+.rm-card[data-q="Q4"] .qtag{color:#3730A3;background:var(--indigo-light)}
+.rm-head h4{font-size:15px;font-weight:700;color:var(--ink)}
+
+/* 客户分型面板 */
+.seg-panel{
+  border:1px solid var(--line);border-radius:11px;padding:18px 20px;background:var(--surface-soft);
+  margin-top:10px;display:none;
+}
+.seg-panel.active{display:block}
+.seg-meta{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12.8px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line-strong)}
+.seg-meta b{color:var(--ink)}
+
+/* 底部页脚 */
+.doc-footer{
+  margin-top:26px;padding:20px 24px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);line-height:1.75;
+}
+.doc-footer b{color:var(--ink)}
+
+/* 响应式 */
+@media(max-width:960px){
+  .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.mobile-nav-open .sidebar{transform:translateX(0);box-shadow:6px 0 24px rgba(15,23,42,.14)}
+  .main{margin-left:0;padding:20px 16px 64px}
+  .hero{padding:26px 22px}
+  .hero h1{font-size:23px}
+  section.chapter{padding:24px 20px}
+  .kpi-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+
+/* 打印样式 */
+@media print{
+  .topbar,.sidebar,.backdrop,.progress-track,.filter-bar{display:none!important}
+  .main{margin-left:0!important;padding:0!important}
+  body{background:#fff;font-size:11.5pt;line-height:1.6}
+  .hero,section.chapter,.fig-card,.rm-card,.seg-panel{
+    box-shadow:none!important;border:1px solid #CBD8E6!important;break-inside:avoid;
+  }
+  .rm-card.hidden{display:block!important}
+  .seg-panel{display:block!important;margin-bottom:10px}
+}
+
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- 顶部工具栏 -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="btn" id="toggleSidebarBtn" type="button" aria-label="展开或收起目录">☰ 收起目录</button>
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>FDE 业务 2027 发展规划 · 智能体企业时代深度研究</span>
+      <span class="ver-chip">v2.0 深度增补版</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" id="compactBtn" type="button">紧凑阅读</button>
+    <button class="btn primary" id="printBtn" type="button">打印 / 导出 PDF</button>
+  </div>
+</header>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="layout">
+  <!-- 左侧可收放菜单栏 -->
+  <aside class="sidebar" id="sidebar" aria-label="报告章节导航">
+    <div class="sidebar-head">
+      <span class="stitle">研究目录 · 2027 v2.0</span>
+      <button class="icon-btn" id="closeSidebarBtn" type="button" title="收起侧栏">«</button>
+    </div>
+    <nav class="toc-scroll" id="tocNav">
+      <div class="toc-group">总览</div>
+      <a class="toc-link active" href="#sec-00"><span class="idx">00</span>核心总判断与关键基线</a>
+
+      <div class="toc-group">外部冲击与格局重塑</div>
+      <a class="toc-link" href="#sec-01"><span class="idx">01</span>2027 智能体元年与现实裂谷</a>
+      <a class="toc-link" href="#sec-02"><span class="idx">02</span>大厂 0–80 与县域双甲方主场</a>
+
+      <div class="toc-group">理念深度迭代</div>
+      <a class="toc-link" href="#sec-03"><span class="idx">03</span>产出乘数、双轨判据与单向阀</a>
+      <a class="toc-link" href="#sec-04"><span class="idx">04</span>本体 + Harness 与沙箱记忆</a>
+      <a class="toc-link" href="#sec-05"><span class="idx">05</span>四维价值罗盘与月度对账单</a>
+
+      <div class="toc-group">内部核对与商业重构</div>
+      <a class="toc-link" href="#sec-06"><span class="idx">06</span>资产体检与 FDE×ITBP 双线模型</a>
+      <a class="toc-link" href="#sec-07"><span class="idx">07</span>2027 四大产品与 v4.0 五处修订</a>
+
+      <div class="toc-group">路线图、组织与风控</div>
+      <a class="toc-link" href="#sec-08"><span class="idx">08</span>四季度攻坚、规则与高校护城河</a>
+
+      <div class="toc-group">附注</div>
+      <a class="toc-link" href="#sec-app"><span class="idx">附</span>信源口径、待核清单与文档索引</a>
+    </nav>
+    <div class="sidebar-foot">
+      <b>编制</b>：钟广锐（嘉应学院地理信息科学系·双师型教师）<br>
+      <b>基线</b>：FDE v3.0/v3.1 + 11月调研 + ITBP/罗盘底稿<br>
+      <b>截点</b>：2026-12-17 · 内部战略增补稿
+    </div>
+  </aside>
+
+  <!-- 右侧正文区 -->
+  <main class="main">
+    <div class="container">
+
+      <!-- 00 封面与核心总判断 -->
+      <section class="hero" id="sec-00">
+        <div class="kicker">FDE 2027 STRATEGIC RESEARCH · v2.0 DEEP EDITION</div>
+        <h1>从“单点工具交付”转向“双轨语义治理 × 能力交接”</h1>
+        <p class="subtitle">2026 年 12 月中旬，太平洋两岸同步敲响“智能体企业”时代发令枪；而 2026 年 11 月的行业与县域一线调研却显示，多数企业仍卡在“平台建起来、智能体上千、进关键流程的极少”的裂谷中。本增补版把 OpenAI 与火山引擎最新披露、现有 FDE v3.0/v3.1 资产、双轨判据、Harness 工程、四维价值罗盘与 FDE×ITBP 双线模型完整咬合，回答 2027 年我们的理念如何迭代、钱怎么算、账怎么收、仗怎么打。</p>
+        <div class="meta-strip">
+          <span><b>编制</b>：钟广锐（GIS/遥感高校副教授 × 软件架构师）</span>
+          <span><b>外部锚点</b>：国发〔2025〕11号 / 2026 FORCE / OpenAI 2026-12-15</span>
+          <span><b>内部底稿</b>：FDE 指导书 5 份 + 深度调研/价值罗盘/ITBP 分析 5 份</span>
+          <span><b>性质</b>：内部战略规划，不对外直接报价</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="k-val">76%</div>
+            <div class="k-label">企业智能体 Token 占比</div>
+            <div class="k-sub">OpenAI 2026.11 实测（一年前仅 3%，制造业达 82%）<span class="badge b-v1">V1</span></div>
+          </div>
+          <div class="kpi-card mint">
+            <div class="k-val">8.1×</div>
+            <div class="k-label">前沿与典型企业分化</div>
+            <div class="k-sub">人均 AI 输出较 2026.05 的 4.9× 再度拉大<span class="badge b-v1">V1</span></div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="k-val">~80%</div>
+            <div class="k-label">应走“代码轨”任务基准</div>
+            <div class="k-sub">精确规则由 AI 生成代码精确运行，约 20% 动态推理交模型<span class="badge b-v2">V2</span></div>
+          </div>
+          <div class="kpi-card rose">
+            <div class="k-val">0 / 0 / 0</div>
+            <div class="k-label">自有体系三大待补零项</div>
+            <div class="k-sub">合同级判卷、次单工时验证、年度维护/L3 成交均为 0<span class="badge b-v1">V1</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 第一章 -->
+      <section class="chapter" id="sec-01">
+        <div class="ch-head">
+          <span class="ch-num">01</span>
+          <h2>2027 进入智能体企业元年，但现场正面临“热模型、冷产线”的现实裂谷</h2>
+        </div>
+
+        <p>把政策硬指标、大厂 2026 年 12 月最新披露和行业一线调研放在同一张桌面上，才能看清 2027 年 FDE 面临的真实水温——一边是底座与头部企业的高速狂飙，另一边是腰部与县域企业的集体卡壳。</p>
+
+        <h3>1.1 政策与大厂同向加速：智能体从“可选项”变成“刚性考题”</h3>
+        <p>政策端已经划定时间表。2025 年 8 月国务院印发《关于深入实施“人工智能＋”行动的意见》（国发〔2025〕11 号），明确提出 <strong>2027 年新一代智能终端、智能体等应用普及率超过 70%、2030 年超过 90%</strong>，且文本排序明确把“融入战略规划、组织架构和业务流程”放在技术应用之前 <span class="badge b-v1">V1</span>。</p>
+        <p>产业端在 2026 年 12 月 15–16 日同步交卷。OpenAI 官方报告《AI 应用加速普及，企业间的差距也在不断扩大》披露：截至 2026 年 11 月，智能体产品（ChatGPT 工作、Codex、dot）已贡献企业总输出 Token 的 <strong>76%</strong>（半年前为 38%，一年前仅为 3%），其中金融保险为 62%、制造业高达 <strong>82%</strong>；前沿企业（前 10%）人均输出已达典型企业中位数的 <strong>8.1 倍</strong>（2026 年 5 月为 4.9 倍），若以 2025 年 9 月典型企业为 1× 基线，2026 年 11 月前沿企业已攀升至 <strong>19.9×</strong>，而典型企业仅停在 <strong>2.5×</strong> <span class="badge b-v1">V1</span>。同日，字节跳动在 2026 火山引擎 FORCE 原动力大会披露：<strong>豆包工作</strong>上线不到 4 个月日活突破 <strong>1200 万</strong>，<strong>飞书＋豆包工作</strong>企业客户合并 ARR 突破 <strong>65 亿元</strong>（注：系合并口径，非纯 AI 单品利润），飞书上活跃业务应用超 800 万个，团队级智能体<strong>“AI 同事”</strong>上线三个月已入驻 <strong>2000+ 家</strong>企业 <span class="badge b-v2">V2</span>。</p>
+
+        <h3>1.2 另一面的冰水：五家机构同向指向高失败率，现场呈“三层断层”</h3>
+        <p>大厂数据证明了上限，却不能掩盖企业落地的真实成功率。2026 年 11 月的深度调研交叉核对了五家国际研究机构口径：MIT NANDA（95% 生成式 AI 试点未产生可衡量损益影响，300 家样本）、RAND（约 80% 未交付预期业务价值，2400+ 项目）、Gartner（不到 30% PoC 进入生产；预测 2027 年超 40% 代理式 AI 项目将被取消；对 1303 家营收 5000 万美元以上组织调研显示仅 22% 实现跨业务单元规模化）、麦肯锡（近三分之二停留在试点阶段）、斯坦福（61% 经历重大失败）<span class="badge b-v2">V2</span>。五家机构样本与定义互不相同，不可取平均，但方向完全闭合：<strong>多数项目死在试点到生产的断层里</strong>。</p>
+        <p>国内一线复盘把现场拆成清晰的三层分布：外围层（知识库、客服、办公辅助）已经普及；中间层（排产、质检、财务稽核）主要依附在已有业务系统的功能点上做改造；核心价值链的规模化拉通依然稀缺——大量企业出现<strong>“平台建起来了、智能体建了上千个、真正进关键业务流程的屈指可数”</strong>的荒废现象 <span class="badge b-v2">V2</span>。</p>
+
+        <!-- SVG 1 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 1-1 · 2026 智能体企业分化曲线与失败根因四阶位次</span>
+            <span class="ftag">SVG 01 · 外部实证 × 根因诊断</span>
+          </div>
+          <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="智能体渗透加速与失败根因位次对比图">
+            <rect width="880" height="330" fill="#FFFFFF"/>
+            <!-- 左半区：OpenAI 分化 -->
+            <rect x="16" y="16" width="416" height="298" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="34" y="42" font-size="13" font-weight="700" fill="#0F172A">A. 智能体输出占比与前沿/典型分化（OpenAI 2026.12）</text>
+            <!-- 上部条形：76% -->
+            <text x="34" y="72" font-size="11.5" fill="#475569">2025.11</text>
+            <rect x="96" y="60" width="12" height="16" rx="3" fill="#94A3B8"/>
+            <text x="115" y="72" font-size="11.5" font-weight="700" fill="#475569">3%（全为 Codex）</text>
+
+            <text x="34" y="98" font-size="11.5" fill="#475569">2026.05</text>
+            <rect x="96" y="86" width="114" height="16" rx="3" fill="#38BDF8"/>
+            <text x="218" y="98" font-size="11.5" font-weight="700" fill="#0369A1">38%</text>
+
+            <text x="34" y="124" font-size="11.5" font-weight="700" fill="#0F172A">2026.11</text>
+            <rect x="96" y="112" width="228" height="16" rx="3" fill="#0284C7"/>
+            <text x="332" y="124" font-size="12" font-weight="800" fill="#0284C7">76%（制造业 82%）</text>
+
+            <line x1="34" y1="146" x2="414" y2="146" stroke="#E2ECF4" stroke-dasharray="4 4"/>
+            <!-- 下部：19.9x vs 2.5x -->
+            <text x="34" y="168" font-size="12" font-weight="700" fill="#0F172A">人均 AI 输出相对倍数（2025.09 典型企业 = 1×）</text>
+            <text x="34" y="198" font-size="11.5" fill="#475569">典型企业</text>
+            <rect x="106" y="185" width="35" height="20" rx="4" fill="#CBD5E1"/>
+            <text x="148" y="200" font-size="12" font-weight="700" fill="#475569">2.5×</text>
+
+            <text x="34" y="232" font-size="11.5" font-weight="700" fill="#0D9488">前沿前10%</text>
+            <rect x="106" y="219" width="278" height="20" rx="4" fill="#0D9488"/>
+            <text x="390" y="234" font-size="12" font-weight="800" fill="#0D9488">19.9×</text>
+
+            <rect x="34" y="256" width="380" height="44" rx="7" fill="#E0F2FE"/>
+            <text x="48" y="274" font-size="11.5" font-weight="700" fill="#0369A1">核心分化：前沿对典型由 4.9× 扩至 8.1×</text>
+            <text x="48" y="291" font-size="11" fill="#334155">拉大差距的不是账号，是浏览器操控(7×)、插件(4×)、技能复用(3×)</text>
+
+            <!-- 右半区：失败根因排序 -->
+            <rect x="448" y="16" width="416" height="298" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="466" y="42" font-size="13" font-weight="700" fill="#0F172A">B. 企业 AI 失败根因位次（三份独立研究同序）</text>
+            <!-- 非技术域竖线 -->
+            <line x1="472" y1="62" x2="472" y2="216" stroke="#E11D48" stroke-width="3"/>
+            <text x="464" y="140" font-size="11" font-weight="700" fill="#E11D48" transform="rotate(-90 464 140)" text-anchor="middle">非技术决定成败</text>
+
+            <rect x="486" y="62" width="150" height="42" rx="6" fill="#0F172A"/>
+            <text x="498" y="80" font-size="10.5" fill="#7DD3FC" font-weight="700">位次 1</text>
+            <text x="498" y="96" font-size="13" fill="#FFFFFF" font-weight="700">组织准备不足</text>
+            <text x="646" y="87" font-size="11.5" fill="#334155">无需求确权人、无人担责</text>
+
+            <rect x="514" y="114" width="150" height="42" rx="6" fill="#0369A1"/>
+            <text x="526" y="132" font-size="10.5" fill="#BAE6FD" font-weight="700">位次 2</text>
+            <text x="526" y="148" font-size="13" fill="#FFFFFF" font-weight="700">数据就绪度不足</text>
+            <text x="674" y="139" font-size="11.5" fill="#334155">散脏无语义、规则在人脑</text>
+
+            <rect x="542" y="166" width="150" height="42" rx="6" fill="#0D9488"/>
+            <text x="554" y="184" font-size="10.5" fill="#CCFBF1" font-weight="700">位次 3</text>
+            <text x="554" y="200" font-size="13" fill="#FFFFFF" font-weight="700">部署与工程断层</text>
+            <text x="702" y="191" font-size="11.5" fill="#334155">Demo 到生产 80→99 鸿沟</text>
+
+            <rect x="570" y="218" width="150" height="42" rx="6" fill="#E2E8F0"/>
+            <text x="582" y="236" font-size="10.5" fill="#64748B" font-weight="700">位次 4</text>
+            <text x="582" y="252" font-size="13" fill="#334155" font-weight="700">模型 / 技术本身</text>
+            <text x="730" y="243" font-size="11.5" fill="#64748B">仅是入场券，非壁垒</text>
+
+            <rect x="466" y="270" width="380" height="30" rx="6" fill="#FFF1F2"/>
+            <text x="478" y="289" font-size="11" font-weight="700" fill="#BE123C">口径纪律：三来源样本切法不同，仅采信排序方向，不混用百分比。</text>
+          </svg>
+          <div class="fig-cap">数据来源：左侧引自 OpenAI 2026-12-15 官方报告（V1）；右侧引自《关于企业进行 AI 赋能和 AI 智能体应用开发的深度调研报告》表 2-1 对三份公开来源的排序交叉核对（V2）。</div>
+        </div>
+
+        <h3>1.3 反面警示：三个真实“关停时刻”暴露的三种死法</h3>
+        <p>规划必须把反证摆在台面上。2026 年公开报道与一线记录的三起典型失败（均属 C 级线索，细节待核，用于定位失效机理而非推算比例）精准对应上述三大非技术死因：</p>
+        <div class="grid-3">
+          <div class="mini-card top-rose">
+            <h4>50 万智能客服 · 7 天关停 <span class="badge b-risk">C 级线索</span></h4>
+            <p>某电商客服上线后日处理量从预期 2000 单跌至不足 50 单，一周内至少 17 次向用户编造格式逼真却不存在的退款单号——接口返回空结果后，系统未按精确规则上报“未查到”，而是交由模型自由生成。</p>
+            <p><strong>病灶</strong>：应走代码轨的确定性规则被错交模型轨，且无校验护栏。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>80 万 Agent · 6 个月停摆 <span class="badge b-risk">C 级线索</span></h4>
+            <p>40 万买模型 API 与 RAG 授权、30 万调优对接、10 万买算力向量库。验收时售前问参数混入旧型号、财务问报销混入两年制度、HR 问流程给出三部门版本——花 80 万买了一个会胡说的搜索框。</p>
+            <p><strong>病灶</strong>：钱全花在骨架，语义层与制度版本治理为零。</p>
+          </div>
+          <div class="mini-card top-tech">
+            <h4>3 万财税智能体 · 随平台归零 <span class="badge b-risk">C 级线索</span></h4>
+            <p>杭州某财税企业在通用大模型平台自建的智能体，因平台 2026 年 7 月关停自建智能体功能而直接下线，业务流程与前期投入瞬间清零。</p>
+            <p><strong>病灶</strong>：把核心语义与规则资产建在别人家的地基上，丧失资产主权。</p>
+          </div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年的真相是“底座极快、产线极慢”。字节和 OpenAI 证明了智能体的生产力上限，三个关停案例暴露了企业落地的死亡谷——而连接上限与死亡谷的，正是“动流程、上下文、安全治理”三根承重柱。
+        </div>
+      </section>
+
+      <!-- 02 第二章 -->
+      <section class="chapter" id="sec-02">
+        <div class="ch-head">
+          <span class="ch-num">02</span>
+          <h2>大厂吞噬 0–80 通用底座，我们的 80–99 主场在县域与腰部“双甲方”</h2>
+        </div>
+
+        <p>豆包工作 4 个月冲破 1200 万 DAU、发布 21 个专业工作台并支持“录屏转技能”，OpenAI 推出常驻后台智能体 <code>dot</code> 与企业插件体系——这释放出一个毫不留情的市场信号：<strong>凡是跨行业通用、不涉及企业私域脏数据与权责重排的 0–80 分能力，2027 年都会被大厂免费或低价标准化吞噬</strong>。</p>
+
+        <h3>2.1 算清 0–80 与 80–99 的边界：不与大厂争入口，专吃“重脏难”的最后一公里</h3>
+        <p>看懂八马茶业（将 7 个本地生活平台 237 份日报接入多维表格，投流 ROI 提升 61%、实测年化增收超 1700 万元）、Asana（4 个 Codex 智能体两周完成原估 5 年的遗留测试迁移）、BNY（3000+ 份年度供应商合同审查耗时降 75%）这些前沿案例，会发现一个共同前提：<strong>它们背后都有人先完成了数据口径统一、流程拆分和审批边界定义</strong> <span class="badge b-v1">V1</span><span class="badge b-v2">V2</span>。大厂卖的是“引擎和底盘”，不可能派高薪原厂工程师坐进梅州一家年营收 3000 万的制造厂里梳理 12 张缺字段的 Excel 表和 3 个部门扯皮的审批规则。</p>
+
+        <!-- SVG 2 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 2-1 · 2027 产业分层：大厂 0–80 底座 × 区域 FDE 80–99 主场 × 县域双甲方接口</span>
+            <span class="ftag">SVG 02 · 竞争边界与错位卡位</span>
+          </div>
+          <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="大厂0到80与FDE80到99分层图">
+            <rect width="880" height="310" fill="#FFFFFF"/>
+            <!-- 底层：大厂 0-80 -->
+            <rect x="24" y="218" width="832" height="72" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+            <text x="44" y="244" font-size="13.5" font-weight="800" fill="#334155">底层 · 大厂 0–80 通用底座（直接借用，绝不自研重造）</text>
+            <text x="44" y="266" font-size="11.5" fill="#64748B">基础大模型 / 豆包工作 21 工作台 / 飞书多维表格 / AI 同事 / OpenAI Codex &amp; dot / 通用云沙箱与 API</text>
+            <rect x="708" y="232" width="132" height="30" rx="6" fill="#E2E8F0"/>
+            <text x="774" y="251" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">变量层 · 随手可换</text>
+
+            <!-- 中层：FDE 80-99 主场 -->
+            <rect x="24" y="106" width="832" height="94" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+            <text x="44" y="132" font-size="14" font-weight="800" fill="#0369A1">中层 · 我们的 80–99 核心主场（业务语义 × 双轨工程 × 组织承接）</text>
+            <rect x="44" y="145" width="184" height="42" rx="7" fill="#FFFFFF" stroke="#7DD3FC"/>
+            <text x="136" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">① 业务语义本体包</text>
+            <text x="136" y="180" text-anchor="middle" font-size="10.5" fill="#64748B">口径统一 / 隐性规则显性化</text>
+
+            <rect x="244" y="145" width="184" height="42" rx="7" fill="#FFFFFF" stroke="#7DD3FC"/>
+            <text x="336" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">② 80/20 双轨实现</text>
+            <text x="336" y="180" text-anchor="middle" font-size="10.5" fill="#64748B">确定逻辑代码化 + 动态推理</text>
+
+            <rect x="444" y="145" width="184" height="42" rx="7" fill="#FFFFFF" stroke="#7DD3FC"/>
+            <text x="536" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">③ Harness 评测护栏</text>
+            <text x="536" y="180" text-anchor="middle" font-size="10.5" fill="#64748B">G1 判卷 / 权限最小化 / 回滚</text>
+
+            <rect x="644" y="145" width="194" height="42" rx="7" fill="#0D9488"/>
+            <text x="741" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">④ L3 能力交接与对账</text>
+            <text x="741" y="180" text-anchor="middle" font-size="10.5" fill="#CCFBF1">换人可跑 + 月度价值报告</text>
+
+            <!-- 顶层：双甲方接口 -->
+            <rect x="24" y="18" width="406" height="70" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+            <text x="42" y="42" font-size="13" font-weight="800" fill="#0F766E">甲方 A · 政府产业平台 / 链主 / 政务部门</text>
+            <text x="42" y="62" font-size="11.5" fill="#334155">预算形态：产业政策与公共基座预算（安丘/江州模式）</text>
+            <text x="42" y="78" font-size="11" fill="#0D9488" font-weight="700">交付物：行业标准件 + GIS/空间垂直系统 + 生态运营</text>
+
+            <rect x="450" y="18" width="406" height="70" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+            <text x="468" y="42" font-size="13" font-weight="800" fill="#B45309">甲方 B · 县域专精特新 / 商贸制造 / 小微 OPC</text>
+            <text x="468" y="62" font-size="11.5" fill="#334155">预算形态：生存型提效支出与 L2–L4 阶梯预算</text>
+            <text x="468" y="78" font-size="11" fill="#D97706" font-weight="700">交付物：单点验证包 + L3 能力交接 + OPC 一人成军养成</text>
+
+            <!-- 连接线 -->
+            <line x1="227" y1="88" x2="227" y2="106" stroke="#0D9488" stroke-width="2" stroke-dasharray="3 3"/>
+            <line x1="653" y1="88" x2="653" y2="106" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3"/>
+            <line x1="440" y1="200" x2="440" y2="218" stroke="#0284C7" stroke-width="2"/>
+          </svg>
+          <div class="fig-cap">架构原则：大厂平台与模型属“变量层”，绝不重造；业务语义本体、双轨工程、评测护栏与组织交接属“常量层”，是我们真正的护城河。</div>
+        </div>
+
+        <h3>2.2 县域下沉实证：四五线城市不是没市场，是预算形态变了</h3>
+        <p>2026 年的公开县域样本彻底打破了“只有一线大厂才用得起智能体”的错觉。针对不同体量与预算结构，2027 年必须摒弃“一套方案打天下”，按五类客户分型精准开方（点击下方按钮切换查看对应打法）：</p>
+
+        <div class="filter-bar" id="segBar">
+          <button class="filter-btn active" type="button" data-seg="s1">县域集群平台（安丘模式）</button>
+          <button class="filter-btn" type="button" data-seg="s2">县域小微 OPC（龙川/高邮）</button>
+          <button class="filter-btn" type="button" data-seg="s3">农业与空间产业（江州模式）</button>
+          <button class="filter-btn" type="button" data-seg="s4">政务与存量系统改造</button>
+          <button class="filter-btn" type="button" data-seg="s5">中型制造/商贸（ITBP 候选）</button>
+        </div>
+
+        <div class="seg-panel active" id="seg-s1">
+          <div class="seg-meta"><span><b>实证样本</b>：山东安丘县域工业智能体集群平台（2026.05 投运）<span class="badge b-v2">V2</span></span><span><b>量化口径</b>：信川机械开工齐套率 50%→90%、效率 +30% 以上；试点综合效率预估 +20% 以上</span></div>
+          <p><strong>机理拆解</strong>：政府统筹搭建公共底座、企业免费接入标准功能，不推翻企业原有 ERP/MES，把制造知识封装为标准化工业智能体，先打通订单、计划、采购、生产、仓储数据链。</p>
+          <p><strong>对梅州 FDE 的启示</strong>：向地方工信/园区建言或对接平台公司，交付物从“单企业定制项目”升级为<strong>“行业标准语义件 + 本地驻场调优服务”</strong>，用政府产业预算解决单家中小企业付不起起步费的死结。</p>
+        </div>
+
+        <div class="seg-panel" id="seg-s2">
+          <div class="seg-meta"><span><b>实证样本</b>：广东河源龙川“创享家” / 江苏高邮通邮 / 沭阳沭智工坊 <span class="badge b-v2">V2</span></span><span><b>量化口径</b>：龙川跨境 OPC 一人 7 个月净销 116.37 万元；高邮 27 家传统电商效率 +10 倍、手工坊月销 3000 元→6 万余元</span></div>
+          <p><strong>机理拆解</strong>：在缺乏 IT 部门的县域商贸、文旅、农特产品电商场景，交付单元正在从“一套软件项目”缩小为<strong>“一个被 AI 智能体武装起来的人（OPC）”</strong>——依托角色、记忆、行动三要素搭起个人智能体工作台。</p>
+          <p><strong>对梅州 FDE 的启示</strong>：河源龙川就在粤东北隔壁，产业结构与梅州高度相似。面对小微客户不推销复杂系统，而应推出<strong>轻量化 OPC 场景包 + 实战陪跑</strong>，并与地方人社/创业孵化基地联动承接培训与订单对接。</p>
+        </div>
+
+        <div class="seg-panel" id="seg-s3">
+          <div class="seg-meta"><span><b>实证样本</b>：广西崇左江州“边江智州”县域 AI 基座 <span class="badge b-v2">V2</span></span><span><b>量化口径</b>：40 万亩糖料蔗数字化管控，核算工作从“上千人 5 个月”压缩至“20 人 1 个月”</span></div>
+          <p><strong>机理拆解</strong>：先上数据生产线与空间/产业底座，再挂产业大模型。这恰恰命中了我们的核心错位优势——<strong>GIS / 遥感 / 无人机低空巡检 × AI 工程交付</strong>。</p>
+          <p><strong>对梅州 FDE 的启示</strong>：把林翼巡、小型水库监测（12 份文档）、固废遥感（10 份文档）、建筑外墙双光复检 4 条系统线，从“单项目定制”抽象为<strong>“县域空间智能体标准组件”</strong>，成为外地通用 AI 团队完全抄不走的垂直壁垒。</p>
+        </div>
+
+        <div class="seg-panel" id="seg-s4">
+          <div class="seg-meta"><span><b>实证样本</b>：自有交付线政务办件辅助审核 + ArcPy 工程自动化 <span class="badge b-v1">V1</span></span><span><b>核心约束</b>：合规审计极严、不可推倒重来、责任必须在人</span></div>
+          <p><strong>机理拆解</strong>：在已有业务系统上找规则清晰的数据断点，采用“AI 预审 + 人工复核”双岗结构，效率先提升、签字权留给在编人员。</p>
+          <p><strong>对梅州 FDE 的启示</strong>：严守确定性代码轨优先原则，所有审核规则白盒化、可追溯，把“可审计、可回滚”写成标书核心卖点，绝不拿黑盒概率输出碰政务红线。</p>
+        </div>
+
+        <div class="seg-panel" id="seg-s5">
+          <div class="seg-meta"><span><b>目标画像</b>：有 3–10 人信息部、3 个以上业务板块、交过 ERP/MES 学费的中型企业 <span class="badge b-v1">V1</span></span><span><b>核心信号</b>：手里有第 2、第 3 个明确场景在排队</span></div>
+          <p><strong>机理拆解</strong>：年营收 500 万–5000 万且无 IT 部的小厂不会设 ITBP 岗；唯有具备一定信息化基础的中型制造/商贸企业，才既有“怕被外包绑死”的痛点，又有承接“AI 能力交接（L3）”的人力土壤。</p>
+          <p><strong>对梅州 FDE 的启示</strong>：作为 2027 年 L2→L3→L4 双线商业模型的首选种子池，先用单点高价值场景拿信任，再把客户骨干带成内部 ITBP。</p>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年小团队绝不能和大厂拼通用工具，也不能只盯着没有 IT 预算的小微企业卖项目。正确的打法是“借大厂 0–80 底座，深耕 80–99 语义与工程”，并用“政府/空间垂直线 + 中型企业 L3 交接 + 县域 OPC 轻量化”吃透下沉市场。
+        </div>
+      </section>
+
+      <!-- 03 第三章 -->
+      <section class="chapter" id="sec-03">
+        <div class="ch-head">
+          <span class="ch-num">03</span>
+          <h2>理念迭代（上）：从“提示词拼装”转向“产出乘数 × 双轨判据 × 固化单向阀”</h2>
+        </div>
+
+        <p>对比 2026 年早期的 FDE 指导书，过去我们虽然强调“业务语义优先”，但在工程实现上仍容易陷入“把一切流程都交给大模型动态推理”的惯性。结合 2026 年 11 月行业复盘与自有 23 个案例的反向验证，2027 年必须在理念层完成三次硬核升级。</p>
+
+        <h3>3.1 产出乘数模型：为什么买最好的模型，产出依然可能是零</h3>
+        <p>企业接入 AI 的真实业务产出，不是加法关系，而是乘数关系：<strong>可验收产出 ≈ 模型能力 × 业务语义可执行度 × 组织承接度</strong>。模型能力只需花预算即可采购且各家差距持续收窄；而业务语义可执行度（规则是否显性化、口径是否唯一）与组织承接度（是否有人签字、流程是否接住）是两个被乘数——<strong>任何一项趋近于零，总产出就归零</strong>。80 万元买回“混入旧型号与两年制度的搜索框”，正是第二个因子为零的教科书样本。</p>
+
+        <h3>3.2 双轨判据：约 80% 的确定性任务必须走“代码轨”，而非“模型轨”</h3>
+        <p>这是 2027 年技术路线最关键的一次纠偏。过去不少团队把“AI 化”误解为“每一步都让大模型现场推理”，结果成本居高不下、幻觉防不胜防。经过行业一线与自有四条交付线的双向验证，正确的架构公式应确立为：<strong>Agent ＝ 精确代码片段 ＋ 大模型动态执行推理</strong>，且遵循一条硬性的双轨分流判据 <span class="badge b-v2">V2</span>：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%">判据维度</th>
+                <th style="width:41%">代码轨（AI 编程生成 → 精确化运行）</th>
+                <th style="width:41%">模型轨（大模型动态调用与推理）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>规则能否提前定义</strong></td>
+                <td>可以：边界可枚举、口径唯一（订单核对、报表汇总、财务校验、空结果上报、审批流）</td>
+                <td>不可以：输入语义开放、多目标权衡、例外频发（复杂客诉分诊、动态排产博弈、多源研判）</td>
+              </tr>
+              <tr>
+                <td><strong>精确性与可审计</strong></td>
+                <td>强刚需：财务、政务、安全合规场景，出错须能追责到具体代码行</td>
+                <td>允许概率性输出，但必须配备置信度阈值与人工复核兜底</td>
+              </tr>
+              <tr>
+                <td><strong>经验占比与成本</strong></td>
+                <td>行业经验约占 <strong>80%</strong>；生成一次、反复精确运行，边际推理成本趋近于零</td>
+                <td>行业经验约占 <strong>20%</strong>；按调用计费，需靠语义层与护栏压低幻觉</td>
+              </tr>
+              <tr>
+                <td><strong>典型承载形态</strong></td>
+                <td>应用系统 / 确定性脚本 / 标准 API / MCP 工具服务</td>
+                <td>智能体编排层 / 自然语言意图路由 / 复杂上下文推理节点</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>用这套判据回头复盘我们自己的 23 个案例（系统级/项目级/工具级），规律惊人地一致：<strong>交付成功率与“代码轨占比”呈强正相关</strong>。工具级与政务项目级跑稳的案例，核心逻辑全是“AI 编程生成确定性代码 + 规则显性化”，模型只在非结构化解析端辅助；而系统级早期最容易出错的节点，恰恰是试图让模型动态兜底的环节，逐一改回代码轨后才彻底稳定。</p>
+
+        <h3>3.3 固化单向阀：让 Agent 越跑越“笨”，系统却越跑越稳、越便宜</h3>
+        <p>双轨不是静止的，中间必须装上一道<strong>“固化单向阀”</strong>：人机协同中只要某个动态推理路径经过多次验证已经稳定，就必须将其规则抽取出来，通过 AI 编程固化为确定性代码，再交由代码轨运行。这意味着——<strong>优秀的 FDE 交付，上线半年后动态调用大模型的比例应当持续下降，而不是越来越高</strong>。这同时回答了终局形态之争：Agent 不会取代传统应用系统，而是与之分工共存；AI 编程反倒会让精确、可审计的应用系统以更低成本快速生长。</p>
+
+        <!-- SVG 3 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 3-1 · 产出乘数、双轨分流与“固化单向阀”演化机制</span>
+            <span class="ftag">SVG 03 · 理念核心迭代</span>
+          </div>
+          <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="产出乘数与双轨单向阀架构图">
+            <defs>
+              <marker id="arr-tech" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0284C7"/></marker>
+              <marker id="arr-mint" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0D9488"/></marker>
+              <marker id="arr-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#D97706"/></marker>
+            </defs>
+            <rect width="880" height="340" fill="#FFFFFF"/>
+
+            <!-- 顶部：产出乘数 -->
+            <rect x="24" y="16" width="832" height="62" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="42" y="42" font-size="12" font-weight="800" fill="#0369A1">前置公式</text>
+            <rect x="114" y="27" width="150" height="40" rx="7" fill="#E0F2FE"/>
+            <text x="189" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">模型能力（可采购）</text>
+            <text x="282" y="53" text-anchor="middle" font-size="20" font-weight="800" fill="#64748B">×</text>
+            <rect x="300" y="27" width="186" height="40" rx="7" fill="#CCFBF1" stroke="#0D9488"/>
+            <text x="393" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">业务语义可执行度（短板）</text>
+            <text x="504" y="53" text-anchor="middle" font-size="20" font-weight="800" fill="#64748B">×</text>
+            <rect x="522" y="27" width="160" height="40" rx="7" fill="#FEF3C7" stroke="#D97706"/>
+            <text x="602" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">组织承接度（短板）</text>
+            <text x="700" y="53" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">＝</text>
+            <rect x="718" y="27" width="122" height="40" rx="7" fill="#0F172A"/>
+            <text x="779" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">可验收产出</text>
+
+            <!-- 中间分流枢纽 -->
+            <rect x="315" y="96" width="250" height="36" rx="18" fill="#0284C7"/>
+            <text x="440" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">业务任务拆解：规则能否提前定义？</text>
+            <path d="M360 132 C 260 144, 220 150, 220 166" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#arr-mint)"/>
+            <path d="M520 132 C 620 144, 660 150, 660 166" stroke="#D97706" stroke-width="2" fill="none" marker-end="url(#arr-amber)"/>
+            <text x="206" y="152" font-size="11.5" font-weight="700" fill="#0D9488" text-anchor="end">可定义 · 要精确 · 须审计</text>
+            <text x="674" y="152" font-size="11.5" font-weight="700" fill="#D97706" text-anchor="start">动态 · 需推理 · 容置信度</text>
+
+            <!-- 左轨：代码轨 -->
+            <rect x="34" y="170" width="380" height="110" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+            <text x="54" y="196" font-size="14" font-weight="800" fill="#0F766E">代码轨 · 经验占比约 80%</text>
+            <text x="54" y="218" font-size="12" fill="#334155">路径：AI 编程生成确定性代码 → 精确化稳定运行</text>
+            <text x="54" y="238" font-size="12" fill="#334155">承载：业务系统功能点 / 脚本 / MCP 工具 / 规则引擎</text>
+            <text x="54" y="258" font-size="11.5" font-weight="700" fill="#0D9488">价值：零幻觉、边际成本趋零、出错可追责到代码行</text>
+
+            <!-- 右轨：模型轨 -->
+            <rect x="466" y="170" width="380" height="110" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+            <text x="486" y="196" font-size="14" font-weight="800" fill="#B45309">模型轨 · 经验占比约 20%</text>
+            <text x="486" y="218" font-size="12" fill="#334155">路径：大模型动态理解、规划编排与多目标推理</text>
+            <text x="486" y="238" font-size="12" fill="#334155">承载：Agent 对话入口 / 意图路由 / 非结构化解析</text>
+            <text x="486" y="258" font-size="11.5" font-weight="700" fill="#D97706">约束：必须配置信度分流 + Harness 校验 + 人工复核</text>
+
+            <!-- 底部单向阀回流 -->
+            <path d="M656 280 C 656 318, 224 318, 224 284" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr-tech)"/>
+            <rect x="260" y="302" width="360" height="24" rx="12" fill="#E0F2FE" stroke="#0284C7"/>
+            <text x="440" y="318" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369A1">固化单向阀：人机协同多次稳定的模式 → 抽提固化为代码</text>
+          </svg>
+          <div class="fig-cap">来源：整合自《关于企业进行 AI 赋能和 AI 智能体应用开发的深度调研报告（同行版 v2.0）》第 3 章与自有 23 个案例复盘；80%/20% 为行业经验参考值，非统计定值。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年评判一个 FDE 方案是否专业，只看一条——它有没有把 80% 的确定性规则放进代码轨，并设计好“动态模式向代码固化”的单向阀。把所有活都扔给大模型动态猜的方案，注定在成本和幻觉上双重翻车。
+        </div>
+      </section>
+
+      <!-- 04 第四章 -->
+      <section class="chapter" id="sec-04">
+        <div class="ch-head">
+          <span class="ch-num">04</span>
+          <h2>理念迭代（下）：用“本体 + Harness 工程 + 沙箱记忆”把幻觉与事故关进笼子</h2>
+        </div>
+
+        <p>2026 年 12 月，梁汝波直言“今年安全事故在上升”，OpenAI 也把“从第一天起内置权限边界与审计”列为企业五大建议之一 <span class="badge b-v1">V1</span><span class="badge b-v2">V2</span>。因为智能体已经从“聊天框”进化为“能进群、调系统、改数据库、发消息的数字员工”，一旦失控就是生产事故。企业级规模化最大的技术阻力是幻觉，但<strong>解药不是等待一个永不犯错的模型，而是承认系统会犯错，并用工程架构把不确定性关进笼子</strong>。</p>
+
+        <h3>4.1 跑 Agent 的三项新工程基建：算力可以释放，工作不能失忆</h3>
+        <p>过去交付 AI 功能只是“调 Prompt + 接 API”；2027 年让 Agent 真正跑进企业主流程，必须在 FDE 交付清单中新增三项硬基建 <span class="badge b-v1">V1</span>：</p>
+        <div class="grid-3">
+          <div class="mini-card top-tech">
+            <h4>① 隔离环境（云沙箱/容器）</h4>
+            <p>每类任务运行在独立沙箱中，严禁跨部门、跨客户串数据、串状态。任务结束即释放算力控成本，但中间件与状态快照持久化留存。</p>
+          </div>
+          <div class="mini-card top-mint">
+            <h4>② 状态延续（任务记忆）</h4>
+            <p>会谈到哪一步、处理过哪些文件、引用了哪版制度、产出过什么中间结果，全链路落盘留痕——做到<strong>“算力释放，工作不失忆”</strong>。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>③ 知识供给（组织上下文）</h4>
+            <p>将散落在 ERP、多维表格、文档库和老员工脑中的规则，整理成带版本控制与权限标签的语义本体，让 Agent 拿到的永远是最新且授权的上下文。</p>
+          </div>
+        </div>
+
+        <h3>4.2 抗幻觉组合拳：本体 × Harness 工程 × 确定性优先四红线</h3>
+        <p>在“一底座（A-PaaS）、一网关（iPaaS/MCP）、一模型（业务语义层）、一入口（对话平台）”的四层架构基础上，2027 年必须正式引入 <strong>Harness 工程</strong>（给大模型套上的工装与护栏：输入规范化、上下文拆解、输出结构校验、置信度分流、异常降级与一键回滚）<span class="badge b-v2">V2</span>。同时必须戳破一个行业幻觉——<strong>AI 软件工程依然是软件工程，需求确认与端到端验收测试这两个关口绝不能外包给模型，必须由人把守</strong>。</p>
+        <p>由此落定运行期的<strong>确定性优先四红线</strong>：① 动作边界锁定（推理不得越出本体定义的可执行清单）；② 高风险动作置信度分流（高置信自动执行，低置信或涉及资金/外发/删改强制转人工确认）；③ 全链路决策留痕（每次调用记录输入、命中规则版本与输出，可回放追责）；④ 外部评测与可回滚机制写入验收。</p>
+
+        <!-- SVG 4 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 4-1 · 2027 企业级 Agent 抗幻觉工程护栏架构（本体 + Harness + 沙箱记忆）</span>
+            <span class="ftag">SVG 04 · 安全与工程底座</span>
+          </div>
+          <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="抗幻觉工程护栏架构图">
+            <defs>
+              <marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0369A1"/></marker>
+              <marker id="arr4r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#E11D48"/></marker>
+            </defs>
+            <rect width="880" height="330" fill="#FFFFFF"/>
+
+            <!-- 左侧：输入与上下文供给 -->
+            <rect x="20" y="24" width="188" height="278" rx="10" fill="#F8FBFD" stroke="#CBD8E6"/>
+            <text x="114" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">组织上下文供给层</text>
+            <rect x="34" y="64" width="160" height="54" rx="7" fill="#E0F2FE" stroke="#7DD3FC"/>
+            <text x="114" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">业务语义本体</text>
+            <text x="114" y="104" text-anchor="middle" font-size="10.5" fill="#334155">对象 / 行为 / 规则版本</text>
+
+            <rect x="34" y="132" width="160" height="54" rx="7" fill="#CCFBF1" stroke="#5EEAD4"/>
+            <text x="114" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">任务状态记忆库</text>
+            <text x="114" y="172" text-anchor="middle" font-size="10.5" fill="#334155">中间产物 / 历史校准回填</text>
+
+            <rect x="34" y="200" width="160" height="54" rx="7" fill="#F1F5F9" stroke="#CBD5E1"/>
+            <text x="114" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">MCP 能力网关</text>
+            <text x="114" y="240" text-anchor="middle" font-size="10.5" fill="#64748B">最小权限 / 专属身份凭证</text>
+
+            <text x="114" y="282" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284C7">资产私有化 · 不建在他人地基</text>
+
+            <!-- 中间：隔离沙箱 + Harness 护栏 -->
+            <rect x="238" y="24" width="388" height="278" rx="12" fill="#F0F9FF" stroke="#0284C7" stroke-width="2" stroke-dasharray="6 3"/>
+            <text x="432" y="48" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0369A1">独立云沙箱隔离区 · Harness 工程护栏</text>
+
+            <!-- 护栏内三层 -->
+            <rect x="256" y="64" width="352" height="50" rx="7" fill="#FFFFFF" stroke="#BAE6FD"/>
+            <text x="270" y="85" font-size="12" font-weight="700" fill="#0F172A">1. 输入规整与上下文拆分</text>
+            <text x="270" y="102" font-size="11" fill="#475569">剥离脏数据 · 注入当前有效制度版本 · 阻断越权指令</text>
+
+            <rect x="256" y="128" width="168" height="62" rx="7" fill="#CCFBF1" stroke="#0D9488"/>
+            <text x="340" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">代码轨执行器</text>
+            <text x="340" y="172" text-anchor="middle" font-size="10.5" fill="#334155">精确计算 / 空值硬拦截</text>
+
+            <rect x="440" y="128" width="168" height="62" rx="7" fill="#FEF3C7" stroke="#D97706"/>
+            <text x="524" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">模型轨推理器</text>
+            <text x="524" y="172" text-anchor="middle" font-size="10.5" fill="#334155">动态研判 / 输出置信度</text>
+
+            <rect x="256" y="204" width="352" height="50" rx="7" fill="#FFFFFF" stroke="#BAE6FD"/>
+            <text x="270" y="225" font-size="12" font-weight="700" fill="#0F172A">2. 输出断言校验与置信度分流</text>
+            <text x="270" y="242" font-size="11" fill="#475569">格式/口径/空结果断言校验 · 异常直接降级不编造</text>
+
+            <rect x="256" y="264" width="352" height="26" rx="5" fill="#0F172A"/>
+            <text x="432" y="281" text-anchor="middle" font-size="11" font-weight="700" fill="#7DD3FC">全链路审计日志（输入 + 命中规则 + 调用链 + 状态快照）</text>
+
+            <!-- 右侧：分流出口与人工把关 -->
+            <rect x="656" y="24" width="204" height="126" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+            <text x="758" y="48" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">高置信 / 低风险出口</text>
+            <text x="758" y="72" text-anchor="middle" font-size="11.5" fill="#334155">自动写回业务系统</text>
+            <text x="758" y="92" text-anchor="middle" font-size="11.5" fill="#334155">释放沙箱算力、保留记忆</text>
+            <rect x="676" y="108" width="164" height="28" rx="6" fill="#0D9488"/>
+            <text x="758" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">支持一键回滚与抽检</text>
+
+            <rect x="656" y="172" width="204" height="130" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+            <text x="758" y="196" text-anchor="middle" font-size="12.5" font-weight="800" fill="#BE123C">低置信 / 高风险拦截</text>
+            <text x="758" y="220" text-anchor="middle" font-size="11.5" fill="#334155">强制转人工确认（规则A/B）</text>
+            <text x="758" y="240" text-anchor="middle" font-size="11.5" fill="#334155">须具备匹配审核能力</text>
+            <rect x="676" y="256" width="164" height="30" rx="6" fill="#E11D48"/>
+            <text x="758" y="275" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">人工校准 → 回填语义库</text>
+
+            <!-- 连接箭头 -->
+            <line x1="208" y1="158" x2="236" y2="158" stroke="#0369A1" stroke-width="2" marker-end="url(#arr4)"/>
+            <line x1="626" y1="100" x2="654" y2="100" stroke="#0369A1" stroke-width="2" marker-end="url(#arr4)"/>
+            <line x1="626" y1="228" x2="654" y2="228" stroke="#E11D48" stroke-width="2" marker-end="url(#arr4r)"/>
+          </svg>
+          <div class="fig-cap">构建块分工纪律：Prompt 交代“这次做什么”，Skill 封装“可复用 SOP”，MCP 负责“安全接外部系统”；抽象顺序严格按 Skill → 行业模板 → 确定性代码/语义本体逐层递进。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年把“隔离沙箱 + 任务记忆 + Harness 校验”写进交付标准，就能直接把我们与“写几个提示词卖钱的草台班子”拉开代差——客户买的不是聪明，是敢把真业务放上去跑的确定性。
+        </div>
+      </section>
+
+      <!-- 05 第五章 -->
+      <section class="chapter" id="sec-05">
+        <div class="ch-head">
+          <span class="ch-num">05</span>
+          <h2>商业算账升级：用“FDE-AI 四维价值罗盘”与月度对账单把技术翻成经济账</h2>
+        </div>
+
+        <p>在中小企业与县域市场，技术再硬，如果讲不清“花了多少钱、省了多少钱、多赚了多少钱”，项目就签不下来、更续不了费。2027 年必须全面推行<strong>话语体系转换</strong>：停讲架构图与参数量，改秀 <strong>Before vs After 经济对比账本</strong> <span class="badge b-v1">V1</span>。</p>
+
+        <h3>5.1 三个核心话语转换与三大行业标杆锚点</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%">转换维度</th>
+                <th style="width:24%">抛弃的技术视角</th>
+                <th style="width:30%">改用的业务算账视角</th>
+                <th style="width:30%">外部实证标杆话术 <span class="badge b-v2">V2</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>价值单元</strong></td>
+                <td>Token 消耗量 / 模型参数</td>
+                <td><strong>单任务成本</strong>（完成一单审核/一条物料花几块钱）</td>
+                <td><strong>徐工制造维保</strong>：维保视频流水线化，周期缩至约 1 周，单条成本由约 3 万元降至约 5000 元（降本 6 倍）</td>
+              </tr>
+              <tr>
+                <td><strong>效率标尺</strong></td>
+                <td>推理速度 Tokens/s</td>
+                <td><strong>耗时压缩率 &amp; 一次通过率</strong>（从 N 小时到 N 分钟）</td>
+                <td><strong>飞鹤生产排产</strong>：3 小时→分钟级；<strong>比亚迪研发</strong>：SDLC 全链路优化，交付周期缩短近 30%</td>
+              </tr>
+              <tr>
+                <td><strong>普惠门槛</strong></td>
+                <td>API 并发限制 / 账号数</td>
+                <td><strong>日活智能体数（DAA）&amp; 回本周期</strong></td>
+                <td>不问装了多少账号，只问每天有几个岗位真在用、几个月把首投赚回来</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.2 FDE-AI 四维价值罗盘：按“③稳 → ②快 → ①赚 → ④广”推进交付</h3>
+        <p>把原本零散的指标收拢为<strong>四维价值罗盘</strong>，横轴衡量“算力、沙箱与知识供给是否到位”，纵轴衡量“业务结果是否兑现”。每次进场诊断先标出客户当前坐标，并严格按<strong>③ 质量可信（起步保准确）→ ② 运营效率（提速进主流程）→ ① 经济效率（算清回本账）→ ④ 普惠渗透（跨岗位规模化）</strong>四步推进——绝不在准确率没过关时强推全员扩散。</p>
+
+        <!-- SVG 5 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 5-1 · FDE-AI 四维价值罗盘与交付四阶演进路径</span>
+            <span class="ftag">SVG 05 · 商业算账体系</span>
+          </div>
+          <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FDE-AI四维价值罗盘图">
+            <defs>
+              <marker id="arr5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0F172A"/></marker>
+            </defs>
+            <rect width="880" height="340" fill="#FFFFFF"/>
+
+            <!-- 左：四象限罗盘 -->
+            <rect x="24" y="24" width="492" height="292" rx="12" fill="#F8FBFD" stroke="#CBD8E6"/>
+            <!-- 轴线 -->
+            <line x1="270" y1="42" x2="270" y2="298" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="42" y1="170" x2="498" y2="170" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="270" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">↑ 业务结果兑现度（跑出真金白银）</text>
+            <text x="494" y="164" text-anchor="end" font-size="10.5" font-weight="700" fill="#0D9488">知识与沙箱供给到位 →</text>
+
+            <!-- 左上 ② 运营效率 -->
+            <rect x="44" y="52" width="212" height="106" rx="10" fill="#E0F2FE" stroke="#0284C7"/>
+            <text x="58" y="75" font-size="13" font-weight="800" fill="#0369A1">② 运营效率 · 提速账</text>
+            <text x="58" y="96" font-size="11.5" fill="#334155">耗时压缩率 / 人力释放率</text>
+            <text x="58" y="114" font-size="11.5" fill="#334155">一次通过率 · 塞进主流程</text>
+            <text x="58" y="140" font-size="10.5" font-weight="700" fill="#0284C7">Step 2：从 N 小时压到 N 分钟</text>
+
+            <!-- 右上 ① 经济效率 -->
+            <rect x="284" y="52" width="212" height="106" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+            <text x="298" y="75" font-size="13" font-weight="800" fill="#0F766E">① 经济效率 · 省钱账</text>
+            <text x="298" y="96" font-size="11.5" fill="#334155">单任务成本 / 净收益 ROI</text>
+            <text x="298" y="114" font-size="11.5" fill="#334155">回本周期 · 老板最先问的账</text>
+            <text x="298" y="140" font-size="10.5" font-weight="700" fill="#0F766E">Step 3：理想区 · 兑现利润</text>
+
+            <!-- 左下 ③ 质量可信 -->
+            <rect x="44" y="182" width="212" height="106" rx="10" fill="#FEF3C7" stroke="#D97706"/>
+            <text x="58" y="205" font-size="13" font-weight="800" fill="#B45309">③ 质量与可信 · 靠谱账</text>
+            <text x="58" y="226" font-size="11.5" fill="#334155">抽检准确率 / 幻觉拦截率</text>
+            <text x="58" y="244" font-size="11.5" fill="#334155">合规风险降幅 / 系统可用率</text>
+            <text x="58" y="270" font-size="10.5" font-weight="700" fill="#B45309">Step 1：起步区 · 先保不翻车</text>
+
+            <!-- 右下 ④ 普惠渗透 -->
+            <rect x="284" y="182" width="212" height="106" rx="10" fill="#E0E7FF" stroke="#4F46E5"/>
+            <text x="298" y="205" font-size="13" font-weight="800" fill="#3730A3">④ 普惠渗透 · 覆盖账</text>
+            <text x="298" y="226" font-size="11.5" fill="#334155">日活智能体数 DAA</text>
+            <text x="298" y="244" font-size="11.5" fill="#334155">场景覆盖率 / 员工驾驭比例</text>
+            <text x="298" y="270" font-size="10.5" font-weight="700" fill="#4F46E5">Step 4：扩散区 · 跨部门复制</text>
+
+            <!-- 演进箭头 ③->②->①->④ -->
+            <path d="M150 182 L150 162" stroke="#0F172A" stroke-width="2" marker-end="url(#arr5)"/>
+            <path d="M256 105 L280 105" stroke="#0F172A" stroke-width="2" marker-end="url(#arr5)"/>
+            <path d="M390 158 L390 178" stroke="#0F172A" stroke-width="2" marker-end="url(#arr5)"/>
+
+            <!-- 中心圆 -->
+            <circle cx="270" cy="170" r="30" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="270" y="167" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">智能</text>
+            <text x="270" y="181" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7DD3FC">生产力</text>
+
+            <!-- 右：月度价值对账单闭环 -->
+            <rect x="536" y="24" width="320" height="292" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+            <rect x="536" y="24" width="320" height="40" rx="12" fill="#0284C7"/>
+            <text x="696" y="49" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">月度《智能效率价值报告》对账单</text>
+            <text x="556" y="88" font-size="12" font-weight="700" fill="#0F172A">为什么 2027 年必须按月出对账单？</text>
+            <text x="556" y="108" font-size="11.5" fill="#475569">解决“撤场后价值看不见、年费续不动”的顽疾。</text>
+
+            <rect x="554" y="124" width="284" height="36" rx="7" fill="#F0FDFA" stroke="#CCFBF1"/>
+            <text x="568" y="146" font-size="11.5" fill="#0F766E" font-weight="700">1. 本月完成任务数 &amp; 单任务实测成本</text>
+
+            <rect x="554" y="168" width="284" height="36" rx="7" fill="#E0F2FE" stroke="#BAE6FD"/>
+            <text x="568" y="190" font-size="11.5" fill="#0369A1" font-weight="700">2. 实省工时与避免差错/合规风险次数</text>
+
+            <rect x="554" y="212" width="284" height="36" rx="7" fill="#FEF3C7" stroke="#FDE68A"/>
+            <text x="568" y="234" font-size="11.5" fill="#B45309" font-weight="700">3. 坏例拦截记录 &amp; 固化为代码的新规则</text>
+
+            <rect x="554" y="262" width="284" height="38" rx="7" fill="#0F172A"/>
+            <text x="696" y="285" text-anchor="middle" font-size="12" font-weight="800" fill="#7DD3FC">对账单 ＝ 交付物 ＝ L4 年费续费铁证</text>
+          </svg>
+          <div class="fig-cap">纪律声明：本罗盘仅在诊断后基于客户真实底数填报，严禁在合同中承诺脱离组织准备度的固定 ROI；指标定义详见《FDE 指导书·企业场景实例章节》与《把“智能效率”算成一本经济账》。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：技术团队卖不掉年费，是因为交付完就失联。把四维价值罗盘做成进场体检表，把月度《智能效率价值报告》做成续费对账单，FDE 才算真正打通了商业闭环。
+        </div>
+      </section>
+
+      <!-- 06 第六章 -->
+      <section class="chapter" id="sec-06">
+        <div class="ch-head">
+          <span class="ch-num">06</span>
+          <h2>内部资产体检与“外联 FDE × 内培 ITBP”双线商业模型重构</h2>
+        </div>
+
+        <p>规划不能建在空中楼阁上。先把我们截至 2026 年底的家底、已验证资产和三个刺眼的零样本缺口摊在阳光下，再用“外联 FDE × 内培 ITBP”双线模型直击结构性病灶。</p>
+
+        <h3>6.1 对照三支柱体检现有 FDE v3.1 资产：真家底与真缺口</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%">体检维度</th>
+                <th style="width:43%">已验证自有家底（V1 一手实存）</th>
+                <th style="width:42%">2027 迫切缺口（必须直面）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>【动流程】</strong></td>
+                <td>4 条垂直系统线（林翼巡、小型水库 12 份文档、固废遥感 10 份文档、建筑外墙双光复检）；4 个实测工具/语义案例（恒声 50.0h/3.6 万、食品标签 58.0h/4.2 万、跨境物流 54.0h/3.9 万、培训运营 55.5h/3.2 万）。</td>
+                <td>四单全落在 3.2–4.2 万工具层，无复购结构；<strong>同类次单工时 ≤ 首单 60%（D-05）实证为 0</strong>；客户撤场后 19 项遗留无跟踪，沦为系统孤儿。</td>
+              </tr>
+              <tr>
+                <td><strong>【上下文】</strong></td>
+                <td>已沉淀语义表、脚本自动化（曾查出 9 处结构错误）与历史语义评测（查出 13 处语义错误，对比人工审阅 0 处），证明方法论有效。</td>
+                <td>评测体系自评仅 <strong>2.5/5</strong>；尚未形成标准化的“任务状态记忆 + 组织上下文包”独立售卖件；仍缺少面向客户自维的判断标准文档。</td>
+              </tr>
+              <tr>
+                <td><strong>【安全与验收】</strong></td>
+                <td>v3.0/v3.1 已确立 G1（20 题过 18 题判卷）、G2（D1–D5 交接）、G3（换人测试）及 C1–C6 检查表与双锚定价底线（对标区域全职年成本 15–22 万）。</td>
+                <td><strong>合同级判卷验收成交为 0、L3 能力交接成交为 0、年度维护合同为 0</strong>；学生梯队自评仅 <strong>2/10</strong>、运营 <strong>4/10</strong>，承载力极易过载。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.2 商业模型破局：为什么“ITBP 养成”是 FDE 的第二段收费，而非培训课</h3>
+        <p>针对“一次性收入、撤场后系统孤儿、边际工时降不下来”三大结构性漏洞，我们此前评估过“外联 FDE × 内培 ITBP”双线设想。对国内 6 例真实 ITBP 岗位实证（广发银行研发派驻 70 余人、三棵树财务内设、视源股份零代码专设、中控技术/制药/深圳集团 5–10 年社招）的核查给出一个冷峻结论：<strong>没有一例 ITBP 是培训班结业上岗的</strong> <span class="badge b-v1">V1</span>。把它做成公开培训课，不仅造不出 ITBP，还会一头撞进投诉高发区，并被 6,000–20,000 元/天的讲师费行情压死定价。</p>
+        <p><strong>正确定位只有一条：不做独立培训线，而是把它压在 FDE 底下，做成现有交付的第二段收费——对外叫“AI 能力交接（L3）”，对内叫“ITBP 养成”</strong>。两套合同、两个验收人、两张报价卡；只从已跑通首场景、且手里有第 2、第 3 个明确场景排队的客户里筛选，同期最多只跑一个。</p>
+
+        <!-- SVG 6 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 6-1 · 单客户收入结构跃迁：从单笔工具交付（3.6 万）到 L1–L4 三年闭环（19 万 V3 推演）</span>
+            <span class="ftag">SVG 06 · 商业模式升级</span>
+          </div>
+          <svg viewBox="0 0 880 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L1到L4单客户收入结构跃迁图">
+            <defs>
+              <marker id="arr6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0284C7"/></marker>
+            </defs>
+            <rect width="880" height="315" fill="#FFFFFF"/>
+
+            <!-- 上排：L1-L4 流程 -->
+            <rect x="24" y="24" width="182" height="128" rx="10" fill="#F8FBFD" stroke="#CBD8E6"/>
+            <text x="40" y="48" font-size="11.5" font-weight="800" fill="#64748B">L1 · 免费初诊</text>
+            <text x="40" y="70" font-size="15" font-weight="800" fill="#0F172A">0 元 · 0.5 天</text>
+            <text x="40" y="92" font-size="11.5" fill="#334155">Q0 四项自检 + 效率体检</text>
+            <text x="40" y="110" font-size="11.5" fill="#334155">硬门槛：核查第 2/3 场景</text>
+            <text x="40" y="136" font-size="10.5" font-weight="700" fill="#E11D48">无后续场景 → 仅做 L2</text>
+
+            <rect x="234" y="24" width="194" height="128" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="250" y="48" font-size="11.5" font-weight="800" fill="#0369A1">L2 · 首场景交付（FDE）</text>
+            <text x="250" y="70" font-size="15" font-weight="800" fill="#0369A1">2–8 万（中位 6 万）</text>
+            <text x="250" y="92" font-size="11.5" fill="#334155">1–6 周 · 双轨实现 + 沙箱</text>
+            <text x="250" y="110" font-size="11.5" fill="#334155">G1 判卷 20/18 硬验收</text>
+            <text x="250" y="136" font-size="10.5" font-weight="700" fill="#0369A1">买家：业务负责人</text>
+
+            <rect x="456" y="24" width="198" height="128" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+            <text x="472" y="48" font-size="11.5" font-weight="800" fill="#0F766E">L3 · AI 能力交接（ITBP）</text>
+            <text x="472" y="70" font-size="15" font-weight="800" fill="#0F766E">3–6 万（中位 4 万）</text>
+            <text x="472" y="92" font-size="11.5" fill="#334155">3 个月 · 跟班 1–2 人带教</text>
+            <text x="472" y="110" font-size="11.5" fill="#334155">交五件套 + 第 2 场景自跑</text>
+            <text x="472" y="136" font-size="10.5" font-weight="700" fill="#0F766E">硬验收：换人可跑证明</text>
+
+            <rect x="682" y="24" width="174" height="128" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+            <text x="698" y="48" font-size="11.5" font-weight="800" fill="#B45309">L4 · 年费支持</text>
+            <text x="698" y="70" font-size="15" font-weight="800" fill="#B45309">2–4 万/年（×3年 9万）</text>
+            <text x="698" y="92" font-size="11.5" fill="#334155">季度复盘 + 坏例修复</text>
+            <text x="698" y="110" font-size="11.5" fill="#334155">自建场景复核（不代做）</text>
+            <text x="698" y="136" font-size="10.5" font-weight="700" fill="#B45309">锚点：月度价值对账单</text>
+
+            <!-- 箭头 -->
+            <line x1="206" y1="88" x2="232" y2="88" stroke="#0284C7" stroke-width="2" marker-end="url(#arr6)"/>
+            <line x1="428" y1="88" x2="454" y2="88" stroke="#0284C7" stroke-width="2" marker-end="url(#arr6)"/>
+            <line x1="654" y1="88" x2="680" y2="88" stroke="#0284C7" stroke-width="2" marker-end="url(#arr6)"/>
+
+            <!-- 下排：现状 vs 跃迁对比条 -->
+            <rect x="24" y="176" width="832" height="118" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="42" y="202" font-size="13" font-weight="800" fill="#0F172A">单客户三年生命周期收入结构对比（V3 结构推演，不作对外报价承诺）</text>
+
+            <text x="42" y="232" font-size="12" fill="#64748B">现状（一次性工具）</text>
+            <rect x="180" y="218" width="118" height="22" rx="4" fill="#94A3B8"/>
+            <text x="308" y="234" font-size="12.5" font-weight="700" fill="#475569">约 3.6 万（交付即结束，无复购、系统易成孤儿）</text>
+
+            <text x="42" y="268" font-size="12" font-weight="700" fill="#0F172A">L2+L3+L4 三年闭环</text>
+            <rect x="180" y="254" width="196" height="22" rx="4" fill="#0284C7"/>
+            <text x="278" y="269" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">L2 首场景 6 万</text>
+            <rect x="378" y="254" width="131" height="22" rx="4" fill="#0D9488"/>
+            <text x="443" y="269" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">L3 交接 4 万</text>
+            <rect x="511" y="254" width="295" height="22" rx="4" fill="#D97706"/>
+            <text x="658" y="269" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">L4 年费 3 万 × 3 年 = 9 万</text>
+            <text x="814" y="269" font-size="13" font-weight="800" fill="#0F172A">19 万</text>
+          </svg>
+          <div class="fig-cap">口径说明：现状 3.6 万系 4 个已交付工具案（3.2–4.2 万）的典型中位；L2+L3+L4 合计 19 万引自《外联 FDE × 内培 ITBP 可行性分析》表 5（V3 推演），用于验证关系形态升级，不构成合同报价依据。</div>
+        </div>
+
+        <div class="callout mint">
+          <span class="c-tag">L3 能力交接包五件套 &amp; 唯一成立判据</span>
+          <p><strong>五件套缺一不算完成</strong>：① 业务对象与规则说明（人话版）；② 可复用资产（语义表、Skill、MCP 连接器、提示词骨架部署在客户环境）；③ 判断标准与错例库；④ 跟班独立完成第 2 场景的实证；⑤ <strong>换人可跑证明</strong>（换掉跟班人员流程仍通，打消老板“培养完人跑了”的最大顾虑）。<strong>60 天试点成立判据</strong>：试点客户第 2 场景自跑工时 ≤ 我方跑工的 60% 且续签年费；达不到则老实降级为 FDE 附带服务，不单独报价。</p>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年真正的增长杠杆不是再多接十个 3.6 万的苦力工具单，而是从现有已交付老客（恒声、食品标签、跨境、酒店对账、中医问诊等）里跑通 1 个 L3 能力交接样本，把一次性生意变成三年复利。
+        </div>
+      </section>
+
+      <!-- 07 第七章 -->
+      <section class="chapter" id="sec-07">
+        <div class="ch-head">
+          <span class="ch-num">07</span>
+          <h2>2027 四大主力产品、一条退出线与作业体系 v3.1 → v4.0 五处硬修订</h2>
+        </div>
+
+        <p>结合外部三支柱与内部双轨/罗盘/ITBP 理念升级，2027 年产品线必须做减法聚焦，把有限精力（1 名双师负责人 + 爬坡中的学生梯队）全部压在四条高壁垒产品线上，同时砍掉消耗工时却不沉淀资产的尾单。</p>
+
+        <h3>7.1 2027 四大主力产品与一条刚性退出线</h3>
+        <div class="grid-2">
+          <div class="mini-card top-tech">
+            <h4>产品 1 · 企业语义与上下文治理包</h4>
+            <p><strong>对应痛点</strong>：数据散脏、制度多版本打架、大厂工具接不进私域。</p>
+            <p><strong>核心交付</strong>：业务对象与口径白皮书 + 可私有化部署的语义表/知识库 + 版本治理规则；按双轨判据输出可切入场景清单。</p>
+          </div>
+          <div class="mini-card top-mint">
+            <h4>产品 2 · 流程重塑与双轨智能体交付（含空间垂直线）</h4>
+            <p><strong>对应痛点</strong>：只省个人时间不改流程、全走模型轨导致成本高幻觉多。</p>
+            <p><strong>核心交付</strong>：80% 确定性代码模块 + 20% 动态推理节点 + 云沙箱与任务记忆 + 县域空间智能体标准件（林业/水库/固废/外墙）。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>产品 3 · 智能体评测与 Harness 安全护栏改造</h4>
+            <p><strong>对应痛点</strong>：已有 Demo 不敢上生产、怕编造数据或越权操作出事故。</p>
+            <p><strong>核心交付</strong>：G1 20 题判卷评测集 + 输入输出断言校验 + 最小权限 MCP 网关 + 置信度人工分流与全链路回滚日志。</p>
+          </div>
+          <div class="mini-card top-tech">
+            <h4>产品 4 · L3 能力交接包 + L4 价值对账年费</h4>
+            <p><strong>对应痛点</strong>：交付完变孤儿、老板怕被外包绑死、续费缺抓手。</p>
+            <p><strong>核心交付</strong>：3 个月跟班带教五件套 + “换人可跑”验收 + 月度《智能效率价值报告》对账单 + 季度坏例修复与规则固化。</p>
+          </div>
+        </div>
+
+        <div class="callout rose">
+          <span class="c-tag">一条刚性退出线（2027 年明确不接）</span>
+          <p><strong>退出无语义底座的一次性单点脚本外包、退出低价通用 AI 公开课/考证班、退出拒绝开放真实业务现场（Q0 第④项不满足）的“盲盒交付”。</strong>若客户不开放现场，只按方案咨询计价，绝不承诺业务结果；若客户只有一个静态小需求，直接引导使用大厂现成工具，不消耗核心 FDE 交付产能。</p>
+        </div>
+
+        <h3>7.2 作业指导书 v3.1 → v4.0 的五处硬修订</h3>
+        <p>将上述理念迭代直接落到作业指导书的门控与表单中，确保每一次进场都有章可循、不靠自觉：</p>
+
+        <!-- SVG 7 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 7-1 · FDE 交付五步闭环与 v3.1 → v4.0 五处硬修订映射</span>
+            <span class="ftag">SVG 07 · SOP 升级蓝图</span>
+          </div>
+          <svg viewBox="0 0 880 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FDE交付五步闭环与v4.0五处修订图">
+            <defs>
+              <marker id="arr7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0284C7"/></marker>
+              <marker id="arr7m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0D9488"/></marker>
+            </defs>
+            <rect width="880" height="286" fill="#FFFFFF"/>
+
+            <!-- 五步闭环节点 -->
+            <rect x="20" y="28" width="148" height="78" rx="10" fill="#0F172A"/>
+            <text x="94" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#7DD3FC">STEP 1</text>
+            <text x="94" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Q0 + 效率体检</text>
+            <text x="94" y="92" text-anchor="middle" font-size="10.5" fill="#CBD5E1">四维罗盘算初账</text>
+
+            <rect x="192" y="28" width="148" height="78" rx="10" fill="#0369A1"/>
+            <text x="266" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#BAE6FD">STEP 2</text>
+            <text x="266" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">双轨沙盘推演</text>
+            <text x="266" y="92" text-anchor="middle" font-size="10.5" fill="#E0F2FE">切分 80/20 轨道</text>
+
+            <rect x="364" y="28" width="148" height="78" rx="10" fill="#0284C7"/>
+            <text x="438" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#E0F2FE">STEP 3</text>
+            <text x="438" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">沙箱与记忆落地</text>
+            <text x="438" y="92" text-anchor="middle" font-size="10.5" fill="#E0F2FE">隔离+记忆+语义层</text>
+
+            <rect x="536" y="28" width="148" height="78" rx="10" fill="#0D9488"/>
+            <text x="610" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#CCFBF1">STEP 4</text>
+            <text x="610" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">进主流程 + 判卷</text>
+            <text x="610" y="92" text-anchor="middle" font-size="10.5" fill="#CCFBF1">Harness + G1/G3</text>
+
+            <rect x="708" y="28" width="152" height="78" rx="10" fill="#D97706"/>
+            <text x="784" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#FEF3C7">STEP 5</text>
+            <text x="784" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">交接与月度对账</text>
+            <text x="784" y="92" text-anchor="middle" font-size="10.5" fill="#FEF3C7">L3 五件套 + L4 续费</text>
+
+            <!-- 箭头 -->
+            <line x1="168" y1="67" x2="190" y2="67" stroke="#0284C7" stroke-width="2" marker-end="url(#arr7)"/>
+            <line x1="340" y1="67" x2="362" y2="67" stroke="#0284C7" stroke-width="2" marker-end="url(#arr7)"/>
+            <line x1="512" y1="67" x2="534" y2="67" stroke="#0284C7" stroke-width="2" marker-end="url(#arr7)"/>
+            <line x1="684" y1="67" x2="706" y2="67" stroke="#0284C7" stroke-width="2" marker-end="url(#arr7)"/>
+
+            <!-- 回流虚线 -->
+            <path d="M784 106 C 784 140, 94 140, 94 110" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#arr7m)"/>
+            <rect x="290" y="124" width="300" height="20" rx="10" fill="#F0FDFA" stroke="#0D9488"/>
+            <text x="440" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">坏例校准回填语义库 + 稳定模式固化代码</text>
+
+            <!-- 下部：v4.0 五处硬修订 -->
+            <rect x="20" y="160" width="840" height="112" rx="10" fill="#F8FBFD" stroke="#CBD8E6"/>
+            <text x="38" y="184" font-size="12.5" font-weight="800" fill="#0F172A">作业体系 v3.1 → v4.0 五处硬修订（直接写进合同模板与验收表）</text>
+
+            <rect x="38" y="196" width="154" height="62" rx="7" fill="#FFFFFF" stroke="#BAE6FD"/>
+            <text x="48" y="214" font-size="11.5" font-weight="800" fill="#0369A1">修 1 · G1 判卷升级</text>
+            <text x="48" y="232" font-size="10.5" fill="#475569">20 题中须含越权、空值</text>
+            <text x="48" y="247" font-size="10.5" fill="#475569">与双轨边界必考题</text>
+
+            <rect x="202" y="196" width="154" height="62" rx="7" fill="#FFFFFF" stroke="#5EEAD4"/>
+            <text x="212" y="214" font-size="11.5" font-weight="800" fill="#0F766E">修 2 · G2 增沙箱记忆</text>
+            <text x="212" y="232" font-size="10.5" fill="#475569">D1–D5 交接单新增</text>
+            <text x="212" y="247" font-size="10.5" fill="#475569">状态快照与隔离核验</text>
+
+            <rect x="366" y="196" width="154" height="62" rx="7" fill="#FFFFFF" stroke="#FDE68A"/>
+            <text x="376" y="214" font-size="11.5" font-weight="800" fill="#B45309">修 3 · G3 进合同尾款</text>
+            <text x="376" y="232" font-size="10.5" fill="#475569">“换人可跑”成为 L3</text>
+            <text x="376" y="247" font-size="10.5" fill="#475569">尾款结算的法定门槛</text>
+
+            <rect x="530" y="196" width="154" height="62" rx="7" fill="#FFFFFF" stroke="#C7D2FE"/>
+            <text x="540" y="214" font-size="11.5" font-weight="800" fill="#3730A3">修 4 · 强制月度对账</text>
+            <text x="540" y="232" font-size="10.5" fill="#475569">交付物新增《智能效率</text>
+            <text x="540" y="247" font-size="10.5" fill="#475569">价值报告》月度模板</text>
+
+            <rect x="694" y="196" width="150" height="62" rx="7" fill="#FFFFFF" stroke="#FECDD3"/>
+            <text x="704" y="214" font-size="11.5" font-weight="800" fill="#BE123C">修 5 · 新增 C7 / C8</text>
+            <text x="704" y="232" font-size="10.5" fill="#475569">C7 最小权限与审计；</text>
+            <text x="704" y="247" font-size="10.5" fill="#475569">C8 审核人能力匹配</text>
+          </svg>
+          <div class="fig-cap">修订原则：所有新增条款均直接对应前文诊断出的结构性病灶（零样本缺口、空值编造、孤儿系统、形式签字），不增加无用文档负担。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：方法论如果只写在指导书里，永远是自我安慰；只有把 G1 安全判卷、G3 换人可跑、月度价值对账和 C7/C8 审核匹配写进合同条款与结算节点，v4.0 才真正长出了牙齿。
+        </div>
+      </section>
+
+      <!-- 08 第八章 -->
+      <section class="chapter" id="sec-08">
+        <div class="ch-head">
+          <span class="ch-num">08</span>
+          <h2>2027 四季度证据攻坚、组织制度硬规则与嘉应学院“供需两端”护城河</h2>
+        </div>
+
+        <p>规划最怕写成“全年愿景清单”。2027 年的四个季度只盯一件事：<strong>逐个消灭现有体系的零样本缺口，用真实合同和实测工时把方法论从 V3 推演升级为 V1 实证</strong>。</p>
+
+        <h3>8.1 2027 四季度证据攻坚路线图（支持按季度筛选）</h3>
+        <div class="filter-bar" id="rmBar">
+          <button class="filter-btn active" type="button" data-q="ALL">全年总览（Q1–Q4）</button>
+          <button class="filter-btn" type="button" data-q="Q1">Q1 · 破零与立规</button>
+          <button class="filter-btn" type="button" data-q="Q2">Q2 · L3 试点与 60 天止损</button>
+          <button class="filter-btn" type="button" data-q="Q3">Q3 · 复利与对账续费</button>
+          <button class="filter-btn" type="button" data-q="Q4">Q4 · 县域复制与体系固化</button>
+        </div>
+
+        <div class="rm-card" data-q="Q1">
+          <div class="rm-head"><span class="qtag">2027 Q1 · 破零与立规</span><h4>消灭“合同级判卷 0 样本”，完成 v4.0 与合规前置确认</h4></div>
+          <ul>
+            <li><strong>合规与底盘前置</strong>：书面确认高校双师对外服务主体、发票开具与报备边界；冻结 v4.0 合同模板（纳入 G1 安全/越权题、C7 权限最小化、C8 审核能力匹配与月度对账单）。</li>
+            <li><strong>老客摸底（W1–W2）</strong>：从 5 个已交付老客（恒声、食品标签、跨境、酒店对账、中医问诊等）挑 2 家只问一句“第 2 场景你们自己做差什么”，筛选 1 家符合“有第 2/3 场景排队”的 L3 试点候选。</li>
+            <li><strong>季度硬证据门控</strong>：至少签下并交付 <strong>1 份合同级 G1（20/18）判卷验收单</strong>；评测体系自评由 2.5/5 提升至 3.5/5。</li>
+          </ul>
+        </div>
+
+        <div class="rm-card" data-q="Q2">
+          <div class="rm-head"><span class="qtag">2027 Q2 · L3 试点与 60 天止损</span><h4>跑通首单 L3 能力交接，验证“换人可跑”与 60 天止损判据</h4></div>
+          <ul>
+            <li><strong>单点集中攻坚</strong>：同期严格只跑 1 个 L3 试点（3–4 万，3 个月），带教客户 1–2 名业务骨干，交付五件套并让跟班独立跑通第 2 场景。</li>
+            <li><strong>双轨与沙箱实测</strong>：在首单试点中落齐隔离沙箱、任务记忆与 Harness 校验，记录首轮运行后有多少动态规则通过“固化单向阀”转入代码轨。</li>
+            <li><strong>季度硬证据门控</strong>：完成 <strong>1 份带签字的 G3“换人可跑”记录</strong>；按 60 天止损线核验——若客户第 2 场景自跑工时 ≤ 我方工时 60%，L3 正式转入标准报价卡，否则果断降级。</li>
+          </ul>
+        </div>
+
+        <div class="rm-card" data-q="Q3">
+          <div class="rm-head"><span class="qtag">2027 Q3 · 复利与对账续费</span><h4>验证 D-05 同类次单 ≤ 60% 工时，签下首份 L4 年费维护合同</h4></div>
+          <ul>
+            <li><strong>边际成本实证</strong>：在已有语义包或空间垂直线（林翼巡/水库/固废/外墙）上交付同类第二单，完整记录真实工时，首次正面验证 D-05（次单工时 ≤ 首单 60%）。</li>
+            <li><strong>对账单驱动续费</strong>：向 L2/L3 存量客户连续输出 3 期月度《智能效率价值报告》对账单，用实省工时与差错拦截数据切入 L4 年费签约（2–4 万/年）。</li>
+            <li><strong>季度硬证据门控</strong>：拿到 <strong>1 组真实跨单工时对比表</strong> + <strong>1 份 L4 年度维护合同</strong>，彻底清零三大历史零样本项。</li>
+          </ul>
+        </div>
+
+        <div class="rm-card" data-q="Q4">
+          <div class="rm-head"><span class="qtag">2027 Q4 · 县域复制与体系固化</span><h4>对接地方平台/OPC 孵化，启动正规校企跟班梯队</h4></div>
+          <ul>
+            <li><strong>双甲方扩展</strong>：带着 Q1–Q3 沉淀的 V1 实证案例与四维对账单，分别对接地方产业/园区平台（探索安丘式标准件供给）与本地创业孵化基地（探索龙川式轻量化 OPC 陪跑）。</li>
+            <li><strong>梯队与资产定型</strong>：完成年度复盘，将全年沉淀的 Skill 与代码模块按 `Skill → 模板 → 本体` 归档，学生梯队通过规范化教学实验与实习基地机制由 2/10 提升至 6/10 可兜底水平。</li>
+            <li><strong>季度硬证据门控</strong>：形成 <strong>FDE v4.5 年度实证白皮书</strong>（全部引用 V1 真实工时与续费数据）+ <strong>2–3 个可复用的行业标准语义包</strong>。</li>
+          </ul>
+        </div>
+
+        <!-- SVG 8 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 8-1 · 2027 四季度证据攻坚甘特图与零样本清零门控</span>
+            <span class="ftag">SVG 08 · 执行节奏与门控</span>
+          </div>
+          <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2027四季度证据攻坚甘特图">
+            <rect width="880" height="270" fill="#FFFFFF"/>
+            <!-- 表头列 -->
+            <rect x="20" y="16" width="840" height="32" rx="6" fill="#F1F7FB"/>
+            <text x="36" y="37" font-size="12" font-weight="800" fill="#0F172A">攻坚主线</text>
+            <text x="295" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1">Q1（1–3月）</text>
+            <text x="455" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">Q2（4–6月）</text>
+            <text x="615" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">Q3（7–9月）</text>
+            <text x="775" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#3730A3">Q4（10–12月）</text>
+
+            <!-- 垂直分割线 -->
+            <g stroke="#E2ECF4" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="215" y1="48" x2="215" y2="248"/>
+              <line x1="375" y1="48" x2="375" y2="248"/>
+              <line x1="535" y1="48" x2="535" y2="248"/>
+              <line x1="695" y1="48" x2="695" y2="248"/>
+            </g>
+
+            <!-- 行1 -->
+            <text x="32" y="79" font-size="12" font-weight="700" fill="#0F172A">1. 合规确认与 v4.0 合同</text>
+            <rect x="224" y="62" width="142" height="24" rx="6" fill="#0284C7"/>
+            <text x="295" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">首份合同级 G1 判卷</text>
+
+            <!-- 行2 -->
+            <text x="32" y="119" font-size="12" font-weight="700" fill="#0F172A">2. L3 能力交接单点试点</text>
+            <rect x="300" y="102" width="224" height="24" rx="6" fill="#0D9488"/>
+            <text x="412" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">老客筛选 → 3 个月带教 → G3 换人可跑</text>
+            <circle cx="524" cy="114" r="6" fill="#E11D48"/>
+            <text x="536" y="118" font-size="10.5" font-weight="700" fill="#BE123C">60天止损门</text>
+
+            <!-- 行3 -->
+            <text x="32" y="159" font-size="12" font-weight="700" fill="#0F172A">3. D-05 次单复利与 L4</text>
+            <rect x="544" y="142" width="170" height="24" rx="6" fill="#D97706"/>
+            <text x="629" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">次单 ≤60% + 首份 L4 年费</text>
+
+            <!-- 行4 -->
+            <text x="32" y="199" font-size="12" font-weight="700" fill="#0F172A">4. 空间线 &amp; 县域双甲方</text>
+            <rect x="440" y="182" width="406" height="24" rx="6" fill="#4F46E5"/>
+            <text x="643" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">4 条空间线抽象标准件 → 对接地方平台 / OPC 基地</text>
+
+            <!-- 行5 -->
+            <text x="32" y="239" font-size="12" font-weight="700" fill="#0F172A">5. 学生梯队爬坡 (2→6/10)</text>
+            <rect x="224" y="222" width="622" height="24" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+            <text x="535" y="238" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">实验指导书复现（Q1–Q2）→ 校企实习基地正规跟班（Q3–Q4，L3 跑通后再放大）</text>
+          </svg>
+          <div class="fig-cap">节奏铁律：绝不同时开启两个 L3 试点；L3 未验证通过前，绝不把学生大规模派往企业现场，守住交付口碑底线。</div>
+        </div>
+
+        <h3>8.2 组织制度的硬骨头：责任两条规则与破解 Skills 共建悖论</h3>
+        <p>进场交付时，我们不仅要给客户代码和语义表，还要帮客户把三项组织制度写进立项表，否则系统上线三个月必荒废：</p>
+        <div class="grid-3">
+          <div class="mini-card top-rose">
+            <h4>责任规则 A / B（人负责）</h4>
+            <p><strong>规则 A</strong>：原来由某岗位某人负责的事，智能体化后仍由该人负责；<strong>规则 B</strong>：原岗位已取消的，由批准该数字人投产的组织岗位负责。技术方绝不替业务方签收结果。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>审核能力匹配（防形式签字）</h4>
+            <p>当 AI 输出超出审核人专业能力时，“人在环上”会退化为走过场。谁签字，谁必须具备验证该输出的能力，或制度性调用具备该能力的复核岗（对应 v4.0 新增 C8）。</p>
+          </div>
+          <div class="mini-card top-mint">
+            <h4>破解员工激励悖论</h4>
+            <p>员工拒绝贡献 Skills，是因为怕“AI 提效＝减员＝革自己命”。必须建议客户把技能沉淀与绩效奖励、资产署名或收益分享显式挂钩，让沉淀者变成资产持有者。</p>
+          </div>
+        </div>
+
+        <h3>8.3 别人抄不走的梅州护城河：高校“供需两端”飞轮与合规边界</h3>
+        <p>审视自身最独特的结构性优势，不是某个开源框架，而是<strong>嘉应学院双师型教师同时站在供需两端</strong>：地方企业缺能下手的“半个 ITBP”，高校 GIS/计算机侧有具备工程基础且急需真实项目历练的学生。把这两端通过<strong>正规校企共建与实习基地</strong>接起来——学生在真实 FDE 项目中做跟班助手，企业以更低成本获得长期跟进的“半个 ITBP”，学生带着可验证的工程作品毕业，课堂教学又反过来成为企业认知误区的低成本放大镜（课堂上学生把周报汇总误判为 Agent 的坑，与企业现场如出一辙）<span class="badge b-v1">V1</span>。</p>
+
+        <!-- SVG 9 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 8-2 · 嘉应学院双师“供需两端”飞轮与不可逾越的合规护栏</span>
+            <span class="ftag">SVG 09 · 区域专属护城河</span>
+          </div>
+          <svg viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双师供需两端飞轮与合规边界图">
+            <defs>
+              <marker id="arr9" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0D9488"/></marker>
+            </defs>
+            <rect width="880" height="280" fill="#FFFFFF"/>
+
+            <!-- 外圈合规护栏框 -->
+            <rect x="18" y="16" width="844" height="248" rx="14" fill="#F8FBFD" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="7 4"/>
+            <rect x="275" y="6" width="330" height="22" rx="11" fill="#FFE4E6" stroke="#E11D48"/>
+            <text x="440" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">前置合规护栏：校方书面报备 · 独立主体 · 不借用单位名义</text>
+
+            <!-- 左节点：高校供给端 -->
+            <rect x="44" y="60" width="236" height="148" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+            <text x="162" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#0369A1">高校供给端（教学×科研）</text>
+            <text x="62" y="114" font-size="11.5" fill="#334155">• GIS / 空间智能 / 软件工程底座</text>
+            <text x="62" y="135" font-size="11.5" fill="#334155">• 《智能体开发实验指导书》复现</text>
+            <text x="62" y="156" font-size="11.5" fill="#334155">• 课堂成企业误区的低成本放大镜</text>
+            <text x="62" y="186" font-size="11" font-weight="700" fill="#0284C7">门槛：先将梯队由 2/10 升至可兜底</text>
+
+            <!-- 中节点：FDE 交付枢纽 -->
+            <rect x="322" y="60" width="236" height="148" rx="12" fill="#0F172A"/>
+            <text x="440" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#7DD3FC">FDE 双轨交付枢纽</text>
+            <text x="340" y="114" font-size="11.5" fill="#E2E8F0">• 80/20 双轨实现 + Harness 护栏</text>
+            <text x="340" y="135" font-size="11.5" fill="#E2E8F0">• 4 条空间垂直线 + 行业语义包</text>
+            <text x="340" y="156" font-size="11.5" fill="#E2E8F0">• 负责兜底质量与 G1/G3 硬验收</text>
+            <text x="340" y="186" font-size="11" font-weight="700" fill="#5EEAD4">纪律：绝不把学生当廉价劳力卖</text>
+
+            <!-- 右节点：地方企业需求端 -->
+            <rect x="600" y="60" width="236" height="148" rx="12" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.8"/>
+            <text x="718" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#0F766E">地方需求端（梅州及粤东北）</text>
+            <text x="618" y="114" font-size="11.5" fill="#334155">• 中型企业 L3 能力交接（半个 ITBP）</text>
+            <text x="618" y="135" font-size="11.5" fill="#334155">• 政府平台/园区标准件与空间系统</text>
+            <text x="618" y="156" font-size="11.5" fill="#334155">• 小微主体 OPC 轻量化创客陪跑</text>
+            <text x="618" y="186" font-size="11" font-weight="700" fill="#0F766E">结果：真实业务回流反哺科研与就业</text>
+
+            <!-- 流向箭头 -->
+            <line x1="280" y1="120" x2="320" y2="120" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arr9)"/>
+            <line x1="558" y1="120" x2="598" y2="120" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arr9)"/>
+            <!-- 底部反哺箭头 -->
+            <path d="M718 208 C 718 242, 162 242, 162 212" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#arr9)"/>
+            <rect x="286" y="226" width="308" height="22" rx="11" fill="#FFFFFF" stroke="#0284C7"/>
+            <text x="440" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">真实脱敏案例 + 实习就业岗位 → 反哺教学与梯队</text>
+          </svg>
+          <div class="fig-cap">两条铁律：① 必须走校企共建/实习基地正规渠道，严禁私下派工；② 必须先跑通 Q2 的首个 L3 样本并把梯队带到可兜底水平，再开启 Q3–Q4 放大。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2027 年的胜负手不在口号，在三张真实的签字纸——第一份合同级 G1 判卷验收、第一份带“换人可跑”证明的 L3 交接单、第一份凭月度价值对账单签下的 L4 年费合同。拿齐这三张纸，体系就真正立住了。
+        </div>
+      </section>
+
+      <!-- 附录 -->
+      <section class="chapter" id="sec-app">
+        <div class="ch-head">
+          <span class="ch-num">附</span>
+          <h2>信源口径、待核实清单与内部文档衔接索引</h2>
+        </div>
+
+        <div class="callout amber">
+          <span class="c-tag">信源抓取透明披露</span>
+          <p>用户提供的三条微信公众号推文链接（<code>mp.weixin.qq.com/s/qlAXjLCwQHFZge5poU0_pA</code>、<code>f7bx_jCBCcftXBkDBb_XNw</code>、<code>xCi8WDpbuT-ISXINuAG7xw</code>）因微信平台爬虫限制未能直接抓取原文。为严守“零编造、零无源量化”红线，本报告外部数据全部锚定用户附图及 2026 年 12 月 OpenAI 官方博客、火山引擎 FORCE 大会公开披露与 2026 年 11 月深度调研报告已核信源；后续若粘贴三篇推文的具体段落，可直接并入 v2.1 增量更新。</p>
+        </div>
+
+        <h3>附 1 · 核心信源分级与口径核查表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%">信源名称</th>
+                <th style="width:10%">级别</th>
+                <th style="width:34%">本报告引用数据与位置</th>
+                <th style="width:28%">口径与状态说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>OpenAI 官方博客（2026-12-15）《AI 应用加速普及，企业间的差距也在不断扩大》</td>
+                <td><span class="badge b-v1">V1</span></td>
+                <td>第 00、01、02、04 章：76% Token、8.1×/19.9× 分化、Asana/BNY/Amplitude 案例、五大建议</td>
+                <td>官方全文直读核验，口径闭合</td>
+              </tr>
+              <tr>
+                <td>国务院国发〔2025〕11 号《关于深入实施“人工智能＋”行动的意见》</td>
+                <td><span class="badge b-v1">V1</span></td>
+                <td>第 01 章：2027 年智能体普及率超 70%、2030 年超 90%</td>
+                <td>中国政府网原文，多源一致</td>
+              </tr>
+              <tr>
+                <td>2026 火山引擎 FORCE 原动力大会公开报道（2026-12-15/16）</td>
+                <td><span class="badge b-v2">V2</span></td>
+                <td>第 01、02、04 章：豆包 1200 万 DAU、飞书+豆包 65 亿 ARR、AI 同事 2000+ 企业、八马茶业 +61% ROI / >1700 万</td>
+                <td>多家财经科技媒体交叉报道；65 亿系合并 ARR 口径</td>
+              </tr>
+              <tr>
+                <td>自有 FDE 指导书 5 份（v1.0 / v3.0 / v3.1 / OPC 服务定义）</td>
+                <td><span class="badge b-v1">V1</span></td>
+                <td>第 00、06、07、08 章：4 条系统线、4 个实测案例工时与结算、三大零样本缺口、自评分数、G1–G3/C1–C6</td>
+                <td>团队一手实存数据，客户脱敏</td>
+              </tr>
+              <tr>
+                <td>《关于企业进行 AI 赋能和 AI 智能体应用开发的深度调研报告》（完整版 &amp; 同行版 v2.0）</td>
+                <td><span class="badge b-v1">V1</span>/<span class="badge b-v2">V2</span></td>
+                <td>第 01–04、08 章：五家失败率口径、根因四阶排序、双轨判据（~80% 代码轨）、Harness 工程、县域安丘/龙川/高邮/江州样本、责任规则 A/B</td>
+                <td>自有实证属 V1；县域报道与行业经验比例属 V2；反面三则案例属 C 级线索待核</td>
+              </tr>
+              <tr>
+                <td>《FDE 指导书·企业场景实例章节》&amp;《把“智能效率”算成一本经济账》</td>
+                <td><span class="badge b-v1">V1</span>/<span class="badge b-v2">V2</span></td>
+                <td>第 04、05、07 章：隔离沙箱/状态记忆/知识供给、四维价值罗盘、月度价值对账单、比亚迪/徐工/飞鹤案例</td>
+                <td>罗盘与五步法属自有框架 V1；三家企业公开案例属 V2</td>
+              </tr>
+              <tr>
+                <td>《外联 FDE × 内培 ITBP：双线业务可行性分析》（2026-11-22）</td>
+                <td><span class="badge b-v1">V1</span>/<span class="badge b-v3">V3</span></td>
+                <td>第 06、08 章：6 例 ITBP 岗位实证（V1）、L1–L4 三年 19 万推演（V3）、五件套与换人可跑、60 天止损、高校供需两端</td>
+                <td>19 万为 V3 结构推演，严禁直接写入对外报价</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>附 2 · 后续待核实与内部文档衔接清单</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>待核实事项（进入对外版前须补齐）</h4>
+            <ul>
+              <li>三条 <code>mp.weixin.qq.com</code> 推文原文及其中可能包含的独特观点或案例；</li>
+              <li>反面三则案例（50 万客服、80 万停摆、3 万平台关停）的原始访谈/公告核验；</li>
+              <li>嘉应学院校方关于双师对外技术服务主体、发票及实习基地的书面合规口径；</li>
+              <li>2027 Q1–Q3 跑出首单 G1/G3/L4 后，立即用 V1 实测数字替换本稿全部 V3 推演项。</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>现有内部指导书衔接动作</h4>
+            <ul>
+              <li><code>FDE 交付作业指导书 v3.0</code> → 升级为 <strong>v4.0</strong>（补入双轨分流、沙箱记忆、Harness 校验、C7/C8）；</li>
+              <li><code>FDE 业务实践指导书 v3.0</code> → 并入四维价值罗盘与月度《智能效率价值报告》模板；</li>
+              <li><code>OPCxFDE 服务定义 v1.0</code> → 增补 L3“AI 能力交接”独立报价卡与县域 OPC 轻量化包；</li>
+              <li><code>FDE 指导书 v3.1 增补</code> → 归档 2026.12 外部锚点与双轨判据辨析。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <b>《智能体企业时代的理念迭代与错位突围 · FDE 业务 2027 发展规划深度研究报告（v2.0 深度增补版）》</b><br>
+        编制：钟广锐（嘉应学院地理信息科学系 · 双师型教师）｜数据截点：2026 年 12 月 17 日｜离线自包含交互版（含 9 幅纯内联矢量图，支持 A4 打印导出 PDF）。
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var body = document.body;
+  var toggleBtn = document.getElementById('toggleSidebarBtn');
+  var closeBtn = document.getElementById('closeSidebarBtn');
+  var backdrop = document.getElementById('backdrop');
+  var compactBtn = document.getElementById('compactBtn');
+  var printBtn = document.getElementById('printBtn');
+  var progressBar = document.getElementById('progressBar');
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
+
+  function isMobile(){ return window.innerWidth <= 960; }
+
+  function updateToggleLabel(){
+    if(isMobile()){
+      toggleBtn.textContent = body.classList.contains('mobile-nav-open') ? '✕ 关闭目录' : '☰ 展开目录';
+    } else {
+      toggleBtn.textContent = body.classList.contains('sidebar-collapsed') ? '☰ 展开目录' : '☰ 收起目录';
+    }
+  }
+
+  toggleBtn.addEventListener('click', function(){
+    if(isMobile()){
+      body.classList.toggle('mobile-nav-open');
+    } else {
+      body.classList.toggle('sidebar-collapsed');
+    }
+    updateToggleLabel();
+  });
+
+  closeBtn.addEventListener('click', function(){
+    if(isMobile()){
+      body.classList.remove('mobile-nav-open');
+    } else {
+      body.classList.add('sidebar-collapsed');
+    }
+    updateToggleLabel();
+  });
+
+  backdrop.addEventListener('click', function(){
+    body.classList.remove('mobile-nav-open');
+    updateToggleLabel();
+  });
+
+  tocLinks.forEach(function(link){
+    link.addEventListener('click', function(){
+      if(isMobile()){
+        body.classList.remove('mobile-nav-open');
+        updateToggleLabel();
+      }
+    });
+  });
+
+  window.addEventListener('resize', updateToggleLabel);
+  updateToggleLabel();
+
+  compactBtn.addEventListener('click', function(){
+    body.classList.toggle('compact');
+    compactBtn.classList.toggle('active');
+    compactBtn.textContent = body.classList.contains('compact') ? '标准阅读' : '紧凑阅读';
+  });
+
+  printBtn.addEventListener('click', function(){ window.print(); });
+
+  // 阅读进度条
+  window.addEventListener('scroll', function(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docH > 0 ? Math.min(100, Math.max(0, (scrollTop / docH) * 100)) : 0;
+    progressBar.style.width = pct.toFixed(1) + '%';
+  }, {passive:true});
+
+  // 目录滚动高亮
+  var secMap = {};
+  tocLinks.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    secMap[id] = a;
+  });
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          tocLinks.forEach(function(a){ a.classList.remove('active'); });
+          var active = secMap[e.target.id];
+          if(active) active.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-15% 0px -68% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ obs.observe(s); });
+  }
+
+  // 客户分型切换
+  var segBtns = Array.prototype.slice.call(document.querySelectorAll('#segBar .filter-btn'));
+  var segPanels = Array.prototype.slice.call(document.querySelectorAll('.seg-panel'));
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = btn.getAttribute('data-seg');
+      segBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      segPanels.forEach(function(p){
+        p.classList.toggle('active', p.id === 'seg-' + target);
+      });
+    });
+  });
+
+  // Q1-Q4 路线图筛选
+  var rmBtns = Array.prototype.slice.call(document.querySelectorAll('#rmBar .filter-btn'));
+  var rmCards = Array.prototype.slice.call(document.querySelectorAll('.rm-card'));
+  rmBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var q = btn.getAttribute('data-q');
+      rmBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      rmCards.forEach(function(c){
+        if(q === 'ALL' || c.getAttribute('data-q') === q){
+          c.classList.remove('hidden');
+        } else {
+          c.classList.add('hidden');
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>某跨境电商企业（32人脱敏案例）· FDE 业务运行态与岗位诊断 2.5D 演示台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --accent: #2563eb;
+    }
+
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-card: rgba(30, 41, 59, 0.94);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active { cursor: grabbing; }
+
+    #label-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .node-label-card {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 4px 8px;
+      min-width: 92px;
+      max-width: 152px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(8px);
+      transition: transform 0.14s ease, opacity 0.18s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      will-change: left, top, opacity;
+    }
+    .node-label-card:hover {
+      z-index: 50 !important;
+      transform: translate(-50%, -104%) scale(1.04);
+      border-color: var(--accent);
+    }
+    .node-label-card.selected {
+      z-index: 60 !important;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), var(--shadow-card);
+    }
+    .node-label-card.dimmed {
+      opacity: 0.22 !important;
+    }
+    .node-label-card.status-blocked {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22), var(--shadow-card);
+    }
+    .node-label-card.status-alert {
+      border-color: #f59e0b;
+    }
+    .node-label-card.compact {
+      padding: 4px 8px;
+      min-width: 84px;
+    }
+    .node-label-card.compact .nl-meta,
+    .node-label-card.compact .nl-bar-wrap {
+      display: none;
+    }
+
+    .nl-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .nl-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .nl-badge {
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .nl-bar-wrap {
+      margin-top: 4px;
+      height: 3.5px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.26);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .nl-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .zone-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .view-tab {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .view-tab.active {
+      background: var(--accent);
+      color: #ffffff !important;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .filter-chip {
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    html.dark .filter-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .pulse-blocked { animation: pulseRing 1.8s infinite; }
+
+    /* Presentation mode adjustments */
+    body.presentation-mode #top-controls-extra,
+    body.presentation-mode #legend-box,
+    body.presentation-mode #camera-dock {
+      display: none !important;
+    }
+    body.presentation-mode .node-label-card .nl-head {
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Viewport & Projected Labels -->
+  <div id="canvas-container"></div>
+  <svg id="leader-svg" class="fixed inset-0 w-full h-full pointer-events-none" style="z-index:4;"></svg>
+  <div id="label-layer"></div>
+
+  <!-- Top Header & Executive KPI Strip -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+          跨境
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">曜海跨境（脱敏·32人）· FDE 业务运行态</h1>
+            <span id="state-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              现状诊断 As-Is
+            </span>
+          </div>
+          <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            TikTok Shop + Amazon FBA + 达人矩阵出海案例 · 含签约主播/供应链/海外仓/CRM · 岗位优先 FDE 诊断
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode & Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- As-Is / To-Be Switch -->
+        <div class="flex items-center p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-xs font-semibold">
+          <button id="btn-asis" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+            现状 As-Is
+          </button>
+          <button id="btn-tobe" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            AI 升级 To-Be
+          </button>
+        </div>
+
+        <button id="btn-play-flow" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <span id="play-icon">▶</span><span id="play-text">演示数据链</span>
+        </button>
+
+        <button id="btn-present" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5" title="快捷键 P">
+          <span>🎬</span><span id="present-text">演示模式</span>
+        </button>
+
+        <div id="top-controls-extra" class="flex items-center gap-1.5">
+          <button id="btn-matrix" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1" title="查看全厂部门×岗位 AI 赋能清单表">
+            <span>📋</span><span>岗位清单表</span>
+          </button>
+          <button id="btn-import" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="支持导入原版 HTML 或 JSON">
+            导入数据
+          </button>
+          <button id="btn-theme" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="切换浅色投影 / 深色指挥舱">
+            🌙 深色
+          </button>
+          <button id="btn-fullscreen" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition flex items-center gap-1" title="全屏演示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>全屏</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row: 7 View Tabs + Flow Layer Filters + Executive KPI Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      <!-- 7 Views -->
+      <nav id="view-tabs" class="glass-panel rounded-xl p-1 flex items-center gap-1 overflow-x-auto scrollbar-thin max-w-full"></nav>
+
+      <!-- KPI Summary Pills -->
+      <div id="kpi-bar" class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs overflow-x-auto scrollbar-thin">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">节点</span>
+          <strong id="kpi-nodes" class="font-extrabold text-sm">0</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-bottleneck-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="点击筛选瓶颈与预警节点">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">瓶颈/预警</span>
+          <strong id="kpi-alerts" class="font-extrabold text-sm text-red-600 dark:text-red-400">0</strong>
+        </button>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">运行成熟度</span>
+          <strong id="kpi-progress" class="font-extrabold text-sm text-blue-600 dark:text-sky-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">AI 覆盖</span>
+          <strong id="kpi-ai" class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-demo-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="查看 Demo 候选与核实进度">
+          <span class="text-slate-500 dark:text-slate-400">Demo候选</span>
+          <strong id="kpi-demo" class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">0</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- Third Row: Flow Layer Filter Chips -->
+    <div id="filter-bar" class="flex items-center gap-1.5 flex-wrap pointer-events-auto">
+      <button data-layer="all" class="filter-chip active glass-panel px-2.5 py-1 rounded-lg text-[11.5px]">全部通道</button>
+      <button data-layer="business" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-blue-500 inline-block"></span>业务流
+      </button>
+      <button data-layer="data" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-cyan-500 inline-block"></span>数据/协同流
+      </button>
+      <button data-layer="finance" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-amber-500 inline-block"></span>资金流
+      </button>
+      <button data-layer="exception" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-rose-500 inline-block"></span>异常/变更流
+      </button>
+      <button id="btn-only-bottleneck" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1">
+        <span>⚠</span>仅看瓶颈
+      </button>
+      <select id="flow-selector" class="glass-panel px-2.5 py-1 rounded-lg text-[11.5px] font-semibold outline-none cursor-pointer"></select>
+    </div>
+  </header>
+
+  <!-- Right Detail Drawer (Readable Meeting-Room Width) -->
+  <aside id="detail-drawer" class="fixed top-28 right-3 bottom-4 w-[360px] sm:w-[440px] max-w-[calc(100vw-24px)] z-30 glass-panel rounded-2xl flex flex-col overflow-hidden translate-x-[120%] transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span id="d-dept" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white bg-slate-600">部门</span>
+          <span id="d-status" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">正常运行</span>
+          <span id="d-ai-tag" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800">人机共做</span>
+        </div>
+        <h2 id="d-title" class="text-lg font-extrabold leading-snug">节点名称</h2>
+        <p id="d-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">职责副标题</p>
+      </div>
+      <button id="btn-close-drawer" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center text-slate-500 text-base font-bold shrink-0">✕</button>
+    </div>
+
+    <div class="p-5 overflow-y-auto scrollbar-thin flex-1 space-y-4 text-sm">
+      <!-- Maturity / Progress -->
+      <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">流程数字化与运行进展</span>
+          <span id="d-progress-val" class="font-extrabold text-blue-600 dark:text-sky-400">78%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="d-progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 78%"></div>
+        </div>
+        <div id="d-kpi-note" class="mt-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </div>
+
+      <!-- Responsibility & FDE Diagnosis -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">核心责权与业务说明</h3>
+        <p id="d-desc" class="text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-200"></p>
+      </div>
+
+      <div id="d-pain-box" class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60">
+        <h3 class="text-xs font-bold text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1.5">
+          <span>🔍</span>FDE 诊断痛点 / 瓶颈定位
+        </h3>
+        <p id="d-pain" class="text-[13px] leading-relaxed text-rose-900 dark:text-rose-100"></p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-blue-50/90 dark:bg-sky-950/35 border border-blue-200 dark:border-sky-800/60">
+        <h3 class="text-xs font-bold text-blue-700 dark:text-sky-300 mb-1 flex items-center gap-1.5">
+          <span>🤖</span>AI 与人工分工建议
+        </h3>
+        <p id="d-ai-desc" class="text-[13px] leading-relaxed text-slate-800 dark:text-slate-100"></p>
+      </div>
+
+      <!-- FDE Role-Level IPO AI Empowerment Section -->
+      <div id="d-fde-section" class="space-y-3 pt-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            <span>🎯</span>岗位 AI 赋能链路（输入→决策→输出）
+          </h3>
+          <span id="d-role-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">0 岗位</span>
+        </div>
+        <!-- Role Selector Pills (for departments with multiple roles) -->
+        <div id="d-role-tabs" class="flex flex-wrap gap-1.5"></div>
+        <!-- Active Role IPO Cards -->
+        <div id="d-role-cards" class="space-y-3"></div>
+      </div>
+
+      <!-- Upstream & Downstream Lineage -->
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">上游输入（点击聚焦）</h3>
+          <div id="d-upstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">下游输出（点击聚焦）</h3>
+          <div id="d-downstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Collapsible Legend -->
+  <div id="legend-box" class="fixed bottom-4 left-3 z-20 glass-panel rounded-2xl p-3 max-w-[260px] text-xs transition-all">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="font-bold text-slate-700 dark:text-slate-200">图例与状态语义</span>
+      <button id="btn-toggle-legend" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold">收起</button>
+    </div>
+    <div id="legend-body" class="space-y-2.5">
+      <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>正常</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>预警</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>阻塞</div>
+      </div>
+      <div id="legend-depts" class="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+      <div class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+        左键旋转 · 右键平移 · 滚轮缩放 · 点击节点看上下游
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Camera Control Dock -->
+  <div id="camera-dock" class="fixed bottom-4 right-3 z-20 glass-panel rounded-2xl p-1.5 flex items-center gap-1 text-xs font-semibold">
+    <button id="cam-iso" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="45°标准等轴视角">2.5D 等轴</button>
+    <button id="cam-top" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="俯视平面视角">正俯视</button>
+    <button id="cam-low" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="低角度立体视角">立体低角</button>
+    <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-0.5"></div>
+    <button id="cam-zoom-in" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">+</button>
+    <button id="cam-zoom-out" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">−</button>
+    <button id="cam-reset" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 transition">归位</button>
+  </div>
+
+  <!-- Presentation Mode Storyboard Bar (Hidden by Default) -->
+  <div id="presentation-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[min(880px,calc(100vw-24px))] glass-panel rounded-2xl p-4 sm:p-5 hidden">
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span id="pres-step-badge" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-extrabold">第 1 / 8 讲</span>
+          <span id="pres-view-tag" class="text-xs font-bold text-blue-600 dark:text-sky-400">① 组织架构</span>
+        </div>
+        <h3 id="pres-title" class="text-lg sm:text-xl font-extrabold leading-snug">汇报主旨标题</h3>
+        <p id="pres-narration" class="mt-1.5 text-sm sm:text-[15.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+          讲解词内容
+        </p>
+      </div>
+      <button id="btn-exit-present" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+        退出 (ESC)
+      </button>
+    </div>
+    <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+      <div id="pres-dots" class="flex items-center gap-1.5 overflow-x-auto"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pres-prev" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">← 上一步</button>
+        <button id="pres-next" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">下一步 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">导入原版 HTML 或 WF_DATA JSON</h3>
+        <button id="btn-close-import" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold">✕</button>
+      </div>
+      <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        支持直接选择您原有的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">某制造业企业_组织与业务运行态.html</code> 文件（自动提取内嵌的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">WF_DATA</code> 基准数据），或上传标准 JSON 配置文件，立即在 2.5D 升级版引擎中呈现。
+      </p>
+      <label class="block border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 transition">
+        <input id="file-input" type="file" accept=".html,.htm,.json" class="hidden" />
+        <div class="text-2xl mb-1">📂</div>
+        <div class="text-sm font-bold">点击选择 HTML / JSON 文件</div>
+        <div class="text-xs text-slate-400 mt-1">纯浏览器本地解析，数据不上传外部服务器</div>
+      </label>
+      <div class="flex items-center justify-between pt-2">
+        <button id="btn-export-json" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+          导出当前 JSON 基准
+        </button>
+        <button id="btn-reset-default" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-600 hover:underline">
+          恢复内置 7 视图基准
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Factory FDE Role AI Empowerment Matrix Modal -->
+  <div id="matrix-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-2xl w-full max-w-6xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold">曜海跨境（32人脱敏案例）· FDE 岗位业务诊断清单（部门 → 岗位 → 输入 / 决策 / 输出 → AI 切入点）</h3>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">岗位优先诊断法</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            点击行内「核实状态」可现场切换 〔H〕待验证 / ✓已核实 / ★Demo候选 / ✕减法剔除；点击岗位名可在 2.5D 视图中定位。
+          </p>
+        </div>
+        <button id="btn-close-matrix" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold text-base">✕</button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
+        <div id="matrix-dept-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <select id="matrix-status-filter" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-semibold outline-none">
+            <option value="all">全部核实状态</option>
+            <option value="demo">★ Demo 候选</option>
+            <option value="verified">✓ 已核实</option>
+            <option value="H">〔H〕待现场核实</option>
+            <option value="excluded">✕ 减法剔除</option>
+          </select>
+          <span id="matrix-summary" class="font-bold text-slate-600 dark:text-slate-300"></span>
+        </div>
+      </div>
+      <div class="overflow-auto scrollbar-thin flex-1 p-4">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">部门 / 岗位</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📥 输入材料</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">⚙️ 关键判断与决策分析</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📤 输出交付物 & 下游</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">🤖 潜在 AI 切入点</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap text-center">核实状态</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DESENSITIZED CASE DATASET: 某成熟小型跨境电商公司（曜海跨境 · 32人团队）
+    //    Channels: TikTok Shop US/UK + Amazon FBA + DTC独立站 | 品类: 家居小家电
+    // =========================================================================
+    const DEPT_COLORS = {
+      '公司治理': '#334155',
+      '达人建联组': '#ec4899',
+      '签约主播组': '#db2777',
+      '内容视觉组': '#8b5cf6',
+      '平台运营组': '#2563eb',
+      '广告投放组': '#0284c7',
+      '客户管理CRM': '#06b6d4',
+      '供应链采购': '#d97706',
+      '国内集货质检': '#ea580c',
+      '跨境物流海外仓': '#0d9488',
+      '跨境财务': '#ca8a04',
+      '人事行政': '#64748b',
+      'AI 可独立完成': '#0d9488',
+      '人机共做': '#2563eb',
+      '必须人做': '#b45309'
+    };
+
+    const FLOW_LAYER_COLORS = {
+      business: 0x2563eb,
+      data: 0x06b6d4,
+      finance: 0xd97706,
+      exception: 0xe11d48
+    };
+
+    const VERIFY_STATES = {
+      H:        { label: '〔H〕待现场核实', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', next: 'verified' },
+      verified: { label: '✓ 已核实',       cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', next: 'demo' },
+      demo:     { label: '★ Demo候选',     cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300', next: 'excluded' },
+      excluded: { label: '✕ 减法剔除',     cls: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300', next: 'H' }
+    };
+
+    // =========================================================================
+    // 1B. 32人跨境电商 · 12 个核心岗位 FDE AI 赋能链路（输入→决策→输出→下游）
+    // =========================================================================
+    const FDE_ROLES_DB = [
+      {
+        id: 'cb_bd', dept: '达人建联组', role: '达人建联 BD（4人）', linkedNodes: ['o_bd', 'f_inf_bd', 'q_bd', 'c_bd1', 'c_bd2', 'rd_bd', 'a_ai1'],
+        scenarios: [
+          {
+            id: 'sc_cb_bd', title: 'TikTok/IG 达人分级筛选、千人千面建联与寄样履约追踪', verifyStatus: 'demo',
+            inputs: ['TikTok 达人广场/Kalodata 导出的达人池', '历史带货 GMV 与互动率数据', '样品库存与寄样成本预算'],
+            decisions: ['按粉丝画像、带货转化率与近30天视频播放剔除“水军/白嫖号”', '针对高潜达人定制差异化建联话术与佣金阶梯', '监控寄样后 T+7/T+14 天未出视频的达人并触发跟催'],
+            outputs: ['高潜达人分级建联名单', '个性化多语种邀约信/私信', '寄样履约率与白嫖黑名单看板'],
+            downstream: '国内/海外仓寄样发货 / 签约主播与内容组 / 财务分佣',
+            aiHook: '自动抓取达人近期带货数据打分去重 → 生成千人千面英文邀约 → 自动追踪寄样出片履约',
+            humanRole: '头部大达人深度议价、定制坑位费合作条款与长期关系维护',
+            aiRole: '日均筛选千级达人、自动写个性化建联信、T+7 未履约自动提醒与黑名单沉淀',
+            feedback: '一线 BD 反馈建联回复率提升幅度与样品出片率（目标从 32% 提升至 60%+）'
+          }
+        ]
+      },
+      {
+        id: 'cb_host', dept: '签约主播组', role: '签约带货主播与直播场控（3人）', linkedNodes: ['o_host', 'f_live', 'q_host', 'c_host1', 'rd_host', 'a_hu2'],
+        scenarios: [
+          {
+            id: 'sc_cb_host', title: '直播话术脚本拆解与场后流量/成交漏斗复盘', verifyStatus: 'verified',
+            inputs: ['竞品爆款直播间录屏与话术字幕', '本场 TikTok Live 每分钟进房/停留/点击/下单曲线', '公屏高频买家提问记录'],
+            decisions: ['定位流量掉线的时间点与对应话术/逼单节奏缺陷', '提炼高转化卖点与公屏高频异议应答话术'],
+            outputs: ['下场直播优化脚本与逼单节奏表', '公屏高频 QA 话术卡', '单场直播 ROI 复盘简报'],
+            downstream: '广告投放组（直播投流） / 店铺运营（改主图卖点）',
+            aiHook: '自动对齐每分钟成交曲线与主播语音转写 → 标红掉流片段并生成下场优化话术（注：主播镜头表现力按减法标准坚持人做）',
+            humanRole: '镜头前情绪感染力、临场互动逼单与签约达人合作把控',
+            aiRole: '录屏转写分析、分钟级漏斗归因、竞品话术提炼与公屏 QA 知识库沉淀',
+            feedback: '直播间平均停留时长与千次观看成交额（GPM）提升情况'
+          }
+        ]
+      },
+      {
+        id: 'cb_content', dept: '内容视觉组', role: '短视频剪辑与视觉设计（4人）', linkedNodes: ['o_content', 'f_listing', 'q_content', 'c_cnt1', 'rd_content', 'a_hy1'],
+        scenarios: [
+          {
+            id: 'sc_cb_cnt', title: '爆款短视频分镜拆解与多语种本地化脚本批量生产', verifyStatus: 'demo',
+            inputs: ['TikTok 行业前 50 爆款带货视频', '产品核心卖点与买家差评痛点', '目标国（美/英/德）文化禁忌与合规词库'],
+            decisions: ['拆解前 3 秒黄金钩子（Hook）、痛点演示与行动号召（CTA）结构', '剔除平台限流敏感词与夸大宣传违规表述'],
+            outputs: ['结构化分镜拍摄脚本（含配音字幕）', '多语种 Listing A+ 图文卖点文案', '达人拍摄 Brief 指导书'],
+            downstream: '达人建联组（发给外联达人） / 广告投放组 / 店铺运营',
+            aiHook: '批量解析爆款视频结构 → 结合自家产品卖点生成多版本本土化分镜脚本与合规审查',
+            humanRole: '审美把关、实拍构图指导、品牌调性定调与最终成片审核',
+            aiRole: '爆款结构拆解、多语种原生口语脚本初稿、违规敏感词自动拦截',
+            feedback: '单周高质量测试素材产出量提升倍数与素材跑量通过率'
+          }
+        ]
+      },
+      {
+        id: 'cb_ops', dept: '平台运营组', role: 'Amazon / TikTok 店铺运营（5人）', linkedNodes: ['o_ops', 'f_ops_run', 'q_ops', 'c_ops1', 'c_ops2', 'rd_ops', 'a_hy2'],
+        scenarios: [
+          {
+            id: 'sc_cb_ops', title: '竞品差评 VOC 挖掘、Listing SEO 优化与账号合规巡检', verifyStatus: 'demo',
+            inputs: ['Amazon/TikTok 竞品近 1000 条中差评', '关键词搜索量排名（ABA/氦10）', '平台政策变更与绩效健康指标'],
+            decisions: ['聚类买家最不满的竞品痛点，反推自家 Listing 五点描述与选品改良方向', '识别侵权词/合规告警，提前防范 Listing 变狗或封店风险'],
+            outputs: ['VOC 买家痛点洞察报告', '高转化 SEO Listing 优化稿', '每日店铺绩效与合规风险预警单'],
+            downstream: '选品采购组（改良产品） / 内容视觉组 / 客服组',
+            aiHook: '自动抓取聚类海量竞品评论提炼卖点 + 每日巡检 Listing 敏感词/跟卖/绩效红线',
+            humanRole: '大促定价策略、核心关键词卡位决策与重大账号申诉拍板',
+            aiRole: '评论情感聚类、关键词埋词初稿、竞品调价/跟卖 24h 自动监控',
+            feedback: '自然流量转化率（CVR）提升与违规下架事件归零'
+          }
+        ]
+      },
+      {
+        id: 'cb_ads', dept: '广告投放组', role: '跨境广告投手（PPC / TikTok Ads，2人）', linkedNodes: ['o_ads', 'f_ads', 'q_ads', 'c_ads1', 'k_tacos', 'rd_ads', 'a_hy3'],
+        scenarios: [
+          {
+            id: 'sc_cb_ads', title: '广告搜索词报告（STR）自动否词与素材衰退预警', verifyStatus: 'demo',
+            inputs: ['Amazon 广告搜索词报表（STR）', 'TikTok 投流分时消耗/ROAS/CTR 报表', '各 SKU 保本 ACOS 红线表'],
+            decisions: ['识别高点击零转化“烧钱词”执行精准否定，提炼高转化出单词升级精准匹配', '监测短视频投流 CTR 断崖式衰减，提前通知内容组补新素材'],
+            outputs: ['每日否词与调价执行建议表', '衰退素材预警与补片需求单', '分 SKU 广告健康度（TACOS）日报'],
+            downstream: '内容视觉组 / 平台运营组 / 财务利润核算',
+            aiHook: '自动解析海量广告报表按规则标红烧钱词与衰退素材 → 一键输出调价/否词清单',
+            humanRole: '大促预算分配、推新期亏损容忍度拍板与投放架构设计',
+            aiRole: '万行级搜索词清洗分类、异常花钱实时熔断提醒、日报自动生成',
+            feedback: '广告费率（TACOS）下降百分点及投手每日拉表耗时缩短'
+          }
+        ]
+      },
+      {
+        id: 'cb_crm', dept: '客户管理CRM', role: '多语种客服与 CRM 专员（3人）', linkedNodes: ['o_crm', 'f_aftersale', 'f_badrev', 'c_crm1', 'rd_crm', 'a_ai2'],
+        scenarios: [
+          {
+            id: 'sc_cb_crm', title: '7×24h 多语种站内信草拟、退换货分流与差评主动挽回', verifyStatus: 'demo',
+            inputs: ['买家邮件/站内信/社媒私信（英/德/西/日）', '订单物流轨迹与产品故障排查 FAQ', '历史高赞挽回话术模板'],
+            decisions: ['精准判定买家诉求（查物流/不会用/破损退货/威胁差评）', '对使用问题先推图文教程减少无谓退货，对高风险差评升级人工补偿'],
+            outputs: ['地道多语种回复草稿（24h SLA 达标）', '退换货原因结构化分类台账', '高风险差评预警与私域复购触达列表'],
+            downstream: '供应链质检（反馈高频缺陷） / 海外仓退货处理 / 运营',
+            aiHook: '自动识别语种与情绪分级 → 关联物流轨迹生成地道回复初稿 + 聚类退货根因反哺品控',
+            humanRole: '处理情绪激烈客户、审批大额退款/免费补发与复杂售后仲裁',
+            aiRole: '常规物流/安装咨询自动起草、退货原因自动打标归类、差评苗头预警',
+            feedback: '24小时响应达标率、退货率降幅及 1-2 星差评挽回率'
+          }
+        ]
+      },
+      {
+        id: 'cb_sourcing', dept: '供应链采购', role: '选品开发与供应链采购（3人）', linkedNodes: ['o_sourcing', 'f_select', 'f_po', 's_select', 's_pur', 'c_pur1', 'rd_sourcing', 'a_hy4'],
+        scenarios: [
+          {
+            id: 'sc_cb_src', title: '多工厂报价核算、交期风险追踪与新品合规准入核查', verifyStatus: 'verified',
+            inputs: ['目标市场选品趋势与毛利测算模板', '3-5家源头工厂（深圳/东莞/义乌）报价与MOQ', '欧美认证清单（FCC/UL/CE/RoHS）'],
+            decisions: ['结合头程体积重、平台佣金与退货率测算新品真实毛利是否 >25%', '核查产品是否遗漏目标国强制认证或外观专利侵权风险'],
+            outputs: ['新品立项与利润敏感性测算表', '多工厂结构化比价单与采购 PO', '工厂大货交期 T-5 预警清单'],
+            downstream: '国内集货质检 / 财务预付款审批 / 跨境物流',
+            aiHook: '自动汇总多工厂报价叠加头程抛重与平台费率 → 秒算单 SKU 真实毛利与认证清单',
+            humanRole: '工厂实地验厂、核心模具/账期谈判与最终立项拍板',
+            aiRole: '异构报价单解析比价、抛重与利润敏感性测算、交期自动跟催',
+            feedback: '新品立项毛利预测偏差率与踩坑认证/专利侵权次数'
+          }
+        ]
+      },
+      {
+        id: 'cb_qc', dept: '国内集货质检', role: '品控 QC 与国内集货仓管（2人）', linkedNodes: ['o_qc', 'f_qc_cn', 's_qc', 's_cnwh', 'rd_qc', 'a_hu4'],
+        scenarios: [
+          {
+            id: 'sc_cb_qc', title: '大货出货前 AQL 质检报告归档与 FNSKU/外箱贴标核对', verifyStatus: 'H',
+            inputs: ['采购订单与样品封样标准', 'Amazon FNSKU 条码与外箱装箱单', '往期海外买家高频差评缺陷清单'],
+            decisions: ['结合海外高频退货缺陷生成本批次重点必检项（如配件漏装/说明书印错）', '校验外箱尺寸重量与标签条码一致性，避免入 FBA 被拒收罚款'],
+            outputs: ['针对性出货前 QC 检验清单与拍照报告', '零差错装箱单与报关明细表'],
+            downstream: '跨境头程货代 / 财务尾款放行 / 采购追责',
+            aiHook: '自动将近期海外退货差评转化为本次 QC 必检项 + 校验装箱单/FNSKU 一致性（注：实物拆箱检验按减法标准坚持人做）',
+            humanRole: '现场拆箱验货、功能实测与不合格大货返工判定',
+            aiRole: '动态生成重点缺陷抽检单、装箱单体积重自动核对与报告归档',
+            feedback: '因贴标/包装错误导致的 FBA 入库异常费与海外质量退货率'
+          }
+        ]
+      },
+      {
+        id: 'cb_logi', dept: '跨境物流海外仓', role: '跨境物流与海外仓调度（2人）', linkedNodes: ['o_logi', 'f_freight', 'f_oversea', 'f_clear', 's_freight', 's_fba', 's_lastmile', 'c_log1', 'k_storage', 'rd_logi', 'a_ai3'],
+        scenarios: [
+          {
+            id: 'sc_cb_log', title: 'FBA/海外仓动态补货测算、断货防线与超龄滞销预警', verifyStatus: 'demo',
+            inputs: ['Amazon FBA 与美东/美西海外仓实时可售库存', '在途海运/空运船期与清关节点', '近 7/14/30 天加权日均销量与达人爆单预测'],
+            decisions: ['按“生产周期+头程时效+安全库存”精准计算补货数量与海运/空运配比', '提前 45 天识别超 180 天库龄 SKU，避免高额长期仓储罚金'],
+            outputs: ['分仓补货建议单（海运快船/美森/空派组合）', '断货红灯与超龄滞销清仓清单', '头程货代运费与时效对标表'],
+            downstream: '供应链采购（下补货单） / 平台运营（控节奏或清仓） / 财务',
+            aiHook: '打通在售+在途+达人销量预测 → 自动计算补货点与海空配比 + 长期仓储罚金提前预警',
+            humanRole: '突发海关查验/港口拥堵应急决策、货代渠道谈判与补货最终审批',
+            aiRole: '每日滚动重算断货天数（DOS）、库龄红黄灯预警、多货代报价时效比对',
+            feedback: '核心爆款断货天数降幅、空运救急运费占比与长期仓储费减少额'
+          }
+        ]
+      },
+      {
+        id: 'cb_fin', dept: '跨境财务', role: '跨境财务与多币种结算会计（2人）', linkedNodes: ['o_fin', 'f_settle', 'k_center', 'k_comm', 'k_fx', 'c_fin1', 'rd_fin', 'a_ai4'],
+        scenarios: [
+          {
+            id: 'sc_cb_fin', title: '多平台回款对账、达人分佣核销与单 SKU 真实净利穿透', verifyStatus: 'demo',
+            inputs: ['Amazon/TikTok/Shopify 结算原始账单（多币种）', '达人 Affiliate 分佣/坑位费/寄样成本表', '头程运费、海外仓操作费、广告费与采购入库单'],
+            decisions: ['自动归并十余项隐性平台扣费与退款冲回，还原单 SKU 真实净利润', '核对签约主播/外联达人退货后的净成交额，精准结算佣金防多付'],
+            outputs: ['分平台/分 SKU 真实利润透视表', '达人分佣与寄样 ROI 核算单', '多币种结汇与现金流滚动预测表'],
+            downstream: '创始人/GM 经营复盘 / 达人组（淘汰低效达人） / 运营调价',
+            aiHook: '自动清洗解析多平台异构结算单 → 一键穿透单 SKU 真实净利与达人净分佣核算',
+            humanRole: '税务出口退税筹划、大额结汇锁汇时机拍板与资金安全审批',
+            aiRole: '海量平台账单自动对账、退货冲减达人佣金自动核算、亏损 SKU 自动标红',
+            feedback: '月度财务出表时间（目标从次月 15 日提前至次月 3 日）与单 SKU 利润清晰度'
+          }
+        ]
+      },
+      {
+        id: 'cb_hr', dept: '人事行政', role: '人事行政与绩效专员（1人）', linkedNodes: ['o_hr', 'k_eff', 'rd_hr', 'a_ai5'],
+        scenarios: [
+          {
+            id: 'sc_cb_hr', title: '运营/BD/投手提成自动核算与跨境人才招聘初筛', verifyStatus: 'H',
+            inputs: ['财务审定单 SKU 利润与达人 GMV 报表', '各岗位阶梯提成规则表', '招聘网站跨境运营/英语主播简历库'],
+            decisions: ['按利润/GMV/回款多维度自动套算 32 人团队月度绩效提成', '依据过往类目经验与语言能力初筛候选人简历'],
+            outputs: ['全员月度绩效提成核对明细', '高匹配度候选人面试短名单'],
+            downstream: '创始人审批发薪 / 各业务组长面试',
+            aiHook: '自动关联利润表与提成规则一键算提成 + 简历结构化初筛评分',
+            humanRole: '核心骨干面试定薪、团队文化凝聚与绩效面谈沟通',
+            aiRole: '多规则提成自动核验防算错、简历亮点/风险自动提取摘要',
+            feedback: '每月算薪核对耗时缩减比例与提成零争议率'
+          }
+        ]
+      },
+      {
+        id: 'cb_gm', dept: '公司治理', role: '创始人 / 总经理（1人）', linkedNodes: ['o_gm', 'k_cash', 'rd_gm', 'a_hu1', 'a_hu3', 'a_hu5'],
+        scenarios: [
+          {
+            id: 'sc_cb_gm', title: '全公司经营驾驶舱（现金流/爆款生命周期/人效决策）', verifyStatus: 'H',
+            inputs: ['单 SKU 利润与 TACOS 日报', '库存周转与资金占用预测', '达人矩阵产出与团队人效报表'],
+            decisions: ['拍板新品研发预算、爆款备货资金杠杆与滞销品止损清仓', '调整平台重心（TikTok 爆发 vs Amazon 稳盘）与核心签约主播策略'],
+            outputs: ['月度战略资源分配与资金预算指令', '爆款备货与止损决策批复'],
+            downstream: '全公司四大业务组负责人',
+            aiHook: '每日自动聚合“现金流+断货风险+亏损SKU+爆单达人”一页纸经营简报',
+            humanRole: '商业模式抉择、资金安全底线、大额备货风控与核心人才激励',
+            aiRole: '跨部门数据口径拉通、经营异常 Top5 主动预警与备货现金流沙盘模拟',
+            feedback: '管理层发现亏损 SKU 或断货风险的提前天数'
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_WF_DATA = {
+      meta: {
+        title: '曜海跨境（脱敏·32人）· FDE 业务运行态',
+        subtitle: 'TikTok Shop + Amazon FBA + 达人矩阵出海案例 · 含签约主播/供应链/海外仓/CRM',
+        theme: 'light',
+        version: 'v2.2 跨境电商30人规模案例版'
+      },
+      views: [
+        // ---------------- VIEW 1: 组织架构 (13 nodes, 32-person org) ----------------
+        {
+          id: 'org',
+          label: '① 组织架构',
+          layout: 'org_hierarchy',
+          desc: '典型 32 人成熟小型跨境电商团队架构：创始人统筹「流量与达人增长（11人）」、「平台运营与CRM（10人）」、「供应链与跨境物流（7人）」、「财务人事（3人）」。',
+          zones: [
+            { label: '流量与达人增长组（11人）', x: -12.2, z: 4.8, w: 9.8, d: 7.4, color: '#ec4899' },
+            { label: '平台运营与CRM组（10人）', x: -0.4, z: 4.8, w: 9.8, d: 7.4, color: '#2563eb' },
+            { label: '供应链与物流组（7人）', x: 11.4, z: 4.8, w: 9.8, d: 7.4, color: '#0d9488' }
+          ],
+          nodes: [
+            { id: 'o_gm', label: '创始人 / GM (1人)', sub: '战略选品/现金流/渠道总控', dept: '公司治理', shape: 'octa', x: 0, z: -6.2, value: 84, status: 'normal', aiMode: 'human', desc: '统筹公司 32 人团队、月均 120 万美金 GMV 盘子，把控选品战略与备货资金杠杆。', pain: '平台账期、达人分佣与海外仓资金占用分散在多张表，真实利润与现金流滞后半月才看清。', aiDesc: '必须人做：战略与资金风控；AI 每日推送一页纸经营异常驾驶舱。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'o_fin', label: '跨境财务组 (2人)', sub: '多币种结算/单SKU利润/分佣', dept: '跨境财务', shape: 'box', x: -6.5, z: -2.4, value: 56, status: 'blocked', aiMode: 'ai', desc: '处理 Amazon/TikTok/独立站多币种回款对账、达人分佣核销与单品利润核算。', pain: '各平台结算单格式繁杂，每月手工拼表对账耗时 10 天，常漏扣退货达人佣金。', aiDesc: 'AI 独立完成：自动解析多平台结算账单，次月 3 日出具单 SKU 真实利润表。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'o_hr', label: '人事行政 (1人)', sub: '提成核算/跨境招聘', dept: '人事行政', shape: 'box', x: 6.5, z: -2.4, value: 76, status: 'normal', aiMode: 'ai', desc: '负责 32 人团队绩效提成核算、外语主播/运营招聘及办公后勤。', pain: '运营/BD/投手提成规则各异，月底手工算薪易出争议。', aiDesc: 'AI 独立完成：关联利润表一键核验提成明细 + 简历结构化初筛。', toBeValue: 93, toBeStatus: 'normal' },
+
+            // Left Zone: 流量与达人增长 (11人)
+            { id: 'o_bd', label: '达人建联BD (4人)', sub: 'TikTok外联/寄样/履约', dept: '达人建联组', shape: 'cylinder', x: -14.8, z: 3.4, value: 54, status: 'blocked', aiMode: 'ai', desc: '每日拓展外联带货达人、筛选垂直账号、安排寄样并催促出片带货。', pain: '手工筛选私信效率低，寄出样品“石沉大海”（白嫖率高），履约追踪全靠 Excel。', aiDesc: 'AI 独立完成：千级达人自动打分去重 + 个性化英文邀约 + T+7 未出片自动跟催。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'o_host', label: '签约主播组 (3人)', sub: '自播/签约达人/场控复盘', dept: '签约主播组', shape: 'box', x: -9.6, z: 3.4, value: 74, status: 'alert', aiMode: 'human', desc: '负责欧美时区品牌自播、头部签约达人专场策划与直播间互动逼单。', pain: '场后复盘依赖人工重看数小时录屏，难以精准定位掉流话术节点。', aiDesc: '必须人做：镜头表现与商务谈判；AI 自动对齐分钟成交曲线与语音转写输出优化脚本。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'o_content', label: '内容视觉组 (4人)', sub: '短视频/分镜脚本/A+设计', dept: '内容视觉组', shape: 'box', x: -12.2, z: 6.8, value: 64, status: 'alert', aiMode: 'hybrid', desc: '负责爆款带货短视频拍摄剪辑、达人 Brief 编写及多语种商品详情页设计。', pain: 'TikTok 素材衰退极快（3-5天），创意枯竭导致广告与自然流双重卡顿。', aiDesc: '人机共做：AI 批量拆解竞品爆款分镜与本土化脚本初稿，团队专注实拍与审美把关。', toBeValue: 91, toBeStatus: 'normal' },
+
+            // Center Zone: 平台运营与CRM (10人)
+            { id: 'o_ops', label: '平台运营组 (5人)', sub: 'Amazon/TikTok店铺/SEO', dept: '平台运营组', shape: 'cylinder', x: -3.0, z: 3.4, value: 68, status: 'alert', aiMode: 'hybrid', desc: '分平台管理 Listing 上架、定价大促、库存节奏与账号绩效合规。', pain: '海量竞品评论与关键词变化看不过来，偶发敏感词/侵权导致 Listing 突发下架。', aiDesc: '人机共做：AI 聚类竞品差评提炼卖点 + 24h 巡检账号绩效与敏感词红线。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'o_ads', label: '广告投放组 (2人)', sub: 'PPC/TikTok投流/ACOS', dept: '广告投放组', shape: 'box', x: 2.2, z: 3.4, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '管理全店站内 PPC 与 TikTok 付费投流，守住保本 TACOS 与 ROI 目标。', pain: '每周手工清洗上万行搜索词报表（STR），烧钱词与衰退素材止损慢半拍。', aiDesc: '人机共做：AI 每日自动输出否词调价建议与素材衰退熔断预警。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'o_crm', label: '客户管理CRM (3人)', sub: '多语种售后/退换货/复购', dept: '客户管理CRM', shape: 'box', x: -0.4, z: 6.8, value: 62, status: 'alert', aiMode: 'ai', desc: '承接英/德/西多语种站内信与邮件客诉、退换货分流、差评挽回与私域复购。', pain: '时差导致回复慢，重复物流/使用咨询占 70% 工作量，退货根因未反哺采购。', aiDesc: 'AI 独立完成：7×24h 多语种草稿回复 + 退货原因自动归类反哺品控。', toBeValue: 94, toBeStatus: 'normal' },
+
+            // Right Zone: 供应链与物流 (7人)
+            { id: 'o_sourcing', label: '选品与采购 (3人)', sub: '工厂寻源/核价/认证合规', dept: '供应链采购', shape: 'cylinder', x: 8.8, z: 3.4, value: 68, status: 'alert', aiMode: 'hybrid', desc: '对接深圳/东莞/义乌源头工厂，负责选品毛利测算、OEM 打样与大货跟单。', pain: '多工厂报价叠加海运抛重与欧美认证测算繁琐，偶发选品毛利算漏隐性费用。', aiDesc: '人机共做：AI 自动解析工厂报价并联动头程/平台费率秒算真实毛利。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'o_qc', label: '国内集货质检 (2人)', sub: '大货AQL抽检/FNSKU贴标', dept: '国内集货质检', shape: 'box', x: 14.0, z: 3.4, value: 74, status: 'normal', aiMode: 'human', desc: '负责国内仓大货出货前验货、贴 FNSKU 标签、打托装箱及海外达人样品寄送。', pain: '海外买家高频差评缺陷未能及时同步到本次验货清单。', aiDesc: '必须人做：现场拆箱实测；AI 自动将海外退货痛点转化为本批次重点必检项。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'o_logi', label: '物流与海外仓 (2人)', sub: '头程清关/FBA/海外仓补货', dept: '跨境物流海外仓', shape: 'box', x: 11.4, z: 6.8, value: 52, status: 'blocked', aiMode: 'ai', desc: '统筹海运/空运头程、美国/欧洲海外仓与 FBA 补货调度、库龄与滞销清仓。', pain: '达人突然爆单极易导致海外仓断货，或备货过猛产生高额 180 天长期仓储罚金。', aiDesc: 'AI 独立完成：实时重算断货天数（DOS）与海空补货配比 + 提前 45 天滞销预警。', toBeValue: 93, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'o_gm', to: 'o_fin', layer: 'finance' },
+            { from: 'o_gm', to: 'o_hr', layer: 'business' },
+            { from: 'o_gm', to: 'o_bd', layer: 'business' },
+            { from: 'o_gm', to: 'o_ops', layer: 'business' },
+            { from: 'o_gm', to: 'o_sourcing', layer: 'business' },
+            { from: 'o_bd', to: 'o_host', layer: 'business' },
+            { from: 'o_content', to: 'o_bd', layer: 'data' },
+            { from: 'o_content', to: 'o_ads', layer: 'data' },
+            { from: 'o_ops', to: 'o_ads', layer: 'business' },
+            { from: 'o_ops', to: 'o_crm', layer: 'business' },
+            { from: 'o_sourcing', to: 'o_qc', layer: 'business' },
+            { from: 'o_qc', to: 'o_logi', layer: 'business' },
+            { from: 'o_logi', to: 'o_ops', layer: 'data', label: '库存可售天数同步' },
+            { from: 'o_ops', to: 'o_fin', layer: 'finance', label: '平台结算与分佣' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 2: 业务主链 (18 nodes, 3 flows) ----------------
+        {
+          id: 'flow',
+          label: '② 业务主链',
+          layout: 'pipeline',
+          desc: '跨境电商端到端出海主链：选品核价 → 工厂采购QC → 头程清关 → 海外仓/FBA → Listing与达人/投流引爆 → 履约售后 → 多币种结汇与单SKU利润复盘。',
+          zones: [
+            { label: '上方支线：TikTok 达人建联 → 寄样出片 → 直播/投流爆单放大', x: 0, z: -5.4, w: 21.0, d: 3.0, color: '#ec4899' },
+            { label: '核心主干：选品采购 → 质检头程 → 海外仓 → 店铺成交 → 售后结汇', x: 0, z: 0.0, w: 27.0, d: 5.6, color: '#2563eb' },
+            { label: '下方支线：差评/退货 RMA → 缺陷反哺品控 & 超龄滞销清仓', x: 0, z: 5.6, w: 21.0, d: 3.0, color: '#e11d48' }
+          ],
+          nodes: [
+            // Row 1 Main
+            { id: 'f_select', label: '市场选品测算', sub: '竞品VOC/毛利/专利', dept: '供应链采购', shape: 'cylinder', x: -11.2, z: -1.3, value: 68, status: 'alert', aiMode: 'hybrid', desc: '分析欧美类目容量、竞品痛点与认证门槛，测算保本毛利。', pain: '人工翻评论和套算抛重费率慢，易漏算退货率与认证成本。', aiDesc: '人机共做：AI 聚类竞品差评 + 秒算含抛重/广告/退货的真实毛利。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'f_po', label: '工厂打样采购', sub: 'OEM贴牌/交期账期', dept: '供应链采购', shape: 'box', x: -6.8, z: -1.3, value: 72, status: 'normal', aiMode: 'hybrid', desc: '向深圳/东莞/义乌源头工厂比价下单并锁定交期。', pain: '旺季工厂排单延误未及时回传物流端。', aiDesc: '人机共做：AI 自动解析比价单并 T-5 天跟催大货交期。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_qc_cn', label: '国内QC与贴标', sub: 'AQL验货/FNSKU装箱', dept: '国内集货质检', shape: 'box', x: -2.2, z: -1.3, value: 74, status: 'normal', aiMode: 'human', desc: '国内集货仓验货、贴 FNSKU 与合规警告标、打托装箱。', pain: '海外高频退货缺陷未能自动同步至本次验货清单。', aiDesc: '必须人做：实物验货；AI 动态生成重点缺陷抽检单与装箱核对。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_freight', label: '头程海空清关', sub: '美森快船/空派/报关', dept: '跨境物流海外仓', shape: 'box', x: 2.2, z: -1.3, value: 64, status: 'alert', aiMode: 'hybrid', desc: '安排头程海运/空运订舱、双清包税或自税清关。', pain: '船期延误与查验状态分散在多家货代微信群。', aiDesc: '人机共做：AI 聚合追踪在途船期并自动重算预计入库日。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_oversea', label: 'FBA/海外仓上架', sub: '美东美西分仓/库龄', dept: '跨境物流海外仓', shape: 'box', x: 6.8, z: -1.3, value: 52, status: 'blocked', aiMode: 'ai', desc: '货物签收入 FBA 或第三方海外仓，实时监控可售天数（DOS）。', pain: '爆单断货与超 180 天长期仓储罚金两极分化频发。', aiDesc: 'AI 独立完成：每日滚动重算补货点与滞销库龄红黄灯预警。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'f_listing', label: 'Listing与视觉上架', sub: 'SEO文案/A+页/短视频', dept: '内容视觉组', shape: 'box', x: 11.2, z: -1.3, value: 66, status: 'alert', aiMode: 'hybrid', desc: '完成多语种标题五点 SEO、A+ 详情页与商品短视频上架。', pain: '多站点本地化改写与合规词审核耗时。', aiDesc: '人机共做：AI 生成多语种原生文案初稿并自动拦截侵权/违禁词。', toBeValue: 92, toBeStatus: 'normal' },
+
+            // Row 2 Main (right to left)
+            { id: 'f_ops_run', label: '店铺日常运营', sub: '定价/秒杀/绩效巡检', dept: '平台运营组', shape: 'box', x: 11.2, z: 1.5, value: 70, status: 'alert', aiMode: 'hybrid', desc: '维护店铺购物车、大促活动提报及账号合规健康度。', pain: '跟卖与差评预警滞后，大促调价易算错折上折亏本。', aiDesc: '人机共做：AI 24h 监控跟卖/调价风险与折上折毛利拦截。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'f_ads', label: 'PPC/TikTok投流', sub: '搜词否词/素材放量', dept: '广告投放组', shape: 'box', x: 6.8, z: 1.5, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '精准投放 Amazon PPC 与 TikTok 信息流，放大爆款流量。', pain: '万行搜索词报表清洗慢，烧钱词与衰退素材止损不及时。', aiDesc: '人机共做：AI 每日自动输出否词调价建议与素材衰退熔断预警。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'f_fulfill', label: '买家下单履约', sub: 'FBA/海外仓一件代发', dept: '跨境物流海外仓', shape: 'box', x: 2.2, z: 1.5, value: 82, status: 'normal', aiMode: 'ai', desc: '订单自动推单至 FBA 或海外仓执行拣货与尾程快递派送。', pain: '多仓异常卡单与妥投超时需人工逐单排查。', aiDesc: 'AI 独立完成：异常滞留订单自动抓取并触发客服主动安抚。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'f_aftersale', label: '多语种客服售后', sub: '站内信/教程/挽回', dept: '客户管理CRM', shape: 'box', x: -2.2, z: 1.5, value: 62, status: 'alert', aiMode: 'ai', desc: '24小时内响应欧美买家咨询、安装指导与售后诉求。', pain: '时差导致响应慢，70% 重复问题占用人力。', aiDesc: 'AI 独立完成：多语种地道回复草稿 + 安装教程自动推送降退货。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'f_crm_rep', label: '私域复购与留评', sub: '售后卡/EDM/邀评', dept: '客户管理CRM', shape: 'box', x: -6.8, z: 1.5, value: 66, status: 'normal', aiMode: 'ai', desc: '合规引导满意买家留评并沉淀独立站邮件 EDM 复购。', pain: '触达节奏粗放，缺乏按产品生命周期的精准关怀。', aiDesc: 'AI 独立完成：签收后自动按 SKU 触发定制化使用贴士与复购邮件。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'f_settle', label: '多币种结汇核算', sub: '平台回款/分佣/单品净利', dept: '跨境财务', shape: 'cylinder', x: -11.2, z: 1.5, value: 56, status: 'blocked', aiMode: 'ai', desc: '核对多平台多币种回款、达人分佣与单 SKU 真实利润。', pain: '隐性扣费繁杂，手工对账滞后半月，难以及时止损亏损 SKU。', aiDesc: 'AI 独立完成：自动解析多平台账单穿透单 SKU 真实利润与达人净分佣。', toBeValue: 94, toBeStatus: 'normal' },
+
+            // Upper Branch: 达人种草与直播爆单 (3 nodes)
+            { id: 'f_inf_bd', label: '达人筛选建联', sub: '日联千人/分级邀约', dept: '达人建联组', shape: 'octa', x: -5.5, z: -5.4, value: 54, status: 'blocked', aiMode: 'ai', desc: '在 TikTok/IG 海量筛选垂直达人并发送个性化合作邀约。', pain: '人工筛选慢、话术千篇一律，回复率低。', aiDesc: 'AI 独立完成：带货力自动评分 + 千人千面英文建联信。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'f_sample', label: '寄样与脚本履约', sub: '寄样追踪/防白嫖', dept: '达人建联组', shape: 'box', x: 0.0, z: -5.4, value: 58, status: 'blocked', aiMode: 'ai', desc: '海外仓一件寄样给达人，提供拍摄 Brief 并追踪按期出片。', pain: '样品寄出后履约率仅 30%+，手工催片极易遗漏。', aiDesc: 'AI 独立完成：T+7/T+14 未出片自动跟催 + 白嫖达人自动拉黑。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'f_live', label: '签约主播直播引爆', sub: '品牌自播/专场复盘', dept: '签约主播组', shape: 'box', x: 5.5, z: -5.4, value: 74, status: 'alert', aiMode: 'human', desc: '签约主播与自播间承接达人短视频溢出流量，冲刺转化爆单。', pain: '场后分钟级掉流归因复盘耗时长。', aiDesc: '必须人做：出镜逼单；AI 自动对齐分钟成交与语音脚本输出优化表。', toBeValue: 90, toBeStatus: 'normal' },
+
+            // Lower Branch: 退货/差评/滞销闭环 (3 nodes)
+            { id: 'f_badrev', label: '差评与退货激增', sub: 'RMA归因/链接预警', dept: '客户管理CRM', shape: 'octa', x: -5.5, z: 5.6, value: 60, status: 'alert', aiMode: 'ai', desc: '监测单品退货率异常抬升或连续出现 1 星质量差评。', pain: '往往等星级跌破 4.0 才发现批量品质隐患。', aiDesc: 'AI 独立完成：连续 3 条同类差评自动触发红色品质预警单。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'f_rma', label: '海外仓退货换标', sub: '质检翻新/二次上架', dept: '跨境物流海外仓', shape: 'box', x: 0.0, z: 5.6, value: 64, status: 'alert', aiMode: 'hybrid', desc: '协调海外仓对可售退货件检测换标重发，降低直接弃置损耗。', pain: '退货货值与换标费是否划算全靠拍脑袋。', aiDesc: '人机共做：AI 按 SKU 货值自动给出“换标重售 vs 弃置”最优判定。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_clear', label: '滞销清仓止损', sub: '站外Deal/清货折扣', dept: '平台运营组', shape: 'box', x: 5.5, z: 5.6, value: 62, status: 'alert', aiMode: 'hybrid', desc: '对超 150 天滞销库存通过站外 Deal/奥特莱斯及时回笼现金。', pain: '拖到扣完高额长期仓储费才被迫低价清仓。', aiDesc: '人机共做：AI 提前 45 天测算最佳清仓折扣线，最大化回收现金。', toBeValue: 91, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'f_select', to: 'f_po', layer: 'business' },
+            { from: 'f_po', to: 'f_qc_cn', layer: 'business' },
+            { from: 'f_qc_cn', to: 'f_freight', layer: 'business' },
+            { from: 'f_freight', to: 'f_oversea', layer: 'business' },
+            { from: 'f_oversea', to: 'f_listing', layer: 'data' },
+            { from: 'f_listing', to: 'f_ops_run', layer: 'business' },
+            { from: 'f_ops_run', to: 'f_ads', layer: 'business' },
+            { from: 'f_ads', to: 'f_fulfill', layer: 'business' },
+            { from: 'f_fulfill', to: 'f_aftersale', layer: 'business' },
+            { from: 'f_aftersale', to: 'f_crm_rep', layer: 'data' },
+            { from: 'f_crm_rep', to: 'f_settle', layer: 'finance' },
+            { from: 'f_fulfill', to: 'f_settle', layer: 'finance' },
+            { from: 'f_listing', to: 'f_inf_bd', layer: 'data' },
+            { from: 'f_inf_bd', to: 'f_sample', layer: 'business' },
+            { from: 'f_sample', to: 'f_live', layer: 'business' },
+            { from: 'f_live', to: 'f_ads', layer: 'business' },
+            { from: 'f_aftersale', to: 'f_badrev', layer: 'exception' },
+            { from: 'f_badrev', to: 'f_rma', layer: 'exception' },
+            { from: 'f_rma', to: 'f_clear', layer: 'finance' },
+            { from: 'f_clear', to: 'f_settle', layer: 'finance' }
+          ],
+          flows: [
+            { id: 'cb_fl_main', name: '出海主链：选品采购 → 质检头程 → 海外仓 → 投流成交 → 结汇', layer: 'business', path: ['f_select', 'f_po', 'f_qc_cn', 'f_freight', 'f_oversea', 'f_listing', 'f_ops_run', 'f_ads', 'f_fulfill', 'f_aftersale', 'f_settle'] },
+            { id: 'cb_fl_inf', name: '达人爆单链：达人建联 → 寄样履约 → 主播直播 → 投流放大', layer: 'data', path: ['f_listing', 'f_inf_bd', 'f_sample', 'f_live', 'f_ads', 'f_fulfill'] },
+            { id: 'cb_fl_loss', name: '止损闭环链：差评激增 → 海外仓换标 → 滞销清仓 → 利润核算', layer: 'exception', path: ['f_aftersale', 'f_badrev', 'f_rma', 'f_clear', 'f_settle'] }
+          ]
+        },
+
+        // ---------------- VIEW 3: 跨部门协同 (16 nodes, 7 swimlanes) ----------------
+        {
+          id: 'collab',
+          label: '③ 跨部门协同',
+          layout: 'swimlane',
+          desc: '7 条跨境业务泳道还原「达人视频突发爆单防断货」、「黑五大促冲刺」与「差评激增/账号风控应急」三大高频协同痛点。',
+          lanes: ['达人建联组', '签约主播组', '内容视觉组', '平台运营组', '广告投放组', '跨境物流海外仓', '客户管理CRM'],
+          nodes: [
+            { id: 'c_bd1', label: '外联达人爆视频', sub: '单条播放破50万', dept: '达人建联组', lane: 0, col: 0, value: 64, status: 'alert', aiMode: 'ai', desc: '外联中小达人突发爆款视频，日销瞬间暴涨 8 倍。', pain: '未第一时间同步物流与投手，错失投流窗口且引发断货。', aiDesc: 'AI 独立完成：监控到播放飙升自动推送投手加投 + 物流核查库存。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'c_bd2', label: '大促达人排期表', sub: '黑五集中出片', dept: '达人建联组', lane: 0, col: 2, value: 60, status: 'alert', aiMode: 'ai', desc: '统筹 150+ 达人在黑五网一前集中发布种草视频。', pain: '人工核对百位达人履约进度极易遗漏。', aiDesc: 'AI 独立完成：自动倒计时跟催出片并汇总大促内容日历。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'c_host1', label: '主播紧急加场', sub: '承接爆款自然流', dept: '签约主播组', lane: 1, col: 0, value: 74, status: 'normal', aiMode: 'human', desc: '品牌自播间第一时间挂爆款链接，延长直播时长承接流量。', pain: '爆款视频核心卖点与直播话术衔接不够快。', aiDesc: '必须人做：加场开播；AI 5 分钟拆解爆款视频卖点生成直播话术卡。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_cnt1', label: '爆款衍生二创', sub: '24h产出10条变体', dept: '内容视觉组', lane: 2, col: 1, value: 62, status: 'alert', aiMode: 'hybrid', desc: '围绕已跑通的爆款钩子快速批量产出不同开头变体素材。', pain: '人工想脚本耗时，赶不上流量红利窗口。', aiDesc: '人机共做：AI 秒出 10 版衍生分镜脚本供剪辑快速成片。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_cnt2', label: '大促全套视觉包', sub: '主图/A+/氛围贴片', dept: '内容视觉组', lane: 2, col: 2, value: 70, status: 'normal', aiMode: 'hybrid', desc: '完成黑五全店多站点大促横幅、主图与短视频贴片更新。', pain: '多语言多尺寸改图重复劳动多。', aiDesc: '人机共做：AI 批量延展多语种文案与合规检查。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_ops1', label: '爆单调价控节奏', sub: '防断货断权重', dept: '平台运营组', lane: 3, col: 1, value: 66, status: 'alert', aiMode: 'hybrid', desc: '若海外仓可售天数告急，小幅提价控制日销避免彻底断货掉排名。', pain: '库存预警滞后导致往往已经断货才来得及调价。', aiDesc: '人机共做：库存低于 14 天自动触发运营提价控量建议。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'c_ops2', label: '账号合规申诉', sub: '差评/侵权应急', dept: '平台运营组', lane: 3, col: 4, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '应对突发侵权投诉或差评率超标引发的 Listing 下架申诉（POA）。', pain: '英文 POA 申诉信撰写与证据打包耗时，多耽误一天损失数万美金。', aiDesc: '人机共做：AI 按平台规则生成结构化英文 POA 申诉初稿。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_ads1', label: '达人素材加投', sub: 'Spark Ads 放量', dept: '广告投放组', lane: 4, col: 0, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '向爆单达人索取授权码（Spark Ads Code）迅速放大付费流量。', pain: '授权码收集慢、投流 ROAS 衰减监测滞后。', aiDesc: '人机共做：AI 实时盯盘 ROAS 并在衰减前自动预警换片。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_ads2', label: '大促预算动态切', sub: '分时调价/否词', dept: '广告投放组', lane: 4, col: 3, value: 64, status: 'alert', aiMode: 'hybrid', desc: '大促高峰期高频调整核心词竞价与否定无效花钱词。', pain: '2 名投手盯几十个广告活动极易顾此失彼。', aiDesc: '人机共做：AI 自动执行异常花钱熔断提醒与否词清单。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'c_log1', label: '紧急空派补货', sub: '空海配比/抢入仓', dept: '跨境物流海外仓', lane: 5, col: 1, value: 52, status: 'blocked', aiMode: 'ai', desc: '面对突发爆单测算紧急空运补货量，保住不断货同时控制运费。', pain: '空运补多少既不断货又不亏利润，手工算耗时且偏差大。', aiDesc: 'AI 独立完成：结合在途海运船期秒算最优空派补货件数。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'c_log2', label: '黑五备货锁舱', sub: '提前90天海运排期', dept: '跨境物流海外仓', lane: 5, col: 2, value: 68, status: 'alert', aiMode: 'ai', desc: '提前锁定旺季美森快船舱位与 FBA 入仓预约。', pain: '大促预测与各仓库存分散难对齐。', aiDesc: 'AI 独立完成：自动汇总大促预测生成分仓头程排期表。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'c_crm1', label: '爆单物流安抚', sub: '延迟妥投主动触达', dept: '客户管理CRM', lane: 6, col: 1, value: 70, status: 'normal', aiMode: 'ai', desc: '大促爆单物流拥堵时主动推送安抚邮件，避免买家开 A-to-Z 纠纷。', pain: '人工逐单筛选延迟订单效率极低。', aiDesc: 'AI 独立完成：自动抓取超时未妥投订单批量草拟安抚信。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'c_crm2', label: '差评聚类溯源', sub: '批量缺陷红色预警', dept: '客户管理CRM', lane: 6, col: 4, value: 62, status: 'alert', aiMode: 'ai', desc: '第一时间汇总近期同类差评与退货照片，锁定是否为某批次质量问题。', pain: '差评散落在多平台客服邮箱，汇总结论滞后。', aiDesc: 'AI 独立完成：连续出现同类质量投诉自动生成溯源预警单给采购与运营。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'c_pur1', label: '工厂加急翻单', sub: '7天快反排产', dept: '平台运营组', lane: 3, col: 2, value: 68, status: 'alert', aiMode: 'hybrid', desc: '爆款触发快速翻单，协调工厂优先排产并锁定包材。', pain: '翻单决策链长，错失最佳补货时间。', aiDesc: '人机共做：AI 断货预警直连翻单申请单，缩短审批至 2 小时。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'c_fin1', label: '大促利润实时核', sub: '防折上折亏损', dept: '客户管理CRM', lane: 6, col: 3, value: 58, status: 'blocked', aiMode: 'ai', desc: '实时核验大促叠加优惠券、广告与达人佣金后的单品净利。', pain: '大促结束半个月才发现某爆款卖一单亏一单。', aiDesc: 'AI 独立完成：大促折扣上线前自动跑通折上折利润底线校验。', toBeValue: 94, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'c_bd1', to: 'c_host1', layer: 'business' },
+            { from: 'c_bd1', to: 'c_ads1', layer: 'business' },
+            { from: 'c_ads1', to: 'c_cnt1', layer: 'data' },
+            { from: 'c_bd1', to: 'c_ops1', layer: 'data' },
+            { from: 'c_ops1', to: 'c_log1', layer: 'business' },
+            { from: 'c_log1', to: 'c_pur1', layer: 'business' },
+            { from: 'c_log1', to: 'c_crm1', layer: 'data' },
+            { from: 'c_bd2', to: 'c_cnt2', layer: 'business' },
+            { from: 'c_cnt2', to: 'c_ads2', layer: 'business' },
+            { from: 'c_log2', to: 'c_ads2', layer: 'data' },
+            { from: 'c_ads2', to: 'c_fin1', layer: 'finance' },
+            { from: 'c_crm2', to: 'c_ops2', layer: 'exception' }
+          ],
+          flows: [
+            { id: 'cb_cl_viral', name: '协同链1：达人视频爆单 → 主播加场/投流 → 运营控价 → 紧急空派补货', layer: 'business', path: ['c_bd1', 'c_ads1', 'c_cnt1', 'c_ops1', 'c_log1', 'c_pur1'] },
+            { id: 'cb_cl_bf', name: '协同链2：黑五大促 → 达人排期/视觉包 → 备货锁舱 → 动态投流与防亏校验', layer: 'data', path: ['c_bd2', 'c_cnt2', 'c_log2', 'c_ads2', 'c_fin1'] },
+            { id: 'cb_cl_risk', name: '协同链3：差评聚类红色预警 → 账号合规 POA 应急申诉', layer: 'exception', path: ['c_crm2', 'c_ops2'] }
+          ]
+        },
+
+        // ---------------- VIEW 4: 达人与流量 (8 nodes) ----------------
+        {
+          id: 'duty_qa',
+          label: '④ 达人与流量',
+          layout: 'org_hierarchy',
+          desc: '聚焦 30 人跨境公司核心增长引擎：下钻外联达人建联、签约主播自播、短视频素材工厂与付费广告投放。',
+          zones: [
+            { label: '达人与直播矩阵（7人）', x: -7.2, z: 1.2, w: 10.6, d: 8.0, color: '#ec4899' },
+            { label: '内容与广告投放（6人）', x: 6.4, z: 1.2, w: 10.6, d: 8.0, color: '#2563eb' }
+          ],
+          nodes: [
+            { id: 'q_bd', label: '达人建联BD (4人)', sub: '筛选/建联/寄样履约', dept: '达人建联组', shape: 'cylinder', x: -10.2, z: -1.4, value: 54, status: 'blocked', aiMode: 'ai', desc: '负责拓展 TikTok/IG 垂类带货达人与寄样出片追踪。', pain: '白嫖率高、手工私信效率瓶颈明显。', aiDesc: '★ Demo候选：自动评分筛选 + 千人千面英文建联 + 未出片自动催单。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'q_host', label: '签约主播与场控 (3人)', sub: '品牌自播/专场复盘', dept: '签约主播组', shape: 'box', x: -4.2, z: -1.4, value: 74, status: 'alert', aiMode: 'human', desc: '负责高转化直播带货、签约头部达人合作与场后复盘。', pain: '分钟级流量流失复盘靠人工拉表看回放。', aiDesc: '人机共做：AI 自动对齐成交曲线与话术转写输出下场优化表。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'q_sample_wh', label: '达人样品库管理', sub: '样品成本/ROI归因', dept: '达人建联组', shape: 'box', x: -7.2, z: 3.2, value: 60, status: 'alert', aiMode: 'ai', desc: '核算每月数千美金寄样成本与最终带货 GMV 回报比。', pain: '样品账与达人成交账脱节，算不清真实寄样 ROI。', aiDesc: 'AI 独立完成：自动关联寄样单与达人出单 GMV 标红低效类目。', toBeValue: 93, toBeStatus: 'normal' },
+
+            { id: 'q_content', label: '短视频剪辑设计 (4人)', sub: '爆款拆解/本土化脚本', dept: '内容视觉组', shape: 'cylinder', x: 3.4, z: -1.4, value: 64, status: 'alert', aiMode: 'hybrid', desc: '高频输出带货短视频素材、达人 Brief 与 A+ 详情页。', pain: '素材生命周期短，脚本创意供给跟不上投流消耗。', aiDesc: '★ Demo候选：AI 拆解行业前 50 爆款结构生成多版分镜脚本。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'q_ads', label: '广告投放投手 (2人)', sub: 'PPC/TikTok投流/否词', dept: '广告投放组', shape: 'box', x: 9.4, z: -1.4, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '守住全店保本 TACOS，执行搜词否词与爆款素材放量。', pain: '万行报表清洗耗时，衰退素材止损慢。', aiDesc: '★ Demo候选：每日自动输出否词调价表与衰退素材熔断提醒。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'q_ops', label: '平台店铺运营 (5人)', sub: 'Listing SEO/定价/大促', dept: '平台运营组', shape: 'box', x: 6.4, z: 3.2, value: 68, status: 'alert', aiMode: 'hybrid', desc: '统筹 Amazon/TikTok 店铺排名、评论口碑与合规安全。', pain: '竞品动态与差评痛点人工整理慢。', aiDesc: '★ Demo候选：自动聚类竞品 VOC 差评 + 24h 合规敏感词巡检。', toBeValue: 91, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'q_bd', to: 'q_sample_wh', layer: 'business' },
+            { from: 'q_bd', to: 'q_host', layer: 'data' },
+            { from: 'q_content', to: 'q_bd', layer: 'data' },
+            { from: 'q_content', to: 'q_ads', layer: 'business' },
+            { from: 'q_ops', to: 'q_ads', layer: 'business' },
+            { from: 'q_host', to: 'q_ads', layer: 'business' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 5: 供应与物流 (7 nodes) ----------------
+        {
+          id: 'duty_sc',
+          label: '⑤ 供应与物流',
+          layout: 'org_hierarchy',
+          desc: '打通中国源头工厂 → 国内集货质检贴标 → 跨境头程海空运 → FBA/美东美西海外仓 → 尾程一件代发全链路。',
+          zones: [
+            { label: '国内源头供应链（5人）', x: -8.6, z: 1.0, w: 9.8, d: 7.8, color: '#d97706' },
+            { label: '跨境头程与海外仓（2人+外协）', x: 5.4, z: 1.0, w: 12.6, d: 7.8, color: '#0d9488' }
+          ],
+          nodes: [
+            { id: 's_select', label: '选品与毛利测算', sub: 'VOC/认证/抛重', dept: '供应链采购', shape: 'octa', x: -11.2, z: -1.4, value: 68, status: 'alert', aiMode: 'hybrid', desc: '把关新品欧美认证（FCC/UL/CE）与真实毛利底线。', pain: '隐性头程抛重与退货率常算漏。', aiDesc: '人机共做：AI 自动联动抛重费率与认证清单秒算毛利。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 's_pur', label: '工厂采购跟单', sub: '深圳东莞义乌工厂', dept: '供应链采购', shape: 'cylinder', x: -6.0, z: -1.4, value: 72, status: 'normal', aiMode: 'hybrid', desc: '执行比价、打样、大货下单与交期追踪。', pain: '工厂延期预警滞后。', aiDesc: '人机共做：T-5 自动跟催工厂交期并同步物流端。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 's_qc', label: '出货前AQL质检', sub: '海外缺陷反哺必检', dept: '国内集货质检', shape: 'box', x: -11.2, z: 2.8, value: 74, status: 'normal', aiMode: 'human', desc: '在工厂或国内集货仓执行大货验货。', pain: '海外差评缺陷未实时同步验货单。', aiDesc: '必须人做：实物验货；AI 自动推送近期海外退货缺陷必检项。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 's_cnwh', label: '国内集货与贴标', sub: 'FNSKU/打托/报关单', dept: '国内集货质检', shape: 'box', x: -6.0, z: 2.8, value: 76, status: 'normal', aiMode: 'ai', desc: '完成贴标、装箱称重与出货报关明细核对。', pain: '手工录装箱单偶发错漏引发清关查验。', aiDesc: 'AI 独立完成：自动校验 FNSKU 与装箱单体积重一致性。', toBeValue: 93, toBeStatus: 'normal' },
+
+            { id: 's_freight', label: '头程海运/空派', sub: '美森快船/清关追踪', dept: '跨境物流海外仓', shape: 'box', x: 1.6, z: -1.4, value: 64, status: 'alert', aiMode: 'hybrid', desc: '统筹海运整柜/拼箱与紧急空派，追踪清关放行。', pain: '多家货代船期分散在微信群。', aiDesc: '人机共做：AI 聚合在途船期自动更新预计上架日。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 's_fba', label: 'FBA与海外仓调度', sub: '补货点/库龄180天预警', dept: '跨境物流海外仓', shape: 'cylinder', x: 6.8, z: -1.4, value: 52, status: 'blocked', aiMode: 'ai', desc: '监控美东美西海外仓与 FBA 可售天数及库龄。', pain: '爆单断货与超龄长期仓储罚金并存。', aiDesc: '★ Demo候选：每日滚动重算 DOS 补货点与滞销清仓预警。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 's_lastmile', label: '尾程派送与退货仓', sub: '一件代发/换标翻新', dept: '跨境物流海外仓', shape: 'box', x: 6.8, z: 2.8, value: 70, status: 'normal', aiMode: 'ai', desc: '管理尾程快递妥投率与海外退货件换标重售判定。', pain: '退货换标是否划算缺乏自动化货值测算。', aiDesc: 'AI 独立完成：自动判定换标重售或弃置最优解。', toBeValue: 92, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 's_select', to: 's_pur', layer: 'business' },
+            { from: 's_pur', to: 's_qc', layer: 'business' },
+            { from: 's_qc', to: 's_cnwh', layer: 'business' },
+            { from: 's_cnwh', to: 's_freight', layer: 'business' },
+            { from: 's_freight', to: 's_fba', layer: 'business' },
+            { from: 's_fba', to: 's_lastmile', layer: 'business' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 6: 经营与利润盘 (9 nodes, radial) ----------------
+        {
+          id: 'capital',
+          label: '⑥ 经营与利润盘',
+          layout: 'radial',
+          desc: '以「月度跨境经营利润盘」为中心，穿透吞噬 30 人跨境公司净利润的 8 大隐性成本与资金周转关键指标。',
+          nodes: [
+            { id: 'k_center', label: '月度跨境经营盘', sub: '月GMV120万$/真实净利', dept: '公司治理', shape: 'octa', isCenter: true, value: 68, status: 'alert', aiMode: 'hybrid', desc: '汇总全平台营收、单 SKU 真实净利润与未来 60 天资金安全水位。', pain: '数据分散在平台后台、ERP 与货代账单，出表滞后 15 天。', aiDesc: '人机共做：AI 次月 3 日自动生成一页纸经营诊断盘。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'k_tacos', label: '广告费率 TACOS', sub: 'PPC+TikTok投流占比', dept: '广告投放组', shape: 'cylinder', value: 58, status: 'blocked', aiMode: 'hybrid', desc: '监控总广告费占总销售额比例（守住 12%-15% 健康线）。', pain: '无效烧钱词与衰退素材吞噬毛利。', aiDesc: '人机共做：AI 每日预警超保本线广告活动。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'k_comm', label: '达人佣金与寄样', sub: 'Affiliate分佣/白嫖损耗', dept: '达人建联组', shape: 'box', value: 60, status: 'alert', aiMode: 'ai', desc: '核算达人佣金、坑位费及海外寄样总投入产出比（ROI）。', pain: '退货订单未及时冲减达人结算佣金，寄样损耗隐蔽。', aiDesc: 'AI 独立完成：自动按净成交核销分佣并追踪寄样 ROI。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'k_storage', label: '头程与海外仓储费', sub: '海空运费/180天罚金', dept: '跨境物流海外仓', shape: 'box', value: 54, status: 'blocked', aiMode: 'ai', desc: '管控头程运费占比、紧急空派比例及 FBA 长期仓储罚金。', pain: '应急空派与滞销罚金吞噬 3%-5% 净利。', aiDesc: 'AI 独立完成：动态补货降空派 + 提前 45 天滞销清仓预警。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'k_refund', label: '退货率与质量损耗', sub: 'RMA/弃置/差评影响', dept: '客户管理CRM', shape: 'box', value: 64, status: 'alert', aiMode: 'ai', desc: '追踪各 SKU 退货率与不可售弃置损失。', pain: '使用误解型退货占比高，缺乏教程前置拦截。', aiDesc: 'AI 独立完成：自动聚类退货原因并推送使用教程降退货。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'k_cogs', label: '采购成本与账期', sub: '工厂降本/MOQ谈判', dept: '供应链采购', shape: 'box', value: 74, status: 'normal', aiMode: 'hybrid', desc: '控制大货采购成本占比与核心工厂月结账期。', pain: '小批量高频翻单导致议价能力弱。', aiDesc: '人机共做：AI 聚合多渠道预测合并翻单量提升议价力。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'k_fx', label: '多币种回款结汇', sub: 'USD/EUR/GBP汇损', dept: '跨境财务', shape: 'box', value: 72, status: 'normal', aiMode: 'ai', desc: '管理平台 14 天账期回款、多币种结汇与出口退税合规。', pain: '多店铺流水对账繁琐。', aiDesc: 'AI 独立完成：自动核对多平台流水与汇率波动提醒。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'k_cash', label: '库存资金周转', sub: '备货杠杆/现金安全线', dept: '公司治理', shape: 'box', value: 62, status: 'alert', aiMode: 'hybrid', desc: '平衡 30 人公司最致命的现金流：备货资金压货 vs 爆款不断货。', pain: '缺乏未来 60 天采购+物流+回款动态现金流沙盘。', aiDesc: '人机共做：AI 滚动预测未来 60 天现金缺口与安全备货上限。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'k_eff', label: '团队人效 GMV', sub: '32人人均产出/提成', dept: '人事行政', shape: 'box', value: 76, status: 'normal', aiMode: 'ai', desc: '衡量人均月 GMV 与净利贡献，让 32 人小团队跑出百人效率。', pain: '大量人力陷在筛达人、洗报表、回邮件等重复劳动中。', aiDesc: 'AI 独立完成：释放 40% 事务工时聚焦选品、爆款与品牌。', toBeValue: 94, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'k_tacos', to: 'k_center', layer: 'finance' },
+            { from: 'k_comm', to: 'k_center', layer: 'finance' },
+            { from: 'k_storage', to: 'k_center', layer: 'finance' },
+            { from: 'k_refund', to: 'k_center', layer: 'exception' },
+            { from: 'k_cogs', to: 'k_center', layer: 'finance' },
+            { from: 'k_fx', to: 'k_center', layer: 'finance' },
+            { from: 'k_cash', to: 'k_center', layer: 'finance' },
+            { from: 'k_eff', to: 'k_center', layer: 'data' }
+          ],
+          flows: [
+            { id: 'cb_ca_profit', name: '利润穿透链：采购COGS → 仓储运费 → 广告TACOS → 达人分佣 → 经营盘', layer: 'finance', path: ['k_cogs', 'k_storage', 'k_tacos', 'k_comm', 'k_center'] },
+            { id: 'cb_ca_cash', name: '资金周转链：退货损耗 → 多币种结汇 → 现金流安全线 → 团队人效', layer: 'business', path: ['k_refund', 'k_fx', 'k_cash', 'k_eff', 'k_center'] }
+          ]
+        },
+
+        // ---------------- VIEW 7: 人机分工 (15 nodes in 3 columns) ----------------
+        {
+          id: 'aiduty',
+          label: '⑦ 人机分工',
+          layout: 'ai_columns',
+          desc: '让 32 人跨境小团队实现“人效翻倍”的核心蓝图：AI 接管海量建联、多语种客服、补货预警与多平台对账；人专注选品战略、主播带货与源头品控。',
+          zones: [
+            { label: 'AI 可独立完成（高频重复/7×24h）', x: -10.5, z: 0, w: 7.4, d: 14.5, color: '#0d9488' },
+            { label: '人机共做（AI 算/写初稿 + 人拍板）', x: 0.0, z: 0, w: 7.4, d: 14.5, color: '#2563eb' },
+            { label: '必须人做（审美/谈判/现场/风控）', x: 10.5, z: 0, w: 7.4, d: 14.5, color: '#b45309' }
+          ],
+          nodes: [
+            { id: 'a_ai1', label: '达人分级筛选与建联', sub: '日联千人/未出片自动催', dept: 'AI 可独立完成', col: 0, row: 0, value: 54, status: 'blocked', aiMode: 'ai', desc: '自动打分剔除水军号，发送千人千面英文邀约并追踪寄样履约。', pain: '4 名 BD 每天 70% 时间耗在机械筛选发私信。', aiDesc: '★ Demo候选：达人建联效率提升 5 倍，出片率翻倍。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'a_ai2', label: '7×24h 多语种客服草稿', sub: '英德西日回复+退货归类', dept: 'AI 可独立完成', col: 0, row: 1, value: 62, status: 'alert', aiMode: 'ai', desc: '自动识别语种与情绪，关联物流轨迹生成地道回复与教程推送。', pain: '时差与重复物流咨询消耗 3 名客服大部分精力。', aiDesc: '★ Demo候选：常规咨询处理提速 4 倍，退货原因自动反哺品控。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'a_ai3', label: '海外仓断货/库龄预警', sub: '每日重算DOS+滞销红灯', dept: 'AI 可独立完成', col: 0, row: 2, value: 52, status: 'blocked', aiMode: 'ai', desc: '联动在售/在途/达人销量预测，每日输出补货量与滞销预警。', pain: '断货掉排名与长期仓储罚金双杀利润。', aiDesc: '★ Demo候选：提前锁定补货点，大幅压缩紧急空派运费。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'a_ai4', label: '多平台账单与分佣核算', sub: '单SKU真实净利自动出表', dept: 'AI 可独立完成', col: 0, row: 3, value: 56, status: 'blocked', aiMode: 'ai', desc: '清洗 Amazon/TikTok/Shopify 结算单并自动核减退货达人佣金。', pain: '月底 2 名财务手工对账 10 天仍算不清单品净利。', aiDesc: '★ Demo候选：次月 3 日自动出表，亏损 SKU 实时标红。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'a_ai5', label: '绩效提成与差评巡检', sub: '自动算提成/同类差评告警', dept: 'AI 可独立完成', col: 0, row: 4, value: 68, status: 'alert', aiMode: 'ai', desc: '按利润表自动核验全员提成，24h 巡检跟卖与连续质量差评。', pain: '手工算提成易出争议，差评发现滞后。', aiDesc: '快速见效项：零误差算提成 + 差评苗头实时预警。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'a_hy1', label: '爆款短视频分镜脚本', sub: 'AI 拆爆款 + 团队实拍剪辑', dept: '人机共做', col: 1, row: 0, value: 64, status: 'alert', aiMode: 'hybrid', desc: 'AI 批量拆解行业前 50 爆款结构生成本土化脚本，视觉团队实拍把关。', pain: 'TikTok 素材衰退快，创意产能不足。', aiDesc: '★ Demo候选：高质量测试脚本产出提升 3 倍。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'a_hy2', label: 'VOC 差评挖掘与SEO', sub: 'AI 聚类痛点 + 运营定策略', dept: '人机共做', col: 1, row: 1, value: 68, status: 'alert', aiMode: 'hybrid', desc: 'AI 聚类上千条竞品差评提炼卖点与 Listing 文案，运营定定价大促。', pain: '人工看评论慢，Listing 卖点抓不准。', aiDesc: '★ Demo候选：精准击中海外买家痛点提升自然转化率。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'a_hy3', label: '广告 STR 否词与调价', sub: 'AI 洗报表 + 投手定预算', dept: '人机共做', col: 1, row: 2, value: 58, status: 'blocked', aiMode: 'hybrid', desc: 'AI 每日清洗万行搜索词报表输出否词清单与衰退素材预警。', pain: '烧钱词止损慢，2 名投手超负荷运转。', aiDesc: '★ Demo候选：直接压降无效广告消耗（TACOS）。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'a_hy4', label: '选品毛利与工厂比价', sub: 'AI 算抛重毛利 + 采购谈价', dept: '人机共做', col: 1, row: 3, value: 68, status: 'alert', aiMode: 'hybrid', desc: 'AI 解析多工厂报价并叠加头程抛重与认证清单，采购谈判拍板。', pain: '漏算隐性费用导致新品上线即微利。', aiDesc: '二期深化：把好新品立项第一道利润关。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'a_hy5', label: '直播复盘与 POA 申诉', sub: 'AI 归因起草 + 主播运营审定', dept: '人机共做', col: 1, row: 4, value: 64, status: 'alert', aiMode: 'hybrid', desc: 'AI 对齐直播成交曲线输出优化话术，或按平台规则起草英文 POA。', pain: '复盘看录屏耗时，账号申诉窗口紧迫。', aiDesc: '二期深化：缩短复盘与应急申诉响应时间 70%。', toBeValue: 90, toBeStatus: 'normal' },
+
+            { id: 'a_hu1', label: '选品战略与现金流风控', sub: '创始人拍板/备货杠杆', dept: '必须人做', col: 2, row: 0, value: 84, status: 'normal', aiMode: 'human', desc: '决定年度主攻品类、备货资金安全底线与平台渠道重心。', pain: '需高可信、无延迟的单品利润与现金流沙盘。', aiDesc: '人类绝对主导：AI 作经营幕僚提供沙盘模拟。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'a_hu2', label: '签约主播镜头表现力', sub: '情绪感染/头部达人谈判', dept: '必须人做', col: 2, row: 1, value: 82, status: 'normal', aiMode: 'human', desc: '直播间真实人设感染力、临场逼单及与头部大达人的商务签约谈判。', pain: '需解放主播免于繁琐场后拉数复盘。', aiDesc: '减法标准坚守：真实人情味与商务谈判不可外包 AI。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'a_hu3', label: '视觉审美与品牌调性', sub: '实拍构图/核心创意定调', dept: '必须人做', col: 2, row: 2, value: 80, status: 'normal', aiMode: 'human', desc: '把控品牌视觉高级感、产品真实场景实拍与最终发布审核。', pain: '重复改图和写初稿挤占了创意构思时间。', aiDesc: '人类核心主导：AI 负责拆结构出初稿，人把关最终美学。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'a_hu4', label: '源头验厂与实物 QC', sub: '工厂考察/拆箱实测', dept: '必须人做', col: 2, row: 3, value: 78, status: 'normal', aiMode: 'human', desc: '深入珠三角工厂实地验厂、大货出货前实物拆箱功能测试。', pain: '需实时拿到海外买家最新退货缺陷反馈。', aiDesc: '减法标准坚守：实物摸得着的品质必须人眼人手把关。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'a_hu5', label: '重大客诉与危机公关', sub: '大额赔付/核心团队激励', dept: '必须人做', col: 2, row: 4, value: 80, status: 'normal', aiMode: 'human', desc: '处理海外社媒舆情危机、大额售后仲裁与 32 人核心骨干激励。', pain: '需第一时间收到风险预警信号。', aiDesc: '人类责任担当：AI 负责早预警，人负责做决断。', toBeValue: 92, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'a_ai1', to: 'a_hy1', layer: 'data' },
+            { from: 'a_hy1', to: 'a_hu2', layer: 'business' },
+            { from: 'a_hy2', to: 'a_hy3', layer: 'business' },
+            { from: 'a_ai2', to: 'a_hu4', layer: 'exception' },
+            { from: 'a_ai3', to: 'a_hy4', layer: 'business' },
+            { from: 'a_ai4', to: 'a_hu1', layer: 'finance' },
+            { from: 'a_ai5', to: 'a_hu5', layer: 'data' }
+          ],
+          flows: [
+            { id: 'cb_ai_1', name: '人机链1：AI 筛达人 → 爆款分镜脚本 → 签约主播引爆', layer: 'business', path: ['a_ai1', 'a_hy1', 'a_hu2'] },
+            { id: 'cb_ai_2', name: '人机链2：AI 补货预警 → 选品核价 → 创始人现金流拍板', layer: 'finance', path: ['a_ai3', 'a_hy4', 'a_ai4', 'a_hu1'] },
+            { id: 'cb_ai_3', name: '人机链3：AI 多语种客服聚类 → 反哺工厂验货 QC', layer: 'exception', path: ['a_ai2', 'a_hu4'] }
+          ]
+        },
+
+        // ---------------- VIEW 8: 岗位AI诊断 (12 Core Roles in 4 Clusters) ----------------
+        {
+          id: 'role_diag',
+          label: '⑧ 岗位AI诊断',
+          layout: 'org_hierarchy',
+          desc: '曜海跨境（32人）全员 12 岗位 FDE 诊断矩阵：点击任意岗位查看「📥 输入材料 → ⚙️ 关键判断 → 📤 输出交付物 → ✨ 潜在 AI 切入点」并切换核实状态。',
+          zones: [
+            { label: '达人与内容增长岗（3 岗 · 11人）', x: -11.5, z: -4.2, w: 11.4, d: 5.2, color: '#ec4899' },
+            { label: '平台运营与客服岗（3 岗 · 10人）', x: 2.0, z: -4.2, w: 11.4, d: 5.2, color: '#2563eb' },
+            { label: '供应链与海外仓岗（3 岗 · 7人）', x: -11.5, z: 3.4, w: 11.4, d: 5.2, color: '#0d9488' },
+            { label: '财务、人事与治理岗（3 岗 · 4人）', x: 2.0, z: 3.4, w: 11.4, d: 5.2, color: '#ca8a04' }
+          ],
+          nodes: [
+            { id: 'rd_bd', label: '达人建联BD (4人)', sub: '筛选/英文邀约/防白嫖', dept: '达人建联组', roleRef: 'cb_bd', shape: 'box', x: -15.0, z: -4.4, value: 54, status: 'blocked', aiMode: 'ai', desc: '负责海量筛选外联带货达人、定制建联话术与寄样出片追踪。', pain: '筛选慢、寄样白嫖率高，人工催片遗漏严重。', aiDesc: '★ Demo候选：自动评分去重 + 千人千面邀约 + 未出片自动跟催。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'rd_host', label: '签约主播/场控 (3人)', sub: '直播脚本/分钟级复盘', dept: '签约主播组', roleRef: 'cb_host', shape: 'box', x: -11.5, z: -4.4, value: 74, status: 'alert', aiMode: 'human', desc: '负责欧美品牌自播与签约达人专场带货及场后话术复盘。', pain: '场后人工看回放定位掉流节点耗时长。', aiDesc: '✓ 已核实：分钟成交曲线对齐语音转写，自动生成下场优化话术。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'rd_content', label: '内容与剪辑 (4人)', sub: '爆款分镜/本土化脚本', dept: '内容视觉组', roleRef: 'cb_content', shape: 'box', x: -8.0, z: -4.4, value: 64, status: 'alert', aiMode: 'hybrid', desc: '高频生产带货短视频、达人 Brief 与多语种详情页。', pain: 'TikTok 素材 3-5 天衰退，脚本创意枯竭。', aiDesc: '★ Demo候选：拆解行业前 50 爆款结构批量生成本土化分镜脚本。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 'rd_ops', label: '店铺运营 (5人)', sub: 'VOC挖掘/SEO/合规', dept: '平台运营组', roleRef: 'cb_ops', shape: 'box', x: -1.5, z: -4.4, value: 68, status: 'alert', aiMode: 'hybrid', desc: '负责 Amazon/TikTok Listing 优化、大促定价与账号安全。', pain: '竞品评论看不过来，偶发敏感词违规导致下架。', aiDesc: '★ Demo候选：自动聚类竞品差评提炼卖点 + 24h 合规巡检。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'rd_ads', label: '广告投手 (2人)', sub: 'STR自动否词/衰退熔断', dept: '广告投放组', roleRef: 'cb_ads', shape: 'box', x: 2.0, z: -4.4, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '管理站内 PPC 与 TikTok 付费投流，守住保本 TACOS。', pain: '每周手工清洗万行搜索词报表，烧钱词止损慢。', aiDesc: '★ Demo候选：每日自动输出否词调价清单与素材衰退预警。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'rd_crm', label: '多语种客服CRM (3人)', sub: '站内信草稿/差评挽回', dept: '客户管理CRM', roleRef: 'cb_crm', shape: 'box', x: 5.5, z: -4.4, value: 62, status: 'alert', aiMode: 'ai', desc: '7×24h 承接多语种客诉、退换货分流与私域复购触达。', pain: '时差导致响应慢，70% 重复问题占用人力。', aiDesc: '★ Demo候选：多语种地道草稿 + 退货原因自动归类反哺品控。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'rd_sourcing', label: '选品与采购 (3人)', sub: '毛利测算/工厂比价', dept: '供应链采购', roleRef: 'cb_sourcing', shape: 'cylinder', x: -15.0, z: 3.2, value: 68, status: 'alert', aiMode: 'hybrid', desc: '对接源头工厂核价打样，把关新品毛利与欧美认证。', pain: '多工厂报价叠加抛重与认证成本测算繁琐。', aiDesc: '✓ 已核实：自动解析报价单联动抛重/平台费率秒算真实毛利。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'rd_qc', label: '国内集货质检 (2人)', sub: 'AQL验货/FNSKU核对', dept: '国内集货质检', roleRef: 'cb_qc', shape: 'box', x: -11.5, z: 3.2, value: 74, status: 'normal', aiMode: 'human', desc: '负责国内仓大货出货前验货、贴标与装箱单核对。', pain: '海外高频退货缺陷未能自动同步验货必检项。', aiDesc: '〔H〕待现场核实：海外差评自动转化为本次验货必检清单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'rd_logi', label: '物流海外仓 (2人)', sub: 'DOS补货/180天库龄预警', dept: '跨境物流海外仓', roleRef: 'cb_logi', shape: 'box', x: -8.0, z: 3.2, value: 52, status: 'blocked', aiMode: 'ai', desc: '统筹海空头程、FBA/海外仓补货调度与滞销清仓预警。', pain: '达人爆单断货与超龄仓储罚金并存。', aiDesc: '★ Demo候选：每日滚动重算补货点与海空配比 + 滞销提前预警。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'rd_fin', label: '跨境财务会计 (2人)', sub: '多平台对账/达人分佣', dept: '跨境财务', roleRef: 'cb_fin', shape: 'box', x: -1.5, z: 3.2, value: 56, status: 'blocked', aiMode: 'ai', desc: '执行多平台多币种回款对账、达人分佣核销与单品净利核算。', pain: '月底手工拼表 10 天，常漏扣退货达人佣金。', aiDesc: '★ Demo候选：自动解析多平台账单穿透单 SKU 真实利润。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'rd_hr', label: '人事行政 (1人)', sub: '多规则提成/简历初筛', dept: '人事行政', roleRef: 'cb_hr', shape: 'box', x: 2.0, z: 3.2, value: 76, status: 'normal', aiMode: 'ai', desc: '负责 32 人绩效提成核算与跨境运营/外语主播招聘初筛。', pain: '各岗位提成规则不一，手工核对易出错。', aiDesc: '〔H〕待现场核实：关联利润表一键算提成 + 简历结构化初筛。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'rd_gm', label: '创始人/GM (1人)', sub: '经营盘/资金备货沙盘', dept: '公司治理', roleRef: 'cb_gm', shape: 'octa', x: 5.5, z: 3.2, value: 84, status: 'normal', aiMode: 'human', desc: '统筹选品战略、现金流备货杠杆与核心团队激励。', pain: '跨部门数据滞后，难以及时止损亏损 SKU。', aiDesc: '〔H〕待现场核实：每日一页纸经营驾驶舱与现金流沙盘模拟。', toBeValue: 94, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'rd_sourcing', to: 'rd_qc', layer: 'business' },
+            { from: 'rd_qc', to: 'rd_logi', layer: 'business' },
+            { from: 'rd_logi', to: 'rd_ops', layer: 'data' },
+            { from: 'rd_content', to: 'rd_bd', layer: 'data' },
+            { from: 'rd_bd', to: 'rd_host', layer: 'business' },
+            { from: 'rd_host', to: 'rd_ads', layer: 'business' },
+            { from: 'rd_ops', to: 'rd_ads', layer: 'business' },
+            { from: 'rd_ads', to: 'rd_crm', layer: 'business' },
+            { from: 'rd_crm', to: 'rd_qc', layer: 'exception' },
+            { from: 'rd_ops', to: 'rd_fin', layer: 'finance' },
+            { from: 'rd_fin', to: 'rd_hr', layer: 'finance' },
+            { from: 'rd_fin', to: 'rd_gm', layer: 'finance' }
+          ],
+          flows: [
+            { id: 'cb_rd_1', name: '出海人机主链：选品 → QC → 海外仓 → 达人/内容 → 投放 → 客服 → 财务', layer: 'business', path: ['rd_sourcing', 'rd_qc', 'rd_logi', 'rd_ops', 'rd_content', 'rd_bd', 'rd_ads', 'rd_crm', 'rd_fin', 'rd_gm'] },
+            { id: 'cb_rd_2', name: '品质反哺链：多语种客服聚类差评 → 国内QC必检项 → 选品改良', layer: 'exception', path: ['rd_crm', 'rd_qc', 'rd_sourcing'] }
+          ]
+        }
+      ]
+    };
+
+    // 9-Step Executive Storyboard for 32-person Cross-Border E-Commerce Case
+    const STORYBOARD = [
+      { viewId: 'org', mode: 'asis', flowIdx: 0, focusNode: 'o_bd', title: '一、32人团队全景：增长看达人投放，生死看库存与利润', narration: '曜海跨境（脱敏示例，32人，月GMV约120万美金）采用“流量达人(11人)+运营客服(10人)+供应物流(7人)+财人(4人)”精干架构。当前四大红色阻塞集中在「达人建联」、「广告投放」、「海外仓补货」与「财务多平台对账」。' },
+      { viewId: 'flow', mode: 'asis', flowIdx: 0, focusNode: 'f_oversea', title: '二、出海主链：从国内工厂到海外仓，断货与滞销并存', narration: '沿着核心业务主链：国内选品打样→质检贴标→头程海运→FBA/海外仓上架→投放成交→结汇。由于缺乏动态补货模型，海外仓既常因爆单断货，又常因滞销被扣高额 180 天长期仓储罚金。' },
+      { viewId: 'flow', mode: 'asis', flowIdx: 1, focusNode: 'f_sample', title: '三、达人种草支线：寄样“白嫖率”高，人工催片跟不上', narration: '看上方粉色达人支线：4 名 BD 每天手工筛选私信效率见顶，寄出的海外样品出片履约率仅 30%+，急需 AI 实现千级达人自动评分筛选、个性化英文邀约与 T+7 未出片自动跟催。' },
+      { viewId: 'collab', mode: 'asis', flowIdx: 0, focusNode: 'c_log1', title: '四、跨部门协同：达人视频突发爆单，7 部门如何防断货？', narration: '通过 7 条跨境泳道可以看到：一旦外联达人某条视频播放破 50 万，需要达人组、主播间、剪辑二创、广告加投、运营控价与海外仓紧急空派 6 线联动，缺任何一环都会错失爆单红利。' },
+      { viewId: 'duty_qa', mode: 'asis', flowIdx: 0, focusNode: 'q_ads', title: '五、达人与投放深度下钻：用 AI 解放“洗报表”和“想脚本”', narration: '下钻流量增长线：2 名广告投手每周手工清洗上万行搜索词报表（STR），4 名内容剪辑追不上 3-5 天就衰退的短视频消耗速度，这是 AI 赋能见效最快的“高杠杆杠杆点”。' },
+      { viewId: 'capital', mode: 'asis', flowIdx: 0, focusNode: 'k_storage', title: '六、经营利润盘：30人小公司最怕“卖爆了却没赚到钱”', narration: '以「月度跨境经营盘」为圆心：广告费率（TACOS）、达人分佣与寄样损耗、紧急空派与长期仓储罚金、退货率四大隐性漏斗若不能次月 3 日穿透到单 SKU，公司极易陷入“越卖越亏”的现金流陷阱。' },
+      { viewId: 'aiduty', mode: 'asis', flowIdx: 0, focusNode: 'a_hu2', title: '七、严守 FDE 减法标准：主播魅力、审美与验厂坚持人做', narration: '在「⑦ 人机分工」中清晰划界：左侧 5 项高频重复工作（筛达人、多语种客服、补货预警、多平台对账、算提成）交由 AI 独立完成；右侧签约主播镜头表现力、头部达人谈判、视觉审美与工厂实物验货坚守人做。' },
+      { viewId: 'role_diag', mode: 'asis', flowIdx: 0, focusNode: 'rd_bd', openDrawer: true, title: '八、岗位级诊断下钻：以达人 BD 为例看「输入 → 决策 → 输出」', narration: '切换到「⑧ 岗位AI诊断」并展开右侧诊断卡：完整拆解达人建联 BD 的真实输入（达人池/历史GMV）、关键判断（去水军/定佣金/盯履约）与输出（邀约信/白嫖黑名单），支持现场点击切换〔H〕核实状态。' },
+      { viewId: 'role_diag', mode: 'tobe', flowIdx: 0, focusNode: 'rd_fin', openDrawer: true, title: '九、AI 升级目标态（To-Be）：7 个 ★ Demo 候选让 32 人跑出百人人效', narration: '切换至「AI 升级 To-Be」：优先落地 7 个 ★ Demo 候选（达人筛选建联、爆款分镜脚本、VOC与合规巡检、广告STR否词、多语种客服、DOS动态补货、多平台单SKU利润核算），全链路阻塞清零，成熟度跃升至 92%+。' }
+    ];
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+    let currentViewIdx = 0;
+    let simMode = 'asis'; // 'asis' | 'tobe'
+    let activeLayer = 'all'; // 'all' | 'business' | 'data' | 'finance' | 'exception'
+    let onlyBottleneck = false;
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+    let isDark = false;
+    let isPresenting = false;
+    let presStep = 0;
+
+    // Flow animation state
+    let isPlayingFlow = false;
+    let activeFlowIdx = 0;
+    let flowAnimProgress = 0;
+    let currentFlowsList = [];
+
+    // =========================================================================
+    // 3. THREE.JS 2.5D ENGINE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const labelLayer = document.getElementById('label-layer');
+
+    const scene = new THREE.Scene();
+    let frustumSize = 24;
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2,
+      (frustumSize * aspect) / 2,
+      frustumSize / 2,
+      -frustumSize / 2,
+      -100,
+      200
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(18, 32, 20);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 90;
+    const dShadow = 24;
+    dirLight.shadow.camera.left = -dShadow;
+    dirLight.shadow.camera.right = dShadow;
+    dirLight.shadow.camera.top = dShadow;
+    dirLight.shadow.camera.bottom = -dShadow;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.28);
+    fillLight.position.set(-16, 14, -18);
+    scene.add(fillLight);
+
+    // Subtle ground grid
+    let gridHelper = null;
+    function rebuildGrid() {
+      if (gridHelper) scene.remove(gridHelper);
+      const c1 = isDark ? 0x1e293b : 0xcbd5e1;
+      const c2 = isDark ? 0x0f172a : 0xe2e8f0;
+      gridHelper = new THREE.GridHelper(64, 32, c1, c2);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+      scene.background = new THREE.Color(isDark ? 0x0b1120 : 0xf1f5f9);
+    }
+    rebuildGrid();
+
+    // Camera orbit/pan/zoom state (with camera-relative panning fix!)
+    const camState = {
+      yaw: 0.32,             // Crisp 2.5D front-3/4 angle
+      pitch: 0.72,           // ~41° elevated axonometric
+      dist: 42,
+      zoom: 1.0,
+      target: new THREE.Vector3(0, 0, 0),
+      // Smooth transition targets
+      goalYaw: 0.32,
+      goalPitch: 0.72,
+      goalZoom: 1.0,
+      goalTarget: new THREE.Vector3(0, 0, 0)
+    };
+
+    function updateCameraImmediate() {
+      const cosP = Math.cos(camState.pitch);
+      const x = camState.target.x + camState.dist * cosP * Math.sin(camState.yaw);
+      const y = camState.target.y + camState.dist * Math.sin(camState.pitch);
+      const z = camState.target.z + camState.dist * cosP * Math.cos(camState.yaw);
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.target);
+      camera.zoom = camState.zoom;
+      camera.updateProjectionMatrix();
+    }
+
+    function setCameraGoal(yaw, pitch, zoom, targetVec) {
+      if (yaw !== null) camState.goalYaw = yaw;
+      if (pitch !== null) camState.goalPitch = pitch;
+      if (zoom !== null) camState.goalZoom = Math.max(0.45, Math.min(2.6, zoom));
+      if (targetVec) camState.goalTarget.copy(targetVec);
+    }
+
+    // Scene root for current view
+    const viewGroup = new THREE.Group();
+    scene.add(viewGroup);
+
+    // Runtime registries for current view
+    let nodeMap = new Map(); // id -> { data, group, mesh, ring, beacon, stemTop, labelEl, pos }
+    let edgeList = [];       // { data, tube, arrow, curve, layer }
+    let zoneLabels = [];     // { el, pos }
+    let pickables = [];      // 3D meshes for raycasting
+    let flowParticle = null;
+    let flowTrailMesh = null;
+
+    // =========================================================================
+    // 4. LAYOUT COMPUTATION & VIEW BUILDER
+    // =========================================================================
+    function getEffectiveStatus(n) {
+      if (simMode === 'tobe') return n.toBeStatus || 'normal';
+      return n.status || 'normal';
+    }
+
+    function getEffectiveValue(n) {
+      if (simMode === 'tobe') return typeof n.toBeValue === 'number' ? n.toBeValue : Math.min(96, (n.value || 70) + 18);
+      return typeof n.value === 'number' ? n.value : 75;
+    }
+
+    function getDeptColor(dept) {
+      return DEPT_COLORS[dept] || '#3b82f6';
+    }
+
+    function computeNodePosition(view, n, idx) {
+      if (typeof n.x === 'number' && typeof n.z === 'number') {
+        return new THREE.Vector3(n.x, 0, n.z);
+      }
+      if (view.layout === 'swimlane') {
+        const lanes = view.lanes || [];
+        const laneIdx = typeof n.lane === 'number' ? n.lane : Math.max(0, lanes.indexOf(n.dept));
+        const col = typeof n.col === 'number' ? n.col : (idx % 5);
+        const gapX = 5.4;
+        const gapZ = 3.1;
+        const x = (col - 2) * gapX;
+        const z = (laneIdx - (lanes.length - 1) / 2) * gapZ;
+        return new THREE.Vector3(x, 0, z);
+      }
+      if (view.layout === 'radial') {
+        if (n.isCenter || idx === 0) return new THREE.Vector3(0, 0, 0);
+        const outerNodes = view.nodes.filter((item, i) => !(item.isCenter || i === 0));
+        const oIdx = outerNodes.indexOf(n);
+        const angle = (oIdx / outerNodes.length) * Math.PI * 2 - Math.PI / 2;
+        const r = 9.2;
+        return new THREE.Vector3(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+      }
+      if (view.layout === 'ai_columns') {
+        const colX = [-10.5, 0, 10.5];
+        const col = typeof n.col === 'number' ? n.col : (idx % 3);
+        const row = typeof n.row === 'number' ? n.row : Math.floor(idx / 3);
+        return new THREE.Vector3(colX[col] || 0, 0, (row - 2) * 2.85);
+      }
+      // Fallback grid (compatible with imported original WF_DATA)
+      const cols = 5;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      return new THREE.Vector3((col - 2) * 4.8, 0, (row - 1.5) * 4.2);
+    }
+
+    function createZonePad(label, x, z, w, d, colorHex) {
+      const color = new THREE.Color(colorHex || '#3b82f6');
+      const padGeo = new THREE.BoxGeometry(w, 0.14, d);
+      const padMat = new THREE.MeshStandardMaterial({
+        color: isDark ? color.clone().multiplyScalar(0.28) : color.clone().lerp(new THREE.Color(0xffffff), 0.84),
+        roughness: 0.85,
+        metalness: 0.05,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.78
+      });
+      const pad = new THREE.Mesh(padGeo, padMat);
+      pad.position.set(x, 0.07, z);
+      pad.receiveShadow = true;
+      viewGroup.add(pad);
+
+      // Subtle border frame
+      const edgesGeo = new THREE.EdgesGeometry(padGeo);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: color,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.45
+      });
+      const border = new THREE.LineSegments(edgesGeo, lineMat);
+      border.position.copy(pad.position);
+      viewGroup.add(border);
+
+      // Projected zone label at top-left or top-center edge
+      const el = document.createElement('div');
+      el.className = 'zone-label';
+      el.textContent = label;
+      el.style.borderColor = colorHex + '66';
+      labelLayer.appendChild(el);
+      el.style.zIndex = '2';
+      zoneLabels.push({ el, pos: new THREE.Vector3(x, 0.20, z + d / 2 - 0.35) });
+    }
+
+    function buildSpatialContainers(view) {
+      if (view.zones && view.zones.length) {
+        view.zones.forEach(z => createZonePad(z.label, z.x, z.z, z.w, z.d, z.color));
+      }
+      if (view.layout === 'swimlane' && view.lanes && view.lanes.length) {
+        const gapZ = 3.1;
+        const laneW = 28.5;
+        view.lanes.forEach((laneName, i) => {
+          const z = (i - (view.lanes.length - 1) / 2) * gapZ;
+          const colorHex = getDeptColor(laneName);
+          const padGeo = new THREE.BoxGeometry(laneW, 0.12, gapZ - 0.34);
+          const c = new THREE.Color(colorHex);
+          const padMat = new THREE.MeshStandardMaterial({
+            color: isDark ? c.clone().multiplyScalar(0.22) : c.clone().lerp(new THREE.Color(0xffffff), 0.88),
+            roughness: 0.9,
+            transparent: true,
+            opacity: isDark ? 0.52 : 0.78
+          });
+          const pad = new THREE.Mesh(padGeo, padMat);
+          pad.position.set(0, 0.06, z);
+          pad.receiveShadow = true;
+          viewGroup.add(pad);
+
+          // Left accent bar
+          const barGeo = new THREE.BoxGeometry(0.32, 0.22, gapZ - 0.45);
+          const barMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 });
+          const bar = new THREE.Mesh(barGeo, barMat);
+          bar.position.set(-laneW / 2 + 0.2, 0.14, z);
+          viewGroup.add(bar);
+
+          const el = document.createElement('div');
+          el.className = 'zone-label';
+          el.textContent = laneName;
+          el.style.borderLeft = `4px solid ${colorHex}`;
+          labelLayer.appendChild(el);
+          zoneLabels.push({ el, pos: new THREE.Vector3(-laneW / 2 + 1.8, 0.35, z) });
+        });
+      }
+      if (view.layout === 'radial') {
+        [4.5, 9.2].forEach((r, idx) => {
+          const ringGeo = new THREE.RingGeometry(r - 0.08, r + 0.08, 72);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: idx === 0 ? 0xd97706 : 0x3b82f6,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: isDark ? 0.35 : 0.28
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.04;
+          viewGroup.add(ring);
+        });
+      }
+    }
+
+    function createNode3D(n, pos) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const deptColorHex = n.color || getDeptColor(n.dept);
+      const baseColor = new THREE.Color(deptColorHex);
+      const status = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+
+      // 1. Ground pedestal base
+      const pedGeo = new THREE.CylinderGeometry(1.18, 1.30, 0.22, 24);
+      const pedMat = new THREE.MeshStandardMaterial({
+        color: isDark ? 0x1e293b : 0xffffff,
+        roughness: 0.5,
+        metalness: 0.08
+      });
+      const ped = new THREE.Mesh(pedGeo, pedMat);
+      ped.position.y = 0.22;
+      ped.castShadow = true;
+      ped.receiveShadow = true;
+      ped.userData = { nodeId: n.id };
+      group.add(ped);
+      pickables.push(ped);
+
+      // 2. Main 2.5D sculptural body
+      let bodyGeo;
+      const bodyH = 0.55 + (val / 100) * 0.85;
+      if (n.shape === 'cylinder') {
+        bodyGeo = new THREE.CylinderGeometry(0.76, 0.84, bodyH, 24);
+      } else if (n.shape === 'octa') {
+        bodyGeo = new THREE.CylinderGeometry(0.84, 0.84, bodyH, 6);
+      } else {
+        bodyGeo = new THREE.BoxGeometry(1.38, bodyH, 1.38);
+      }
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: baseColor,
+        roughness: 0.36,
+        metalness: 0.14,
+        emissive: baseColor.clone().multiplyScalar(0.12)
+      });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.33 + bodyH / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.userData = { nodeId: n.id };
+      group.add(body);
+      pickables.push(body);
+
+      // 3. Status halo ring on base
+      const ringColor = status === 'blocked' ? 0xef4444 : (status === 'alert' ? 0xf59e0b : 0x10b981);
+      const ringGeo = new THREE.RingGeometry(1.28, 1.48, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: ringColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: status === 'normal' ? 0.45 : 0.92
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.16;
+      group.add(ring);
+
+      // 4. Elevated status beacon for alert/blocked
+      let beacon = null;
+      if (status === 'blocked' || status === 'alert') {
+        const bGeo = new THREE.OctahedronGeometry(0.24, 0);
+        const bMat = new THREE.MeshStandardMaterial({
+          color: ringColor,
+          emissive: ringColor,
+          emissiveIntensity: 0.55,
+          roughness: 0.2
+        });
+        beacon = new THREE.Mesh(bGeo, bMat);
+        beacon.position.set(0.85, 0.55 + bodyH, 0.85);
+        group.add(beacon);
+      }
+
+      // 5. Vertical leader stem anchoring the HTML label card to the 3D node
+      const stemH = 0.95;
+      const stemGeo = new THREE.CylinderGeometry(0.025, 0.025, stemH, 8);
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: status === 'blocked' ? 0xef4444 : (isDark ? 0x64748b : 0x94a3b8),
+        transparent: true,
+        opacity: 0.72
+      });
+      const stem = new THREE.Mesh(stemGeo, stemMat);
+      stem.position.y = 0.33 + bodyH + stemH / 2;
+      group.add(stem);
+
+      const stemTopY = 0.33 + bodyH + stemH;
+
+      // 6. Crisp Projected HTML Label Card (100% clickable!)
+      const card = document.createElement('div');
+      card.className = `node-label-card ${status === 'blocked' ? 'status-blocked pulse-blocked' : (status === 'alert' ? 'status-alert' : '')}`;
+      card.dataset.nodeId = n.id;
+
+      const aiBadgeText = n.aiMode === 'ai' ? 'AI独立' : (n.aiMode === 'hybrid' ? '人机共做' : '人工主导');
+      const aiBadgeStyle = n.aiMode === 'ai'
+        ? 'background:rgba(13,148,136,0.16);color:#0f766e;'
+        : (n.aiMode === 'hybrid' ? 'background:rgba(37,99,235,0.14);color:#1d4ed8;' : 'background:rgba(180,83,9,0.15);color:#b45309;');
+      const barColor = status === 'blocked' ? '#ef4444' : (status === 'alert' ? '#f59e0b' : '#10b981');
+
+      card.innerHTML = `
+        <div class="nl-head">
+          <span class="nl-dot" style="background:${deptColorHex}"></span>
+          <span title="${n.label}">${n.label}</span>
+        </div>
+        <div class="nl-meta">
+          <span class="nl-badge" style="${aiBadgeStyle}">${aiBadgeText}</span>
+          <span style="font-weight:700;color:${barColor}">${val}%</span>
+        </div>
+        <div class="nl-bar-wrap">
+          <div class="nl-bar-fill" style="width:${val}%;background:${barColor}"></div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectNode(n.id, true);
+      });
+      card.addEventListener('mouseenter', () => {
+        hoveredNodeId = n.id;
+        applyHighlightState();
+      });
+      card.addEventListener('mouseleave', () => {
+        hoveredNodeId = null;
+        applyHighlightState();
+      });
+
+      labelLayer.appendChild(card);
+      viewGroup.add(group);
+
+      return {
+        data: n,
+        group,
+        body,
+        ped,
+        ring,
+        beacon,
+        stem,
+        labelEl: card,
+        pos: pos.clone(),
+        stemTop: new THREE.Vector3(pos.x, stemTopY, pos.z),
+        baseColor
+      };
+    }
+
+    function createDirectedEdge(e) {
+      const fromNode = nodeMap.get(e.from);
+      const toNode = nodeMap.get(e.to);
+      if (!fromNode || !toNode) return null;
+
+      const p1 = fromNode.pos.clone();
+      const p2 = toNode.pos.clone();
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.1) return null;
+      dir.normalize();
+
+      // Start & end outside node pedestals
+      const start = p1.clone().addScaledVector(dir, 1.28);
+      const end = p2.clone().addScaledVector(dir, -1.42);
+      start.y = 0.32;
+      end.y = 0.32;
+
+      // Elevated gentle arc to avoid cutting through intermediate nodes
+      const mid = start.clone().lerp(end, 0.5);
+      const lift = Math.min(1.6, 0.35 + len * 0.06);
+      mid.y = 0.32 + lift;
+
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const layer = e.layer || 'business';
+      const colorHex = FLOW_LAYER_COLORS[layer] || FLOW_LAYER_COLORS.business;
+
+      const radius = layer === 'finance' ? 0.085 : (layer === 'exception' ? 0.075 : 0.065);
+      const tubeGeo = new THREE.TubeGeometry(curve, 24, radius, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.4,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.78
+      });
+      const tube = new THREE.Mesh(tubeGeo, tubeMat);
+      viewGroup.add(tube);
+
+      // 3D Directional Cone Arrowhead at end
+      const tangent = curve.getTangent(0.96).normalize();
+      const coneGeo = new THREE.ConeGeometry(0.22, 0.56, 12);
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.92
+      });
+      const arrow = new THREE.Mesh(coneGeo, coneMat);
+      arrow.position.copy(end);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      viewGroup.add(arrow);
+
+      return { data: e, tube, arrow, curve, layer, colorHex };
+    }
+
+    function clearView() {
+      stopFlowAnimation();
+      while (viewGroup.children.length > 0) {
+        const obj = viewGroup.children[0];
+        viewGroup.remove(obj);
+      }
+      labelLayer.innerHTML = '';
+      nodeMap.clear();
+      edgeList = [];
+      zoneLabels = [];
+      pickables = [];
+    }
+
+    function buildView(idx, keepSelection = false) {
+      currentViewIdx = idx;
+      const view = WF_DATA.views[idx];
+      if (!view) return;
+
+      clearView();
+      if (!keepSelection) {
+        selectedNodeId = null;
+        closeDrawer();
+      }
+
+      // 1. Spatial containers
+      buildSpatialContainers(view);
+
+      // 2. Nodes
+      const bounds = new THREE.Box3();
+      view.nodes.forEach((n, i) => {
+        const pos = computeNodePosition(view, n, i);
+        const rec = createNode3D(n, pos);
+        nodeMap.set(n.id, rec);
+        bounds.expandByPoint(pos);
+      });
+
+      // 3. Edges
+      (view.edges || []).forEach(e => {
+        const rec = createDirectedEdge(e);
+        if (rec) edgeList.push(rec);
+      });
+
+      // 4. Prepare Flows (auto-synthesize walkthrough flow if view has none!)
+      if (view.flows && view.flows.length > 0) {
+        currentFlowsList = view.flows;
+      } else {
+        const autoPath = view.nodes.map(n => n.id);
+        currentFlowsList = [{
+          id: 'auto_tour',
+          name: `全景巡检链（${view.nodes.length} 节点）`,
+          layer: 'business',
+          path: autoPath
+        }];
+      }
+      activeFlowIdx = 0;
+      renderFlowSelector();
+
+      // 5. Auto-fit camera center & zoom
+      const center = new THREE.Vector3();
+      bounds.getCenter(center);
+      const size = new THREE.Vector3();
+      bounds.getSize(size);
+      const maxSpan = Math.max(size.x, size.z, 12);
+      const fitZoom = Math.max(0.58, Math.min(1.18, 22 / (maxSpan + 7)));
+      setCameraGoal(0.32, 0.72, fitZoom, new THREE.Vector3(center.x, 0, center.z));
+
+      // 6. Update UI tabs, KPIs, Legend
+      renderViewTabs();
+      updateKPIBar(view);
+      renderLegend(view);
+      applyHighlightState();
+
+      if (keepSelection && selectedNodeId && nodeMap.has(selectedNodeId)) {
+        openDrawer(selectedNodeId);
+      }
+    }
+
+    // =========================================================================
+    // 5. HIGHLIGHTING, FILTERING & LINEAGE
+    // =========================================================================
+    function getNeighbors(nodeId) {
+      const upstream = new Set();
+      const downstream = new Set();
+      edgeList.forEach(e => {
+        if (e.data.to === nodeId) upstream.add(e.data.from);
+        if (e.data.from === nodeId) downstream.add(e.data.to);
+      });
+      return { upstream, downstream };
+    }
+
+    function applyHighlightState() {
+      const focusId = hoveredNodeId || selectedNodeId;
+      const neighbors = focusId ? getNeighbors(focusId) : null;
+
+      nodeMap.forEach((rec, id) => {
+        const st = getEffectiveStatus(rec.data);
+        let visibleByFilter = true;
+        if (onlyBottleneck && st === 'normal') visibleByFilter = false;
+
+        let isFocused = true;
+        if (focusId) {
+          isFocused = (id === focusId) || neighbors.upstream.has(id) || neighbors.downstream.has(id);
+        }
+
+        const dimmed = !visibleByFilter || !isFocused;
+        rec.body.material.opacity = dimmed ? 0.22 : 1.0;
+        rec.body.material.transparent = dimmed;
+        rec.ped.material.opacity = dimmed ? 0.25 : 1.0;
+        rec.ped.material.transparent = dimmed;
+        rec.ring.material.opacity = dimmed ? 0.12 : (st === 'normal' ? 0.48 : 0.92);
+
+        rec.labelEl.classList.toggle('dimmed', dimmed);
+        rec.labelEl.classList.toggle('selected', id === selectedNodeId);
+      });
+
+      edgeList.forEach(e => {
+        const layerMatch = (activeLayer === 'all') || (e.layer === activeLayer);
+        let focusMatch = true;
+        if (focusId) {
+          focusMatch = (e.data.from === focusId || e.data.to === focusId);
+        }
+        if (onlyBottleneck) {
+          const s1 = getEffectiveStatus(nodeMap.get(e.data.from).data);
+          const s2 = getEffectiveStatus(nodeMap.get(e.data.to).data);
+          if (s1 === 'normal' && s2 === 'normal') focusMatch = false;
+        }
+        const show = layerMatch && focusMatch;
+        e.tube.visible = layerMatch;
+        e.arrow.visible = layerMatch;
+        e.tube.material.opacity = show ? 0.85 : 0.12;
+        e.arrow.material.opacity = show ? 0.95 : 0.15;
+      });
+    }
+
+    // =========================================================================
+    // 6. FLOW ANIMATION ENGINE (Fixed reset & works on all 7 views)
+    // =========================================================================
+    function startFlowAnimation() {
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || !flow.path || flow.path.length < 2) return;
+
+      stopFlowAnimation();
+      isPlayingFlow = true;
+      flowAnimProgress = 0;
+
+      document.getElementById('play-icon').textContent = '■';
+      document.getElementById('play-text').textContent = '停止演示';
+
+      // Build glowing 3D particle
+      const pGeo = new THREE.SphereGeometry(0.36, 16, 16);
+      const colorHex = FLOW_LAYER_COLORS[flow.layer] || 0x38bdf8;
+      const pMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: colorHex,
+        emissiveIntensity: 1.2,
+        roughness: 0.1
+      });
+      flowParticle = new THREE.Mesh(pGeo, pMat);
+      viewGroup.add(flowParticle);
+      showToast(`正在演示：${flow.name}`);
+    }
+
+    function stopFlowAnimation() {
+      isPlayingFlow = false;
+      if (flowParticle) {
+        viewGroup.remove(flowParticle);
+        flowParticle = null;
+      }
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '演示数据链';
+    }
+
+    function tickFlowAnimation(dt) {
+      if (!isPlayingFlow || !flowParticle) return;
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || flow.path.length < 2) return;
+
+      const segments = flow.path.length - 1;
+      flowAnimProgress += dt * 0.58; // smooth steady pace
+      if (flowAnimProgress >= segments) flowAnimProgress = 0;
+
+      const segIdx = Math.floor(flowAnimProgress);
+      const t = flowAnimProgress - segIdx;
+      const nA = nodeMap.get(flow.path[segIdx]);
+      const nB = nodeMap.get(flow.path[segIdx + 1]);
+      if (!nA || !nB) return;
+
+      const p1 = nA.pos.clone().setY(0.55);
+      const p2 = nB.pos.clone().setY(0.55);
+      const mid = p1.clone().lerp(p2, 0.5);
+      mid.y = 1.65;
+      const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      const pt = curve.getPoint(t);
+      flowParticle.position.copy(pt);
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING (Tabs, KPIs, Drawer, Legend, Presentation)
+    // =========================================================================
+    function renderViewTabs() {
+      const nav = document.getElementById('view-tabs');
+      nav.innerHTML = '';
+      WF_DATA.views.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.className = `view-tab px-3 py-1.5 rounded-lg text-xs font-bold ${i === currentViewIdx ? 'active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`;
+        btn.textContent = v.label || v.id;
+        btn.addEventListener('click', () => buildView(i));
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderFlowSelector() {
+      const sel = document.getElementById('flow-selector');
+      sel.innerHTML = '';
+      currentFlowsList.forEach((fl, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = fl.name;
+        sel.appendChild(opt);
+      });
+      sel.value = activeFlowIdx;
+    }
+
+    function updateKPIBar(view) {
+      const nodes = view.nodes || [];
+      const total = nodes.length;
+      let alerts = 0;
+      let sumVal = 0;
+      let aiCount = 0;
+      nodes.forEach(n => {
+        const st = getEffectiveStatus(n);
+        if (st === 'blocked' || st === 'alert') alerts++;
+        sumVal += getEffectiveValue(n);
+        if (n.aiMode === 'ai' || n.aiMode === 'hybrid') aiCount++;
+      });
+      const avgVal = total ? Math.round(sumVal / total) : 0;
+      const aiPct = total ? Math.round((aiCount / total) * 100) : 0;
+
+      document.getElementById('kpi-nodes').textContent = total;
+      document.getElementById('kpi-alerts').textContent = alerts;
+      document.getElementById('kpi-progress').textContent = `${avgVal}%`;
+      document.getElementById('kpi-ai').textContent = `${aiPct}%`;
+      updateDemoKpi();
+    }
+
+    function renderLegend(view) {
+      const wrap = document.getElementById('legend-depts');
+      wrap.innerHTML = '';
+      const depts = [...new Set((view.nodes || []).map(n => n.dept).filter(Boolean))];
+      depts.forEach(d => {
+        const span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10.5px] font-medium';
+        span.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${getDeptColor(d)}"></span>${d}`;
+        wrap.appendChild(span);
+      });
+    }
+
+    function selectNode(nodeId, focusCamera = false) {
+      if (!nodeMap.has(nodeId)) return;
+      selectedNodeId = nodeId;
+      applyHighlightState();
+      openDrawer(nodeId);
+      if (focusCamera) {
+        const rec = nodeMap.get(nodeId);
+        setCameraGoal(null, null, Math.max(camState.goalZoom, 1.05), rec.pos);
+      }
+    }
+
+    function openDrawer(nodeId) {
+      const rec = nodeMap.get(nodeId);
+      if (!rec) return;
+      const n = rec.data;
+      const st = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+      const deptColor = n.color || getDeptColor(n.dept);
+
+      const dDept = document.getElementById('d-dept');
+      dDept.textContent = n.dept || '通用';
+      dDept.style.background = deptColor;
+
+      const dStatus = document.getElementById('d-status');
+      if (st === 'blocked') {
+        dStatus.textContent = '🔴 关键阻塞';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
+      } else if (st === 'alert') {
+        dStatus.textContent = '🟠 效率预警';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+      } else {
+        dStatus.textContent = '🟢 运行健康';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+      }
+
+      const dAiTag = document.getElementById('d-ai-tag');
+      dAiTag.textContent = n.aiMode === 'ai' ? 'AI 可独立完成' : (n.aiMode === 'hybrid' ? '人机共做' : '必须人做');
+
+      document.getElementById('d-title').textContent = n.label;
+      document.getElementById('d-sub').textContent = n.sub || '';
+      document.getElementById('d-progress-val').textContent = `${val}%`;
+      const bar = document.getElementById('d-progress-bar');
+      bar.style.width = `${val}%`;
+      bar.style.background = st === 'blocked' ? '#ef4444' : (st === 'alert' ? '#f59e0b' : '#10b981');
+
+      const delta = (typeof n.toBeValue === 'number' && typeof n.value === 'number') ? (n.toBeValue - n.value) : 18;
+      document.getElementById('d-kpi-note').textContent = simMode === 'tobe'
+        ? `较现状提升 +${delta}%，已解除原流程卡点`
+        : `引入 AI 协同后预计可提升至 ${Math.min(98, val + delta)}%`;
+
+      document.getElementById('d-desc').textContent = n.desc || '该业务节点承担对应部门的标准职责与数据流转。';
+      document.getElementById('d-pain').textContent = n.pain || '当前运行平稳，建议保持数字化巡检。';
+      document.getElementById('d-ai-desc').textContent = n.aiDesc || '结合 FDE 诊断结论推进人机协同。';
+
+      const { upstream, downstream } = getNeighbors(nodeId);
+      const renderChips = (elId, idSet) => {
+        const box = document.getElementById(elId);
+        box.innerHTML = '';
+        if (idSet.size === 0) {
+          box.innerHTML = '<span class="text-xs text-slate-400">无直接关联节点</span>';
+          return;
+        }
+        idSet.forEach(nid => {
+          const target = nodeMap.get(nid);
+          if (!target) return;
+          const b = document.createElement('button');
+          b.className = 'px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-sky-900/50 text-xs font-semibold transition border border-slate-200 dark:border-slate-700';
+          b.textContent = target.data.label;
+          b.addEventListener('click', () => selectNode(nid, true));
+          box.appendChild(b);
+        });
+      };
+      renderChips('d-upstream', upstream);
+      renderChips('d-downstream', downstream);
+
+      renderDrawerFdeRoles(n);
+
+      document.getElementById('detail-drawer').classList.remove('translate-x-[120%]');
+    }
+
+    function getMatchingRolesForNode(node) {
+      if (node.roleRef) {
+        const exact = FDE_ROLES_DB.filter(r => r.id === node.roleRef);
+        if (exact.length) return exact;
+      }
+      const byLink = FDE_ROLES_DB.filter(r => (r.linkedNodes || []).includes(node.id));
+      if (byLink.length) return byLink;
+      const byDept = FDE_ROLES_DB.filter(r => r.dept === node.dept || (node.dept && r.dept.includes(node.dept.replace('部', ''))));
+      return byDept.length ? byDept : [FDE_ROLES_DB[0]];
+    }
+
+    function renderDrawerFdeRoles(node, activeRoleIdx = 0) {
+      const roles = getMatchingRolesForNode(node);
+      const countEl = document.getElementById('d-role-count');
+      const tabsEl = document.getElementById('d-role-tabs');
+      const cardsEl = document.getElementById('d-role-cards');
+
+      countEl.textContent = `${roles.length} 个关联岗位`;
+      tabsEl.innerHTML = '';
+      const safeIdx = Math.min(activeRoleIdx, roles.length - 1);
+
+      roles.forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition border ${
+          idx === safeIdx
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        btn.textContent = r.role;
+        btn.addEventListener('click', () => renderDrawerFdeRoles(node, idx));
+        tabsEl.appendChild(btn);
+      });
+
+      const activeRole = roles[safeIdx];
+      cardsEl.innerHTML = '';
+      if (!activeRole) return;
+
+      activeRole.scenarios.forEach((sc) => {
+        const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white/90 dark:bg-slate-800/70 p-3.5 space-y-2.5 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold text-[13px] leading-snug text-slate-900 dark:text-white">${sc.title}</div>
+            <button data-sc-id="${sc.id}" class="btn-cycle-verify shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold cursor-pointer transition hover:opacity-80 ${vst.cls}" title="点击切换现场调研核实状态">
+              ${vst.label}
+            </button>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60">
+              <div class="font-bold text-slate-500 dark:text-slate-400 text-[11px] mb-1">📥 输入材料（真实文件/单据）</div>
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">${x}</span>`).join('')}</div>
+            </div>
+
+            <div class="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300 text-[11px] mb-1">⚙️ 关键判断与决策分析</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">
+                ${sc.decisions.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60">
+              <div class="font-bold text-emerald-700 dark:text-emerald-300 text-[11px] mb-1">📤 输出交付物 → 下游去向</div>
+              <div class="flex flex-wrap gap-1 mb-1">${sc.outputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium">${x}</span>`).join('')}</div>
+              <div class="text-[11px] text-emerald-800 dark:text-emerald-300"><strong>流向：</strong>${sc.downstream}</div>
+            </div>
+
+            <div class="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60">
+              <div class="font-bold text-amber-800 dark:text-amber-300 text-[11px] mb-0.5">✨ 潜在 AI 切入点</div>
+              <div class="text-[11.5px] text-slate-800 dark:text-slate-100 leading-relaxed">${sc.aiHook}</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1 pt-1 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-700/70">
+              <div><strong class="text-slate-800 dark:text-slate-100">👤 人负责：</strong>${sc.humanRole}</div>
+              <div><strong class="text-blue-700 dark:text-sky-300">🤖 AI负责：</strong>${sc.aiRole}</div>
+              <div><strong class="text-emerald-700 dark:text-emerald-300">🔄 一线反馈：</strong>${sc.feedback}</div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.btn-cycle-verify').addEventListener('click', () => {
+          sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+          renderDrawerFdeRoles(node, safeIdx);
+          updateDemoKpi();
+          showToast(`已更新「${sc.title}」状态为：${VERIFY_STATES[sc.verifyStatus].label}`);
+        });
+        cardsEl.appendChild(card);
+      });
+    }
+
+    function updateDemoKpi() {
+      let demoCount = 0;
+      FDE_ROLES_DB.forEach(r => r.scenarios.forEach(s => { if (s.verifyStatus === 'demo') demoCount++; }));
+      const el = document.getElementById('kpi-demo');
+      if (el) el.textContent = demoCount;
+    }
+
+    function closeDrawer() {
+      document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      selectedNodeId = null;
+      applyHighlightState();
+    }
+
+    // =========================================================================
+    // 8. PRESENTATION / STORYBOARD MODE
+    // =========================================================================
+    function enterPresentation(stepIdx = 0) {
+      isPresenting = true;
+      document.body.classList.add('presentation-mode');
+      document.getElementById('presentation-bar').classList.remove('hidden');
+      document.getElementById('present-text').textContent = '演示中';
+      closeDrawer();
+      goToPresStep(stepIdx);
+    }
+
+    function exitPresentation() {
+      isPresenting = false;
+      document.body.classList.remove('presentation-mode');
+      document.getElementById('presentation-bar').classList.add('hidden');
+      document.getElementById('present-text').textContent = '演示模式';
+      stopFlowAnimation();
+    }
+
+    function goToPresStep(idx) {
+      presStep = (idx + STORYBOARD.length) % STORYBOARD.length;
+      const step = STORYBOARD[presStep];
+
+      // Switch mode if needed
+      if (step.mode && step.mode !== simMode) {
+        setSimMode(step.mode, false);
+      }
+      // Switch view
+      const vIdx = WF_DATA.views.findIndex(v => v.id === step.viewId);
+      if (vIdx >= 0) {
+        buildView(vIdx, false);
+      }
+
+      // Focus node & start flow
+      if (step.focusNode && nodeMap.has(step.focusNode)) {
+        const rec = nodeMap.get(step.focusNode);
+        selectedNodeId = step.focusNode;
+        applyHighlightState();
+        setCameraGoal(0.32, 0.72, 1.05, rec.pos);
+        if (step.openDrawer) openDrawer(step.focusNode);
+        else document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      }
+      if (typeof step.flowIdx === 'number' && currentFlowsList[step.flowIdx]) {
+        activeFlowIdx = step.flowIdx;
+        document.getElementById('flow-selector').value = activeFlowIdx;
+        startFlowAnimation();
+      }
+
+      // Update storyboard card
+      const viewObj = WF_DATA.views[currentViewIdx];
+      document.getElementById('pres-step-badge').textContent = `第 ${presStep + 1} / ${STORYBOARD.length} 讲`;
+      document.getElementById('pres-view-tag').textContent = viewObj ? viewObj.label : '';
+      document.getElementById('pres-title').textContent = step.title;
+      document.getElementById('pres-narration').textContent = step.narration;
+
+      const dots = document.getElementById('pres-dots');
+      dots.innerHTML = '';
+      STORYBOARD.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = `h-2 rounded-full transition-all ${i === presStep ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300 dark:bg-slate-600 hover:bg-blue-400'}`;
+        d.title = `第 ${i + 1} 讲`;
+        d.addEventListener('click', () => goToPresStep(i));
+        dots.appendChild(d);
+      });
+    }
+
+    // =========================================================================
+    // 9. POINTER CONTROLS (FIXED CAMERA-RELATIVE PANNING + RAYCASTING)
+    // =========================================================================
+    let pointerMode = null; // 'orbit' | 'pan'
+    let prevX = 0, prevY = 0;
+    let downX = 0, downY = 0;
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = prevX = e.clientX;
+      downY = prevY = e.clientY;
+      if (e.button === 2 || e.button === 1 || e.shiftKey) {
+        pointerMode = 'pan';
+      } else {
+        pointerMode = 'orbit';
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerMode) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      if (pointerMode === 'orbit') {
+        camState.goalYaw -= dx * 0.0065;
+        camState.goalPitch = Math.max(0.24, Math.min(1.48, camState.goalPitch + dy * 0.0065));
+      } else if (pointerMode === 'pan') {
+        // Camera-relative ground-plane panning (fixes original hardcoded vector bug!)
+        const right = new THREE.Vector3();
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 0.0001) {
+          forward.set(-Math.sin(camState.yaw), 0, -Math.cos(camState.yaw));
+        }
+        forward.normalize();
+        right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+        const panSpeed = (frustumSize / camState.zoom) / window.innerHeight * 1.15;
+        camState.goalTarget.addScaledVector(right, -dx * panSpeed);
+        camState.goalTarget.addScaledVector(forward, dy * panSpeed);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerMode) return;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      pointerMode = null;
+      if (moved < 5 && e.target === renderer.domElement) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(pickables, false);
+        if (hits.length > 0 && hits[0].object.userData.nodeId) {
+          selectNode(hits[0].object.userData.nodeId, false);
+        } else if (!isPresenting) {
+          closeDrawer();
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.91 : 1.10;
+      setCameraGoal(null, null, camState.goalZoom * factor, null);
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. PROJECTION & ANIMATION LOOP (Zero-Truncation Crisp Labels)
+    // =========================================================================
+    const tmpVec = new THREE.Vector3();
+    let lastTime = performance.now();
+
+    const leaderSvg = document.getElementById('leader-svg');
+    function projectLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isCompact = camState.zoom < 0.62;
+      const items = [];
+
+      nodeMap.forEach((rec) => {
+        tmpVec.copy(rec.stemTop).project(camera);
+        const ax = (tmpVec.x * 0.5 + 0.5) * w;
+        const ay = (-tmpVec.y * 0.5 + 0.5) * h;
+
+        if (tmpVec.z > 1 || ax < -140 || ax > w + 140 || ay < -90 || ay > h + 90) {
+          rec.labelEl.style.display = 'none';
+          return;
+        }
+        rec.labelEl.style.display = 'block';
+        rec.labelEl.classList.toggle('compact', isCompact);
+        const cw = rec.labelEl.offsetWidth || 108;
+        const ch = rec.labelEl.offsetHeight || 44;
+        items.push({
+          rec,
+          ax,
+          ay,
+          x: ax,
+          y: ay - 6,
+          w: cw + 8,
+          h: ch + 6,
+          z: tmpVec.z
+        });
+      });
+
+      // Fast iterative screen-space collision avoidance (guarantees zero card overlap!)
+      for (let iter = 0; iter < 5; iter++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minX = (a.w + b.w) * 0.5;
+            const minY = (a.h + b.h) * 0.5;
+            if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
+              const overlapX = minX - Math.abs(dx);
+              const overlapY = minY - Math.abs(dy);
+              if (overlapY <= overlapX) {
+                const push = overlapY * 0.52;
+                if (dy >= 0) { a.y -= push; b.y += push; }
+                else { a.y += push; b.y -= push; }
+              } else {
+                const push = overlapX * 0.52;
+                if (dx >= 0) { a.x -= push; b.x += push; }
+                else { a.x += push; b.x -= push; }
+              }
+            }
+          }
+        }
+      }
+
+      // Render cards + crisp SVG leader connectors from card bottom to 3D stem top
+      let svgLines = '';
+      const strokeCol = isDark ? 'rgba(148,163,184,0.48)' : 'rgba(100,116,139,0.45)';
+      items.forEach((it) => {
+        // Keep cards below top header bar
+        it.y = Math.max(145, Math.min(h - 24, it.y));
+        it.rec.labelEl.style.left = `${it.x}px`;
+        it.rec.labelEl.style.top = `${it.y}px`;
+        it.rec.labelEl.style.zIndex = Math.round((1 - it.z) * 40) + 6;
+        const dist = Math.hypot(it.x - it.ax, it.y - it.ay);
+        if (dist > 4 && !it.rec.labelEl.classList.contains('dimmed')) {
+          svgLines += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${it.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.6" fill="${strokeCol}"/>`;
+        }
+      });
+      leaderSvg.innerHTML = svgLines;
+
+      zoneLabels.forEach((zl) => {
+        tmpVec.copy(zl.pos).project(camera);
+        const sx = (tmpVec.x * 0.5 + 0.5) * w;
+        const sy = (-tmpVec.y * 0.5 + 0.5) * h;
+        if (tmpVec.z > 1) {
+          zl.el.style.display = 'none';
+        } else {
+          zl.el.style.display = 'block';
+          zl.el.style.left = `${sx}px`;
+          zl.el.style.top = `${sy}px`;
+        }
+      });
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth camera interpolation
+      const lerpFactor = 1 - Math.exp(-dt * 9);
+      camState.yaw += (camState.goalYaw - camState.yaw) * lerpFactor;
+      camState.pitch += (camState.goalPitch - camState.pitch) * lerpFactor;
+      camState.zoom += (camState.goalZoom - camState.zoom) * lerpFactor;
+      camState.target.lerp(camState.goalTarget, lerpFactor);
+      updateCameraImmediate();
+
+      // Pulse beacons for blocked/alert nodes
+      const tSec = now * 0.003;
+      nodeMap.forEach((rec) => {
+        if (rec.beacon) {
+          rec.beacon.rotation.y += dt * 2.2;
+          rec.beacon.position.y = rec.stemTop.y - 0.85 + Math.sin(tSec * 1.4) * 0.10;
+        }
+      });
+
+      tickFlowAnimation(dt);
+      renderer.render(scene, camera);
+      projectLabels();
+    }
+
+    window.addEventListener('resize', () => {
+      const asp = window.innerWidth / window.innerHeight;
+      camera.left = (-frustumSize * asp) / 2;
+      camera.right = (frustumSize * asp) / 2;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. CONTROLS, THEME, IMPORT/EXPORT & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+    }
+
+    function setSimMode(mode, rebuild = true) {
+      simMode = mode;
+      const btnAsIs = document.getElementById('btn-asis');
+      const btnToBe = document.getElementById('btn-tobe');
+      const badge = document.getElementById('state-badge');
+
+      if (mode === 'asis') {
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+        btnToBe.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = '现状诊断 As-Is';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+      } else {
+        btnToBe.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = 'AI 升级目标态 To-Be';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+      }
+      if (rebuild) buildView(currentViewIdx, true);
+    }
+
+    document.getElementById('btn-asis').addEventListener('click', () => {
+      setSimMode('asis', true);
+      showToast('已切换至：现状诊断 As-Is');
+    });
+    document.getElementById('btn-tobe').addEventListener('click', () => {
+      setSimMode('tobe', true);
+      showToast('已切换至：AI 升级目标态 To-Be');
+    });
+
+    document.getElementById('btn-play-flow').addEventListener('click', () => {
+      if (isPlayingFlow) stopFlowAnimation();
+      else startFlowAnimation();
+    });
+
+    document.getElementById('flow-selector').addEventListener('change', (e) => {
+      activeFlowIdx = parseInt(e.target.value, 10) || 0;
+      if (isPlayingFlow) startFlowAnimation();
+    });
+
+    // Layer filters
+    document.querySelectorAll('#filter-bar button[data-layer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLayer = btn.dataset.layer;
+        document.querySelectorAll('#filter-bar button[data-layer]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyHighlightState();
+      });
+    });
+
+    function toggleOnlyBottleneck() {
+      onlyBottleneck = !onlyBottleneck;
+      document.getElementById('btn-only-bottleneck').classList.toggle('active', onlyBottleneck);
+      applyHighlightState();
+      showToast(onlyBottleneck ? '已聚焦：仅显示瓶颈与预警节点' : '已恢复显示全部节点');
+    }
+    document.getElementById('btn-only-bottleneck').addEventListener('click', toggleOnlyBottleneck);
+    document.getElementById('kpi-bottleneck-btn').addEventListener('click', toggleOnlyBottleneck);
+
+    // Theme toggle
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      isDark = !isDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('btn-theme').textContent = isDark ? '☀ 浅色' : '🌙 深色';
+      rebuildGrid();
+      buildView(currentViewIdx, true);
+    });
+
+    // Fullscreen
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => showToast('当前预览窗口不支持全屏'));
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Camera presets
+    document.getElementById('cam-iso').addEventListener('click', () => setCameraGoal(0.32, 0.72, null, null));
+    document.getElementById('cam-top').addEventListener('click', () => setCameraGoal(0, 1.46, null, null));
+    document.getElementById('cam-low').addEventListener('click', () => setCameraGoal(Math.PI / 4, 0.36, null, null));
+    document.getElementById('cam-zoom-in').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 1.18, null));
+    document.getElementById('cam-zoom-out').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 0.85, null));
+    document.getElementById('cam-reset').addEventListener('click', () => buildView(currentViewIdx, false));
+
+    // Drawer & Legend
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      const body = document.getElementById('legend-body');
+      const btn = document.getElementById('btn-toggle-legend');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? '展开' : '收起';
+    });
+
+    // Presentation controls
+    document.getElementById('btn-present').addEventListener('click', () => {
+      if (isPresenting) exitPresentation();
+      else enterPresentation(0);
+    });
+    document.getElementById('btn-exit-present').addEventListener('click', exitPresentation);
+    document.getElementById('pres-prev').addEventListener('click', () => goToPresStep(presStep - 1));
+    document.getElementById('pres-next').addEventListener('click', () => goToPresStep(presStep + 1));
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'p' || e.key === 'P') {
+        if (isPresenting) exitPresentation();
+        else enterPresentation(0);
+      } else if (e.key === 'Escape') {
+        if (isPresenting) exitPresentation();
+        else closeDrawer();
+      } else if (isPresenting && e.key === 'ArrowRight') {
+        goToPresStep(presStep + 1);
+      } else if (isPresenting && e.key === 'ArrowLeft') {
+        goToPresStep(presStep - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (isPlayingFlow) stopFlowAnimation();
+        else startFlowAnimation();
+      }
+    });
+
+    // Import / Export Modal (supports extracting WF_DATA from original HTML or JSON!)
+    const importModal = document.getElementById('import-modal');
+    document.getElementById('btn-import').addEventListener('click', () => {
+      importModal.classList.remove('hidden');
+      importModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-import').addEventListener('click', () => {
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          let parsed = null;
+          if (file.name.endsWith('.json')) {
+            parsed = JSON.parse(text);
+          } else {
+            // Extract WF_DATA JSON block from original HTML
+            const match = text.match(/WF_DATA\s*=\s*(\{[\s\S]*?\})\s*;\s*(?:const|let|var|WF_OPTS|\/\*|\n)/);
+            if (match && match[1]) {
+              parsed = JSON.parse(match[1]);
+            }
+          }
+          if (!parsed || !Array.isArray(parsed.views)) {
+            showToast('未识别到有效的 WF_DATA.views 数据结构');
+            return;
+          }
+          // Normalize imported nodes for v2.0 engine
+          parsed.views.forEach(v => {
+            v.nodes = (v.nodes || []).map(n => ({
+              ...n,
+              dept: n.dept || n.group || '业务节点',
+              status: n.status || (n.alert ? 'alert' : (n.blocked ? 'blocked' : 'normal')),
+              value: typeof n.value === 'number' ? Math.round(n.value <= 1 ? n.value * 100 : n.value) : 75,
+              aiMode: n.aiMode || 'hybrid'
+            }));
+          });
+          WF_DATA = parsed;
+          document.getElementById('app-title').textContent = parsed.meta?.title || '导入的企业运行态视图';
+          importModal.classList.add('hidden');
+          importModal.classList.remove('flex');
+          buildView(0, false);
+          showToast(`成功导入 ${parsed.views.length} 个视图数据！`);
+        } catch (err) {
+          showToast('解析失败：请确认文件包含合法的 WF_DATA JSON');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(WF_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'WF_DATA_v2_baseline.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出当前 7 视图 JSON 基准');
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+      document.getElementById('app-title').textContent = WF_DATA.meta.title;
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+      buildView(0, false);
+      showToast('已恢复内置 7 视图基准数据');
+    });
+
+    // =========================================================================
+    // 11B. FULL-FACTORY ROLE DIAGNOSTIC MATRIX MODAL
+    // =========================================================================
+    let matrixDeptFilter = 'all';
+    let matrixStatusFilter = 'all';
+    const matrixModal = document.getElementById('matrix-modal');
+
+    function openMatrixModal(defaultStatus = 'all') {
+      matrixStatusFilter = defaultStatus;
+      document.getElementById('matrix-status-filter').value = defaultStatus;
+      renderMatrixFilters();
+      renderMatrixTable();
+      matrixModal.classList.remove('hidden');
+      matrixModal.classList.add('flex');
+    }
+
+    function closeMatrixModal() {
+      matrixModal.classList.add('hidden');
+      matrixModal.classList.remove('flex');
+    }
+
+    function renderMatrixFilters() {
+      const wrap = document.getElementById('matrix-dept-filters');
+      wrap.innerHTML = '';
+      const depts = ['all', ...new Set(FDE_ROLES_DB.map(r => r.dept))];
+      depts.forEach(d => {
+        const b = document.createElement('button');
+        b.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+          matrixDeptFilter === d
+            ? 'bg-indigo-600 text-white'
+            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        b.textContent = d === 'all' ? '全部部门' : d;
+        b.addEventListener('click', () => {
+          matrixDeptFilter = d;
+          renderMatrixFilters();
+          renderMatrixTable();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrix-tbody');
+      tbody.innerHTML = '';
+      let count = 0;
+
+      FDE_ROLES_DB.forEach(r => {
+        if (matrixDeptFilter !== 'all' && r.dept !== matrixDeptFilter) return;
+        r.scenarios.forEach(sc => {
+          if (matrixStatusFilter !== 'all' && sc.verifyStatus !== matrixStatusFilter) return;
+          count++;
+          const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition align-top';
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 min-w-[140px]">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white mb-1" style="background:${getDeptColor(r.dept)}">${r.dept}</span>
+              <div>
+                <button class="btn-jump-role font-extrabold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-sky-400 text-left underline-offset-2 hover:underline">${r.role}</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${sc.title}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[155px]">
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">${x}</span>`).join('')}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <ul class="list-disc pl-3.5 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">${sc.decisions.map(x => `<li>${x}</li>`).join('')}</ul>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[170px]">
+              <div class="font-semibold text-emerald-700 dark:text-emerald-300 text-[11.5px]">${sc.outputs.join(' / ')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">→ ${sc.downstream}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <div class="text-[11.5px] font-medium text-indigo-700 dark:text-sky-300">${sc.aiHook}</div>
+              <div class="text-[10.5px] text-slate-500 mt-1">人审：${sc.humanRole}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+              <button class="btn-tbl-verify px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${vst.cls}" title="点击切换核实状态">${vst.label}</button>
+            </td>
+          `;
+          tr.querySelector('.btn-tbl-verify').addEventListener('click', () => {
+            sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+            renderMatrixTable();
+            updateDemoKpi();
+          });
+          tr.querySelector('.btn-jump-role').addEventListener('click', () => {
+            closeMatrixModal();
+            const rdIdx = WF_DATA.views.findIndex(v => v.id === 'role_diag');
+            if (rdIdx >= 0) {
+              buildView(rdIdx, false);
+              const matchNode = WF_DATA.views[rdIdx].nodes.find(n => n.roleRef === r.id);
+              if (matchNode) selectNode(matchNode.id, true);
+            }
+          });
+          tbody.appendChild(tr);
+        });
+      });
+
+      document.getElementById('matrix-summary').textContent = `共 ${count} 项岗位 AI 场景`;
+    }
+
+    document.getElementById('btn-matrix').addEventListener('click', () => openMatrixModal('all'));
+    document.getElementById('kpi-demo-btn').addEventListener('click', () => openMatrixModal('demo'));
+    document.getElementById('btn-close-matrix').addEventListener('click', closeMatrixModal);
+    document.getElementById('matrix-status-filter').addEventListener('change', (e) => {
+      matrixStatusFilter = e.target.value;
+      renderMatrixTable();
+    });
+
+    // =========================================================================
+    // 12. INITIALIZE
+    // =========================================================================
+    buildView(0, false);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

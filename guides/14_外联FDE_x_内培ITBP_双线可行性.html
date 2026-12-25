@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外联 FDE × 内培 ITBP：双线业务可行性分析</title>
+<style>
+:root{
+  --paper:#F5F1E8; --ink:#2B2B2B; --gray:#6B6258; --accent:#9C5C38;
+  --line:#C9BFAE; --deep:#1F2329; --soft:#EDE7D9; --warn:#8C3A2B; --ok:#4A5D3A;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Serif CJK SC","Source Han Serif SC",serif;
+  font-size:16.5px; line-height:1.85; letter-spacing:.01em;
+}
+.wrap{max-width:980px;margin:0 auto;padding:64px 40px 96px;}
+.sans{font-family:"Noto Sans CJK SC","Source Han Sans SC",sans-serif;}
+
+/* 封面 */
+header{border-bottom:2px solid var(--deep);padding-bottom:28px;margin-bottom:44px;}
+.kicker{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:18px;}
+h1{font-size:34px;line-height:1.35;margin:0 0 18px;font-weight:700;letter-spacing:.01em;}
+.lead{font-size:17.5px;color:var(--gray);margin:0 0 24px;max-width:760px;}
+.meta{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);line-height:2;}
+.meta b{color:var(--ink);font-weight:500;}
+
+/* 章节 */
+h2{
+  font-size:21px;margin:56px 0 6px;font-weight:700;letter-spacing:.02em;
+  display:flex;align-items:baseline;gap:14px;
+}
+h2 .num{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;font-weight:400;
+  color:var(--accent);letter-spacing:.18em;border:1px solid var(--accent);
+  padding:2px 7px;flex:none;
+}
+h3{font-size:16.5px;margin:30px 0 8px;font-weight:700;color:var(--deep);}
+h3::before{content:"▍";color:var(--accent);margin-right:6px;font-size:12px;}
+p{margin:12px 0;}
+.sub{color:var(--gray);font-size:15.5px;}
+
+/* 判断块 */
+.verdict{
+  border-left:3px solid var(--accent);background:var(--soft);
+  padding:20px 24px;margin:26px 0;
+}
+.verdict p{margin:6px 0;}
+.verdict .tag{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;letter-spacing:.16em;
+  color:var(--accent);display:block;margin-bottom:8px;
+}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px;line-height:1.7;}
+caption{
+  text-align:left;font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;
+  color:var(--gray);letter-spacing:.06em;padding-bottom:8px;
+}
+th{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;font-weight:500;
+  text-align:left;padding:9px 12px;background:var(--deep);color:var(--paper);
+  letter-spacing:.04em;
+}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:rgba(201,191,174,.16);}
+td.n{white-space:nowrap;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--accent);}
+td.k{font-weight:700;white-space:nowrap;}
+
+/* 流程条 */
+.flow{display:flex;gap:0;margin:26px 0;flex-wrap:wrap;}
+.flow .step{
+  flex:1 1 0;min-width:150px;border:1px solid var(--line);background:#FBF8F1;
+  padding:16px 14px;position:relative;
+}
+.flow .step + .step{border-left:none;}
+.flow .step .l{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;letter-spacing:.14em;
+  color:var(--accent);display:block;margin-bottom:6px;
+}
+.flow .step .t{font-weight:700;font-size:15px;display:block;margin-bottom:6px;}
+.flow .step .d{font-size:13.5px;color:var(--gray);line-height:1.65;}
+.flow .step .p{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;color:var(--deep);
+  display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);
+}
+
+/* 清单 */
+ol.plain,ul.plain{padding-left:22px;margin:14px 0;}
+ol.plain li,ul.plain li{margin:9px 0;}
+ol.plain li::marker{color:var(--accent);font-family:"Noto Sans CJK SC",sans-serif;font-size:14px;}
+
+/* 风险卡 */
+.risk{border:1px solid var(--line);padding:16px 20px;margin:14px 0;background:#FBF8F1;}
+.risk .h{font-weight:700;font-size:15.5px;display:flex;gap:10px;align-items:baseline;}
+.risk .h .lv{
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;padding:2px 6px;
+  letter-spacing:.1em;flex:none;
+}
+.lv.hi{background:var(--warn);color:#fff;}
+.lv.md{background:#B08A4F;color:#fff;}
+.lv.lo{background:var(--line);color:var(--ink);}
+.risk p{margin:8px 0 0;font-size:14.5px;}
+
+/* 脚注 */
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--gray);line-height:1.9;}
+.foot b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:500;color:var(--ink);}
+hr.sep{border:none;border-top:1px solid var(--line);margin:44px 0;}
+em{font-style:normal;background:linear-gradient(transparent 62%, rgba(156,92,56,.22) 62%);padding:0 1px;}
+strong{font-weight:700;}
+.sig{margin-top:40px;font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--gray);text-align:right;line-height:1.9;}
+@media(max-width:720px){
+  .wrap{padding:36px 20px 64px;} h1{font-size:25px;} .flow{flex-direction:column;} .flow .step + .step{border-left:1px solid var(--line);border-top:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Business Analysis · 2026-11-22</div>
+  <h1>外联 FDE × 内培 ITBP：<br>把「教客户的人」做成第二段收入的可行性分析</h1>
+  <p class="lead">对"FDE 交付之外，再为企业培养自己的 ITBP"这一设想的正面回答：能做，但形态不是培训课，价签不按时长，客户不是现有池子里的大多数。</p>
+  <div class="meta">
+    <b>分析人</b>　钟广锐 / mzatun　｜　<b>依据</b>　AI人机共生知识库「FDE业务」四份底稿 + ITBP 岗位实证 6 例 + 培训市场二手数据<br>
+    <b>证据分级</b>　V1 自有实存可引用 ｜ V2 公开转述标来源 ｜ V3 推演不进合同
+  </div>
+</header>
+
+<h2><span class="num">00</span>结论先行</h2>
+
+<div class="verdict">
+  <span class="tag">判断</span>
+  <p><strong>有得搞，但它不是第二条业务腿，是现有 FDE 业务的第二段收费。</strong></p>
+  <p>把它当"新增一条培训线去做，会撞上两堵墙：一是你的客户池里绝大多数企业没有 IT 部门，更不会设 ITBP 岗；二是"批量培训造不出 ITBP"这件事，你自己那两篇稿子里已经论证过了。</p>
+  <p>把它当"FDE 交付的收尾段"去做，反而能补上指导书里那三个一直没补上的洞：一次性收入、撤场后系统孤儿、边际工时降不下来。</p>
+</div>
+
+<p>三条前置条件，缺一条就先不做：</p>
+<ol class="plain">
+  <li><strong>客户已有一个跑通的场景。</strong>没有第一单的信任沉淀，"培养你的人"听起来像推卸责任。首批只能从已交付客户里选，不做新客。</li>
+  <li><strong>客户手里有第 2、第 3 个场景在排队。</strong>这是唯一可靠的需求信号，比企业规模、营收、有没有 IT 部都准。只有一个场景的客户，交给他是浪费钱。</li>
+  <li><strong>同期只跑一个。</strong>一人加学生梯队，FDE 项目与养成项目并行超过一个，崩的一定是交付质量。</li>
+</ol>
+
+<h2><span class="num">01</span>先把三个词分开</h2>
+
+<p>这三件事常被混着说，混着说的结果是报价单上分不清谁验收、谁付钱。</p>
+
+<table>
+  <caption>表 1　FDE / ITBP / AI 培训：三个不同买家、不同验收人</caption>
+  <thead><tr><th style="width:16%">　</th><th>FDE（外联）</th><th>ITBP 养成（内培）</th><th>AI 应用培训</th></tr></thead>
+  <tbody>
+    <tr><td class="k">买家</td><td>业务部门负责人</td><td>总经理 / HR / 信息化负责人</td><td>HR / 部门主管</td></tr>
+    <tr><td class="k">买的是</td><td>一个跑通的系统</td><td>一个能自己接着干的角色</td><td>员工会用工具</td></tr>
+    <tr><td class="k">验收人</td><td>业务负责人签字</td><td>换人后第二个场景仍能跑通</td><td>满意度 / 结课作品</td></tr>
+    <tr><td class="k">付费逻辑</td><td>省下的工时与错判</td><td>不再依赖外部、后续场景自己做</td><td>人力资本投入</td></tr>
+    <tr><td class="k">周期</td><td>1–6 周</td><td>3–6 个月</td><td>1–3 天</td></tr>
+    <tr><td class="k">你的现有产品</td><td>五档报价①—④</td><td><strong>空白</strong></td><td>四档 A—D 已有</td></tr>
+  </tbody>
+</table>
+
+<p>关键在这个空档：<em>培训（A—D 档）卖的是"人会不会用工具"，ITBP 养成卖的是"组织能不能自己往下走"。</em>前者你已经有了，后者没有产品、没有报价、没有验收标准。这才是这次要补的东西。</p>
+
+<h2><span class="num">02</span>证据一：ITBP 不是新概念，是既有编制</h2>
+
+<p>这一点很重要，它一面说明需求不用教育，另一面说明市场不在你脚下。</p>
+
+<table>
+  <caption>表 2　国内企业 ITBP 岗位实证（V1 公开可查，2022—2026）</caption>
+  <thead><tr><th style="width:20%">企业</th><th style="width:26%">ITBP 怎么来的</th><th>它实际在干什么</th></tr></thead>
+  <tbody>
+    <tr><td class="k">广发银行</td><td>2020 年起，<strong>从研发中心甄选骨干</strong>派驻业务部门，累计 70 余人</td><td>总行驻场 + 分行融合 + 支行驻点；业务部门定期评价，进考核</td></tr>
+    <tr><td class="k">三棵树</td><td>财务中心内设，组织变革产物</td><td>把业务语言翻成系统架构语言；CFO 原话：价值不在技术能力，在准确理解业务意图</td></tr>
+    <tr><td class="k">视源股份</td><td>零代码铺开后<strong>专设岗位</strong></td><td>IT 做教练、ITBP 做搭建、一线做反馈的三方协作</td></tr>
+    <tr><td class="k">中控技术</td><td>社招，5–10 年经验，1.5–2.5 万 × 14 薪</td><td>数字化规划 + 项目全周期 + 沉淀可复用方案模板</td></tr>
+    <tr><td class="k">某制药集团</td><td>社招，5 年以上，要求 GxP/GMP 与变革管理</td><td>业务需求翻译 + 端到端项目 + 变革落地 + 满意度机制</td></tr>
+    <tr><td class="k">深圳某集团</td><td>社招，7 年以上</td><td>需求统一收口 + 系统建设 + 指标体系与看板</td></tr>
+  </tbody>
+</table>
+
+<p>把六行放在一起看，只有一个结论值得写进决策：<strong>没有一例 ITBP 是培训班结业上岗的。</strong>全部是内部选拔骨干 + 驻场实践，或是带着 5 年以上项目经验社招进来。这与你库里那篇《从 FDE 到 ITBP》的判断完全一致——批量培训造不出这类角色。</p>
+
+<div class="verdict">
+  <span class="tag">推论</span>
+  <p>所以"为企业培养 ITBP"如果做成<strong>课程产品</strong>，是伪命题，且正好踩在投诉高发区（AI 培训投诉三大重灾区：虚假宣传、退费难、承诺就业）。</p>
+  <p>做成<strong>项目内嵌养成</strong>——在他自己的真实项目里带 1–2 个跟班，边交付边教会——是真命题，而且这件事你已经干了 33 次，只是没起名字、没收钱。</p>
+</div>
+
+<h2><span class="num">03</span>证据二：需求是真的，但买家画像错配</h2>
+
+<table>
+  <caption>表 3　企业 AI 培训市场数据（V2 二手转述，口径未核实，仅供判断趋势，不进合同）</caption>
+  <thead><tr><th style="width:34%">指标</th><th style="width:16%">数值</th><th>来源口径</th></tr></thead>
+  <tbody>
+    <tr><td>2026 国内企业 AI 培训市场规模</td><td class="n">约 320 亿元，同比 +67%</td><td>艾瑞咨询联合 IDC《2026 中国企业 AI 培训市场调研报告》，经行业媒体转引</td></tr>
+    <tr><td>企业 AI 培训预算平均增幅</td><td class="n">+58%</td><td>同上，转引</td></tr>
+    <tr><td>明确看重"实战化课程"的企业占比</td><td class="n">82%</td><td>同上，转引</td></tr>
+    <tr><td>"想用不会用、想落地落不了"的中小企业</td><td class="n">超 70%</td><td>同上，转引</td></tr>
+    <tr><td>传统培训后新技能真正用进工作的比例</td><td class="n">不足 40%</td><td>Gartner 10-20-70 学习循环，转引</td></tr>
+    <tr><td>难以衡量培训成效 / 内容难与业务匹配</td><td class="n">46% / 39%</td><td>IDC 白皮书，转引</td></tr>
+    <tr><td>线下一天 AI 内训主讲行情</td><td class="n">6,000–20,000 元/天</td><td>行业行情文，本地讲师取下限。你的 C 档 5,000–8,000 已在该区间下沿之下</td></tr>
+  </tbody>
+</table>
+
+<p>数据说明两件事，方向相反：</p>
+<ul class="plain">
+  <li><strong>好的一面：</strong>需求真实、预算在涨、且明确指向实战。你的认知行三段法 + 训战营 + 真实交付案例当活教材，恰好是这个供给缺口里最缺的那一款。</li>
+  <li><strong>坏的一面：</strong>市场买单的两端是「大企业 50–500 万全闭环」和「中小企业 5 千–5 万买现成课」。<em>ITBP 养成落在中间那个没有人做的地带——它要求客户自己有组织承接能力，而这正是梅州中小企业的短板。</em></li>
+</ul>
+
+<p>你现有客户池的真实画像：年营收 500 万—5000 万、1 个老板 + 几个业务骨干、没有信息化部门、决策链一周。给这种企业卖"培养你家的 ITBP"，等于让他先招一个人、再养活一个人。他不会买。</p>
+
+<p>真正的买家是<strong>有 3–10 人信息管理部、三个以上业务板块、已经为 ERP 或 MES 交过学费的中型制造与商贸企业</strong>。这类客户在梅州不是没有，但不在你现有的四单里。要扩这类客，得换入口——从"业务痛点"换到"人才梯队与数字化规划"。</p>
+
+<h2><span class="num">04</span>这件事真正值钱的地方：补 FDE 的三个洞</h2>
+
+<p>如果只看"多一份培训收入"，这事不值得做。值得做的理由是它对现有 FDE 的三个结构性缺陷有直接疗效。</p>
+
+<table>
+  <caption>表 4　FDE 现有结构缺陷 ←→ 内培服务的作用点</caption>
+  <thead><tr><th style="width:26%">现有缺陷（来自指导书与业务分析报告）</th><th style="width:34%">内培怎么解</th><th>可验证的数字</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="k">一次性收入<br><span class="sub">四单全部落在 3.2–4.2 万工具层，无复购结构</span></td>
+      <td>把交付末端接成"能力交接包 + 年费支持"，收入从单次变三层叠加</td>
+      <td>同一客户 3 年生命周期收入，而非单笔金额</td>
+    </tr>
+    <tr>
+      <td class="k">撤场后系统孤儿<br><span class="sub">P3：客户侧 19 项遗留无跟踪，6 个月后无从评估</span></td>
+      <td>交接对象从"文档"变成"人"，改需求不再回到你身上</td>
+      <td>撤场后 60 天内客户自行发起的修改次数</td>
+    </tr>
+    <tr>
+      <td class="k">边际工时降不下来<br><span class="sub">同类第二单 ≤ 第一单 60% 这条一直没验</span></td>
+      <td>客户的第 2、第 3 个场景由他自己做，你只做复核，工时不进你的账</td>
+      <td>第 2 场景工时：我方跑 vs 客户自跑</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这三个洞是同一件事的三个面：<strong>能力没有留在客户组织里，所以每一单都必须从零重来。</strong>内培不是新增服务，是把"沉淀"这个动作从你公司的资产，扩到客户公司的人。</p>
+
+<h2><span class="num">05</span>产品形态：四段式，不做培训班</h2>
+
+<div class="flow">
+  <div class="step"><span class="l">L1</span><span class="t">诊断</span><span class="d">一页初诊表 + 场景清单，判断第 2、3 场景是否在排队</span><span class="p">免费 · 0.5 天</span></div>
+  <div class="step"><span class="l">L2</span><span class="t">首场景交付</span><span class="d">FDE 现有流程，判卷验收，先证明能跑通</span><span class="p">¥2–8 万</span></div>
+  <div class="step"><span class="l">L3</span><span class="t">能力交接</span><span class="d">跟班 1–2 人全程参与；交资产包、判断标准、复核清单</span><span class="p">¥3–6 万</span></div>
+  <div class="step"><span class="l">L4</span><span class="t">年费支持</span><span class="d">季度复盘、坏例修复、客户自建时复核，不代做</span><span class="p">¥2–4 万/年</span></div>
+</div>
+
+<h3>L3 交接包的五件交付物（缺一件不算完成）</h3>
+<ol class="plain">
+  <li><strong>对象与规则说明</strong>：这个业务域里有哪些对象、什么关系、哪些判定规则，用客户听得懂的话写清楚。</li>
+  <li><strong>可复用资产</strong>：语义表模板、Skill、连接器、提示词骨架，放在客户自己的环境里。</li>
+  <li><strong>判断标准</strong>：什么叫做对了，错例长什么样，验收题从哪来。这是最难留下也最值钱的部分。</li>
+  <li><strong>跟班的能力证据</strong>：由跟班独立完成第 2 个场景，不是你代做。</li>
+  <li><strong>换人可跑证明</strong>：把跟班换掉一个人，流程仍能走通。资产归组织，不归个人。</li>
+</ol>
+
+<p>第 5 条是整个产品能不能立住的关键。<em>客户最怕的不是花钱，是花了钱培养出一个人，人走了什么都没留下。</em>把"换人可跑"写进验收，这句话就把客户最大的顾虑变成了你的卖点——而它恰好是你 FDE 七步 SOP 里"撤场"那一步的自然延伸。</p>
+
+<h2><span class="num">06</span>定价与一笔账</h2>
+
+<p>不能按时长卖。按天卖，客户会拿 6,000 元/天的市场行情来对标，你的价值立刻被压到讲师费。要按"能力交付"卖，验收绑在场景上，和 FDE 一套逻辑。</p>
+
+<table>
+  <caption>表 5　单客户三年账（V3 推演，仅供结构判断，不对外报价）</caption>
+  <thead><tr><th style="width:34%">段落</th><th style="width:18%">金额</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>首场景交付（L2）</td><td class="n">6 万</td><td>现有工具/项目层级中位</td></tr>
+    <tr><td>能力交接包（L3）</td><td class="n">4 万</td><td>3 个月，跟班 2 人，尾款绑第 2 场景独立跑通</td></tr>
+    <tr><td>年费支持（L4）× 3 年</td><td class="n">9 万</td><td>3 万/年，季度复盘 + 复核</td></tr>
+    <tr><td><strong>合计</strong></td><td class="n"><strong>19 万</strong></td><td>对比现状：单笔 3.6 万，交付完即结束</td></tr>
+  </tbody>
+</table>
+
+<p>账面上看是三倍，但真正变的不是金额，是<strong>关系的形状</strong>：从"我来做给你"变成"我陪你做完、然后你接手"。后者才有资格谈年费——客户愿意为年费付费的前提，是他已经在你的体系里跑起来过，而不是你承诺他能跑起来。</p>
+
+<h2><span class="num">07</span>风险，六条</h2>
+
+<div class="risk">
+  <div class="h"><span class="lv hi">高</span>人走资产留不住</div>
+  <p>养成的人被同行挖走，客户认为钱白花，尾款和口碑一起没。对策：验收标准写"换人可跑"，交付物是资产与判断标准，不是某个人的熟练度。合同里明写这句话，销售时也明说这句话。</p>
+</div>
+
+<div class="risk">
+  <div class="h"><span class="lv hi">高</span>高校身份与收费合规</div>
+  <p>对外服务主体、发票开具、报酬是否需按学校规定报备、能否以学校或学院名义招生与宣传——这四件事必须先用书面方式跟所在单位确认清楚，再谈合同。这条不是商业风险，是纪律风险，处理错了前面所有设计都作废。对外材料统一身份表述为"GIS/遥感高校副教授"，不借用单位名义。</p>
+</div>
+
+<div class="risk">
+  <div class="h"><span class="lv md">中</span>客户错配，白做一单</div>
+  <p>只有一个场景的客户，学完没有第二个战场，能力当场退化。对策：L1 诊断设硬门槛——客户说不出第 2、第 3 个具体场景（要说出部门、岗位、频次），直接不接，只做 L2。</p>
+</div>
+
+<div class="risk">
+  <div class="h"><span class="lv md">中</span>教会客户，后续订单消失</div>
+  <p>逻辑上成立，实际不成立——你的壁垒是区域到场、本体复用与判断力，不是信息不对称。但要设边界：教的是"如何用 AI 解决自己企业的场景"，不教"如何成为 FDE 对外接单"，白名单外的内容一律不给。</p>
+</div>
+
+<div class="risk">
+  <div class="h"><span class="lv md">中</span>人力被摊薄</div>
+  <p>一人加学生梯队，同时跑 FDE 与养成，最先牺牲的是评测与复盘——恰好是你 90 天计划里最该补的两项。对策：同期最多一个养成项目，且必须挂在已有 FDE 项目上，不单独开。</p>
+</div>
+
+<div class="risk">
+  <div class="h"><span class="lv lo">低</span>产品线混淆</div>
+  <p>FDE 与内培混在一张报价单上，客户分不清谁验收、谁签字。对策：两套合同、两个验收人、两张报价卡。内培合同单独一份，抬头写"能力交接与共建服务"。</p>
+</div>
+
+<h2><span class="num">08</span>判断与 60 天动作</h2>
+
+<h3>拍板</h3>
+<ul class="plain">
+  <li><strong>做，但压在 FDE 底下做，不单独立项。</strong>第一年目标不是成交额，是"3 个已交付客户里有 1 个跑完 L3"。</li>
+  <li><strong>名字不叫 ITBP 培训。</strong>ITBP 是甲方编制语汇，梅州客户听不懂也不设这岗。对外叫「AI 能力交接」，对内自己叫 ITBP 养成，两套话术不能混用。</li>
+  <li><strong>首批客户只从已交付里挑</strong>：恒声、食品标签、跨境、酒店对账、中医问诊。已有信任与场景，不需要重新教育，能最快拿到工时数据。</li>
+  <li><strong>不碰认证、不发证书、不做公开班。</strong>这三件事会把一个有工程含量的服务，拖进那 3.2 万条投诉的同一条赛道。</li>
+</ul>
+
+<h3>60 天动作（对齐 90 天计划剩余窗口）</h3>
+<table>
+  <caption>表 6　可验收动作，每步有不做的止损</caption>
+  <thead><tr><th style="width:12%">周次</th><th style="width:44%">动作</th><th>止损</th></tr></thead>
+  <tbody>
+    <tr><td class="n">W1</td><td>从 5 个已交付客户里挑 2 家，只问一句："如果第二个场景让你们自己的人来做，你觉得差什么？" 不推销。</td><td>两家都说"没有第二个场景" → 说明需求不存在，暂停本议题，回 FDE 主线</td></tr>
+    <tr><td class="n">W2</td><td>把 L3 交接包写成一张 A4：对象、周期、五件交付物、验收口径、报价区间</td><td>写不出"换人可跑"怎么验 → 产品没成形，不对外开口</td></tr>
+    <tr><td class="n">W3–4</td><td>在 1 家试点，3–4 万，尾款绑"跟班独立跑通第 2 场景"</td><td>客户要求先把人教会再谈钱 → 回到 L2 收尾，不做这单</td></tr>
+    <tr><td class="n">W5–8</td><td>记两个数：第 2 场景我方跑多少工时、客户自跑多少工时；撤场后 60 天客户自发改了几次</td><td>工时下降不到 40% → 降级为"FDE 附带服务"，不单独报价</td></tr>
+  </tbody>
+</table>
+
+<p><strong>成立判据（只有这一条）：</strong>试点客户的第 2 场景，客户自跑工时 ≤ 我方跑工的 60%，且他续了年费。达到，就把 L3 写进标准报价卡，作为 FDE 的默认收尾；达不到，就老老实实承认这只是"带徒弟"，不构成一项业务。</p>
+
+<hr class="sep">
+
+<h2><span class="num">09</span>一个别人抄不走的增量</h2>
+
+<p>最后说一个可能比业务本身更值钱的东西：<strong>你同时站在供需两端。</strong></p>
+
+<p>企业缺 ITBP，高校有学生。嘉应学院这一侧有可以跟班的人，企业那一侧缺能下手的人。把这两端接起来——学生在你的 FDE 项目里做跟班助手，企业以更低成本获得"半个 ITBP"，学生带着真实项目经验毕业——这件事在梅州只有你能做，因为它同时需要高校编制与真实交付项目，缺一样都不成立。</p>
+
+<p>但它有两个必须提前想清楚的条件：<strong>一是别把学生当廉价劳力卖</strong>，走校企共建、实习基地这类正规渠道，比私下派工更能被企业接受，也更经得起问；<strong>二是学生梯队现在只有 2 分</strong>，先解决"有人可派、派出去有人兜底"，再谈规模化，否则这条线会反过来拖垮交付口碑。</p>
+
+<p>这条线不是现在做的，是 L3 跑通之后才有的第二步。但值得现在就记下来：<em>它让"培养人"这件事从成本项，变成一个有供给来源的业务。</em></p>
+
+<div class="sig">
+  GIS/遥感高校副教授 × 软件架构师　钟广锐 / mzatun<br>
+  2026-11-22　·　基于 AI人机共生知识库「FDE业务」底稿与公开实证整理
+</div>
+
+<div class="foot">
+<b>来源与口径</b><br>
+1. 内部底稿：FDE企业服务指导书_我的FDE总结与90天行动（2026-10-22）｜FDE业务分析报告（2026-10-23）｜FDE业务服务描述与理念（2026-11-05）｜AI智能体应用培训对外材料（2026-07）｜从FDE到ITBP：交付之道的本体论迁移。<br>
+2. ITBP 岗位实证：广发银行研发中心公开文章（2022）｜三棵树 CFO 专访（2026-10）｜视源股份专访（2022）｜智联招聘、猎聘在招岗位（2026-01 至 2026-11）。<br>
+3. 市场数据为二手转引（艾瑞咨询联合 IDC、Gartner、IDC 白皮书，经行业媒体与聚合站转述），口径与样本未核原始报告，按 V2 处理，不得写入合同或对外报价。<br>
+4. 表 5 三年账为结构推演（V3），金额仅用于判断收入形状，不构成报价依据。
+</div>
+
+</div>
+</body>
+</html>

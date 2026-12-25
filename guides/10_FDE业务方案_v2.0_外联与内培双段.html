@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 业务方案 v2.0 · 外联与内培双段结构</title>
+<style>
+:root{
+  --paper:#F5F1E8; --ink:#2B2B2B; --gray:#6B6258; --accent:#9C5C38;
+  --line:#C9BFAE; --deep:#1F2329; --soft:#EDE7D9; --warn:#8C3A2B; --ok:#4A5D3A;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif CJK SC","Source Han Serif SC",serif;font-size:16px;line-height:1.85;}
+.wrap{max-width:1000px;margin:0 auto;padding:60px 40px 100px;}
+.sans{font-family:"Noto Sans CJK SC","Source Han Sans SC",sans-serif;}
+
+header{border-bottom:2px solid var(--deep);padding-bottom:28px;margin-bottom:14px;}
+.kicker{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;letter-spacing:.24em;color:var(--accent);margin-bottom:16px;}
+h1{font-size:33px;line-height:1.35;margin:0 0 16px;font-weight:700;}
+.lead{font-size:17px;color:var(--gray);margin:0;max-width:790px;}
+
+h2{font-size:21px;margin:56px 0 8px;font-weight:700;display:flex;align-items:baseline;gap:14px;}
+h2 .num{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;font-weight:400;color:var(--accent);
+  letter-spacing:.16em;border:1px solid var(--accent);padding:2px 7px;flex:none;}
+h3{font-size:16.5px;margin:32px 0 8px;font-weight:700;color:var(--deep);}
+h3::before{content:"▍";color:var(--accent);margin-right:6px;font-size:12px;}
+h4{font-size:15px;margin:22px 0 6px;font-weight:700;color:var(--gray);letter-spacing:.04em;}
+p{margin:11px 0;}
+.sub{color:var(--gray);font-size:14.5px;}
+
+.verdict{border-left:3px solid var(--accent);background:var(--soft);padding:19px 23px;margin:22px 0;}
+.verdict p{margin:6px 0;}
+.verdict .tag{font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;letter-spacing:.16em;color:var(--accent);display:block;margin-bottom:8px;}
+
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;line-height:1.68;}
+caption{text-align:left;font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;color:var(--gray);letter-spacing:.05em;padding-bottom:8px;}
+th{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;font-weight:500;text-align:left;
+  padding:9px 11px;background:var(--deep);color:var(--paper);letter-spacing:.03em;}
+td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:rgba(201,191,174,.15);}
+td.n{white-space:nowrap;font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--accent);}
+td.k{font-weight:700;white-space:nowrap;}
+
+.badge{font-family:"Noto Sans CJK SC",sans-serif;font-size:11px;padding:2px 6px;letter-spacing:.06em;white-space:nowrap;}
+.b-new{background:var(--accent);color:#fff;}
+.b-mod{background:#B08A4F;color:#fff;}
+.b-keep{background:var(--line);color:var(--ink);}
+.b-no{background:var(--warn);color:#fff;}
+
+.flow{display:flex;margin:22px 0;flex-wrap:wrap;}
+.flow .step{flex:1 1 0;min-width:180px;border:1px solid var(--line);background:#FBF8F1;padding:15px 13px;}
+.flow .step + .step{border-left:none;}
+.flow .step .l{font-family:"Noto Sans CJK SC",sans-serif;font-size:10.5px;letter-spacing:.13em;color:var(--accent);display:block;margin-bottom:5px;}
+.flow .step .t{font-weight:700;font-size:15px;display:block;margin-bottom:5px;}
+.flow .step .d{font-size:13px;color:var(--gray);line-height:1.62;}
+.flow .step .p{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;display:block;margin-top:9px;padding-top:7px;border-top:1px dashed var(--line);}
+
+ol.plain,ul.plain{padding-left:22px;margin:11px 0;}
+ol.plain li,ul.plain li{margin:8px 0;}
+ol.plain li::marker{color:var(--accent);font-family:"Noto Sans CJK SC",sans-serif;font-size:14px;}
+
+.rule{border-left:2px solid var(--line);padding:4px 0 4px 16px;margin:12px 0;color:var(--gray);font-size:14.5px;}
+.redline{border:1px solid var(--line);padding:13px 17px;margin:10px 0;background:#FBF8F1;}
+.redline .h{font-weight:700;font-size:15px;}
+.redline .h .no{font-family:"Noto Sans CJK SC",sans-serif;color:var(--accent);font-size:12.5px;margin-right:8px;}
+.redline p{margin:6px 0 0;font-size:14px;}
+
+.prop{border:1px solid var(--line);background:#FBF8F1;padding:18px 22px;margin:14px 0;}
+.prop .t{font-weight:700;font-size:16.5px;display:block;margin-bottom:8px;}
+.prop p{margin:7px 0;font-size:14.8px;}
+
+hr.sep{border:none;border-top:1px solid var(--line);margin:44px 0;}
+hr.big{border:none;border-top:2px solid var(--deep);margin:60px 0 40px;}
+
+.foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:12.8px;color:var(--gray);line-height:1.9;}
+.foot b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:500;color:var(--ink);}
+.sig{margin-top:38px;font-family:"Noto Sans CJK SC",sans-serif;font-size:12.8px;color:var(--gray);text-align:right;line-height:1.9;}
+.check{display:inline-block;width:11px;height:11px;border:1px solid var(--gray);margin-right:7px;vertical-align:-1px;}
+@media(max-width:740px){.wrap{padding:34px 18px 64px;}h1{font-size:24px}
+.flow{flex-direction:column}.flow .step + .step{border-left:1px solid var(--line);border-top:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">FDE BUSINESS PLAN · v2.0 · 2026-11-22</div>
+  <h1>FDE 业务方案 v2.0<br>从「一次交付」到「两段关系」</h1>
+  <p class="lead">在 v1.0 指导书十章结构上做增量迭代。核心变化只有一处：把交付末端从"交一份资产包"改成"交一个人"，并把这件事做成第二段收入。其余全部是这条变化推出来的工程后果。</p>
+</header>
+
+<h2><span class="num">00</span>版本说明：改了什么，没改什么</h2>
+
+<p>v1.0（2026-10-22）是自检书——用 33 个案例反过来审自己，结论是"瓶颈在证据不在能力"。v2.0 不改这个结论，只改一件事：<strong>原来只有一条收入曲线，现在有两条，第二条藏在第一条的结尾里。</strong></p>
+
+<table>
+  <caption>表 0-1　v1.0 → v2.0 变更清单</caption>
+  <thead><tr><th style="width:20%">章节</th><th style="width:12%">处置</th><th>具体变化</th></tr></thead>
+  <tbody>
+    <tr><td class="k">壹 十条判断</td><td><span class="badge b-keep">沿用</span></td><td>十条全部保留，不加不删。它是一份诊断，诊断不需要更新，行动才需要。</td></tr>
+    <tr><td class="k">肆 模型</td><td><span class="badge b-mod">改</span></td><td>三杠杆（低客单 × 高复用 × 教学）加第四个：<strong>关系</strong>。飞轮增加外环——沉淀除了回流资产库，还回流客户组织。</td></tr>
+    <tr><td class="k">肆 主张</td><td><span class="badge b-new">增</span></td><td>五条扩为七条：Ⅵ 交付终点是"有人接得住"；Ⅶ 能力沉淀有两个方向。</td></tr>
+    <tr><td class="k">伍 赛道</td><td><span class="badge b-mod">改</span></td><td>六赛道顺序不动，但增加客户分层 A/B 两类——同一赛道里，两类客户卖法完全不同。</td></tr>
+    <tr><td class="k">陆 报价</td><td><span class="badge b-mod">改</span></td><td>原五档（诊断/工具/项目/系统/维护）保留，新增第二张价签：<strong>月度驻场</strong>。三张价签并存。</td></tr>
+    <tr><td class="k">柒 SOP</td><td><span class="badge b-mod">改</span></td><td>七步扩为八步。原 06「撤场」拆成 06「交接」与 07「撤场」，原 07「沉淀」顺延为 08。</td></tr>
+    <tr><td class="k">捌 90 天</td><td><span class="badge b-new">重排</span></td><td>以 11-22 为基线重排剩余 8 周。原 W9–10 的"撤场演练"与 L3 试点合并，不额外投人力。</td></tr>
+    <tr><td class="k">玖 红线</td><td><span class="badge b-new">增</span></td><td>九条扩为十二条。新增四条全部针对驻场与养成形态。</td></tr>
+    <tr><td class="k">拾 口径</td><td><span class="badge b-keep">沿用</span></td><td>V1/V2/V3 三级不变，新增来源按同级登记。</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="tag">一句话概括 v2.0</span>
+  <p><strong>我们卖的不是系统，也不是培训，是一个能够自己往下走的客户组织。</strong>系统是第一段的交付物，人是第二段的交付物，两段之间隔着一份交接标准。</p>
+</div>
+
+<h2><span class="num">01</span>理念：业务定义与七条主张</h2>
+
+<h3>1.1 我们做的到底是什么</h3>
+
+<p>一句话定义，对内外统一：</p>
+
+<div class="prop">
+  <span class="t">我们进场，是为了让客户不再需要我们。</span>
+  <p>具体做法：在他的真实业务里做出一个能跑的东西，同时把他里面的一个人带到能自己接着做，然后撤。</p>
+  <p class="sub">这句话解决一个长期困扰：FDE 和培训师的身份在客户眼里是冲突的——一个想让你留下，一个想让你走。把"让你不再需要我们"写成业务定义，冲突就消失了，而且这句话本身就是最好的销售话术。它同时是我们的验收标准。</p>
+</div>
+
+<h3>1.2 七条主张</h3>
+
+<p>前五条沿用 v1.0 原文，不改一字（它们是 33 个案例换来的，改了就失真）。新增两条，标在最后。</p>
+
+<div class="prop">
+  <span class="t">Ⅰ　FDE 卖的不是系统，是"不用改习惯就能省时间"。</span>
+  <p>教育集团那个案子是最好的反证：专业团队三个月做的系统，败给 60 岁校长三天手搓的简化版 Agent——因为后者不要求任何人改变工作方式。<strong>第一版必须是"老校长版"：不新增填表、不新增上传、不新增登录。</strong></p>
+</div>
+
+<div class="prop">
+  <span class="t">Ⅱ　信任不是说服出来的，是三阶段跑出来的。</span>
+  <p>不敢碰 → 我按老流程再查一遍 → 专门挑毛病反馈 → 默认它对。对应三个动作：旁路运行、反馈入口、依据可点回原文。<strong>那条"挑毛病的地方"，就是续费的入口。</strong></p>
+</div>
+
+<div class="prop">
+  <span class="t">Ⅲ　技术是入场券，判断才是优势。</span>
+  <p>140 个失败案例里只有 23% 源于模型或技术问题，77% 死在部署环节；斯坦福六根因里"组织未准备好采用"占 35%。但别拿这个数字自我安慰——技术是准入门槛，过了门槛才有资格谈组织。</p>
+</div>
+
+<div class="prop">
+  <span class="t">Ⅳ　规模化的唯一证据是工时递减，不是客户数量。</span>
+  <p>同类第 N 个客户的工时 ≤ 第 1 个的 60%。达不到就停接新单，回去查资产库，而不是用更多单掩盖问题。</p>
+</div>
+
+<div class="prop">
+  <span class="t">Ⅴ　"FDE"这个头衔会过期，能力不会。</span>
+  <p>岗位名是过渡的，能力是长期的。不把身份押在标签上，只把能力长在自己身上，把证据留在客户那里。</p>
+</div>
+
+<div class="prop" style="border-left:3px solid var(--accent);">
+  <span class="t">Ⅵ　交付的终点不是系统上线，是客户组织里有一个人接得住。<span class="badge b-new" style="margin-left:8px;">新增</span></span>
+  <p>v1.0 的撤场标准是"客户能自己跑第二个场景"，但没规定<strong>是谁跑</strong>。实际交付里常见的结局是：客户老板会说"这个我找人接着管"，然后一年后没人管。</p>
+  <p>改法只有一句：把交付对象从"组织"缩小到"具体的人"，再补一条更狠的验收——<strong>把这个人换掉，流程仍能走通。</strong>资产归组织，不归个人。这句话既是验收标准，也是客户最担心的那件事的答案。</p>
+</div>
+
+<div class="prop" style="border-left:3px solid var(--accent);">
+  <span class="t">Ⅶ　能力沉淀有两个方向，我们过去只做了一个。<span class="badge b-new" style="margin-left:8px;">新增</span></span>
+  <p>v1.0 的飞轮只有一条回流线：现场经验 → 本体层 → 资产库 → 下一个客户更便宜。这条线解决<strong>自己的边际成本</strong>。</p>
+  <p>缺的另一条：现场经验 → 客户的人 → 客户自己能往下做 → 关系延续、年费成立。这条线解决<strong>收入的边际寿命</strong>。</p>
+  <p>两条线共用一个底座（对象·行为·规则的本体层），但去往两个方向。<em>只做第一条，模型必然是一次性劳务；只做第二条，模型退化成培训机构。两条一起做，才叫"交付能力"这门生意。</em></p>
+</div>
+
+<h3>1.3 模型升级：三杠杆变四杠杆</h3>
+
+<table>
+  <caption>表 1-1　v1.0 三杠杆 → v2.0 四杠杆</caption>
+  <thead><tr><th style="width:18%">杠杆</th><th style="width:32%">它压的是什么成本</th><th>v2.0 处置</th></tr></thead>
+  <tbody>
+    <tr><td class="k">低客单</td><td>进场门槛（客户敢试）</td><td><span class="badge b-keep">沿用</span> 不变，仍是区域市场的入场券</td></tr>
+    <tr><td class="k">高复用</td><td>自己的交付成本（工时递减）</td><td><span class="badge b-keep">沿用</span> 指标不变：第 N 单 ≤ 第 1 单 60%</td></tr>
+    <tr><td class="k">教学杠杆</td><td>自己的人力成本（学生梯度）</td><td><span class="badge b-mod">扩</span> 从"学生梯度"扩到"学生 + 客户跟班"两种供给</td></tr>
+    <tr><td class="k">关系杠杆</td><td>获客成本与收入寿命</td><td><span class="badge b-new">新增</span> 用月度驻场把项目关系换成持续关系，单客户收入从一次性变三层叠加</td></tr>
+  </tbody>
+</table>
+
+<p>为什么要加第四个：v1.0 的资产盘点暴露了一个硬伤——<strong>获客引擎造好了枪，实弹不够。</strong>四单里三单是演示性质的自建案例，真实客户只有一家。靠引擎去撞新客，成本高且不可控；而关系杠杆让获客成本趋近于零——驻场期间你能看见客户所有在排队的场景，下一单不需要销售动作，它自己浮出来。</p>
+
+<h2><span class="num">02</span>客户：先分层，再谈卖什么</h2>
+
+<h3>2.1 两类客户，两套卖法</h3>
+
+<p>这是 v2.0 最重要的一张表。v1.0 只按"赛道"分类，忽略了同一赛道里客户的承接能力差一个量级——而对第二段业务来说，承接能力就是一切。</p>
+
+<table>
+  <caption>表 2-1　客户分层与对应产品（判据看承接能力，不看营收）</caption>
+  <thead><tr><th style="width:14%">　</th><th style="width:43%">A 类 · 单场景型</th><th>B 类 · 多场景型</th></tr></thead>
+  <tbody>
+    <tr><td class="k">特征</td><td>营收 5,000 万以下；没有信息化部门，或只有 1 人兼职管电脑；老板亲自拍板；手里只有 1–2 个想解决的场景</td><td>营收 1 亿以上；有 3–10 人信息管理部；三个以上业务板块；已为 ERP / MES / 财务系统交过学费</td></tr>
+    <tr><td class="k">他要什么</td><td>把这个事做完，别烦我</td><td>把这个能力长在我自己的组织里</td></tr>
+    <tr><td class="k">给他什么</td><td><strong>只做 L2（首场景交付）</strong>，做完就走，最多带维护包</td><td><strong>L2 → L3 交接 → L4 年费</strong>，或直接进月度驻场</td></tr>
+    <tr><td class="k">为什么不给更多</td><td>只有一个场景，学完没有第二个战场，能力当场退化；收了钱也交不出结果</td><td>—</td></tr>
+    <tr><td class="k">价格形态</td><td>项目制，一次性，5–15 万</td><td>项目 + 月费 + 年费，单客三年 18–30 万</td></tr>
+    <tr><td class="k">现在池子里有多少</td><td>绝大多数（恒声、食品、跨境、酒店、中医均属此类）</td><td>待开发。梅州能数出名单，但需要换入口</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="tag">判断</span>
+  <p>第二段业务（内培 / 驻场）<strong>只对 B 类成立</strong>。对 A 类强推，是把一个不可验收的承诺卖给一个没有承接能力的人——这是这门生意最容易被做坏的方式，也是市场上 AI 培训投诉扎堆的原因。</p>
+  <p>所以 v2.0 的业务不是"FDE + 培训"两条腿，是<strong>A 类做深、B 类做长</strong>：A 类靠复用降本挣钱，B 类靠关系延续挣钱。</p>
+</div>
+
+<h3>2.2 进场看四格，续期看第五格</h3>
+
+<p>v1.0 的四格判据（高频 × 可判定 × 可回退 × 有人担责）继续用于<strong>选第一个场景</strong>，不改。但 v2.0 追加第五格，只用于判断<strong>这个客户值不值得做第二段</strong>：</p>
+
+<table>
+  <caption>表 2-2　第五格：承接判据</caption>
+  <thead><tr><th style="width:24%">问什么</th><th style="width:34%">合格答案长什么样</th><th>不合格</th></tr></thead>
+  <tbody>
+    <tr><td class="k">除了这个，你还有几个想让 AI 干的活？</td><td>能说出 2 个以上，且说得出部门、岗位、频次</td><td>"先把这个做好再说" → 只做 L2</td></tr>
+    <tr><td class="k">这件事做完了，谁接着管？</td><td>说得出具体姓名与现有职务</td><td>"到时候再说" → 不接 L3</td></tr>
+    <tr><td class="k">如果这个人离职，这套东西还有人会用吗？</td><td>能说出第二个人，或愿意接受"换人可跑"作为验收</td><td>依赖单点 → L3 必须先解决人的问题</td></tr>
+  </tbody>
+</table>
+
+<p class="sub">三问写不进诊断表，就不要进 L3。这一格的作用不是筛客户，是筛掉自己那点"想多做一点"的冲动。</p>
+
+<h3>2.3 六赛道：顺序不动，入口分叉</h3>
+
+<p>v1.0 的打击顺序（先 ima 知识库 RAG + 培训，主攻岗位级智能体，选择性打低空，后置 AI 政务咨询，不打跨行业无复用大单）保持不变。v2.0 只补一条：<strong>入口话术按客户分层分叉。</strong></p>
+
+<ul class="plain">
+  <li><strong>对 A 类，从业务痛点进</strong>：你这个环节一周花多少人工、错一次赔多少。这是 v1.0 的现有打法，有效，不动。</li>
+  <li><strong>对 B 类，从人才与规划进</strong>：你们有没有一个人在管"哪些活该交给 AI"？如果没有，先不谈系统，谈这个位子。这条入口的买家是总经理或 HR 负责人，不是业务部门负责人。</li>
+</ul>
+
+<p>两条入口的差别决定了材料也要分开：A 类看服务描述与案例，B 类看岗位职责、能力标准、分阶段路线图。<em>拿同一份材料打两类客户，是过去最容易犯的错。</em></p>
+
+<h2><span class="num">03</span>业务结构：四段式</h2>
+
+<div class="flow">
+  <div class="step"><span class="l">L1 · 0.5 天 · 免费</span><span class="t">诊断</span><span class="d">五维 15 分 + 三句定生死 + 第五格承接判据</span><span class="p">产出：初诊表 A</span></div>
+  <div class="step"><span class="l">L2 · 1–6 周 · 2–15 万</span><span class="t">首场景交付</span><span class="d">四格全绿，判卷 20/18 验收。这是现有主业，不变</span><span class="p">产出：跑通的系统</span></div>
+  <div class="step"><span class="l">L3 · 2–3 月 · 3–6 万</span><span class="t">能力交接</span><span class="d">跟班 1 人并岗，交资产包与判断标准，验收"换人可跑"</span><span class="p">产出：接得住的人</span></div>
+  <div class="step"><span class="l">L4 · 按年 · 2–4 万</span><span class="t">年费支持</span><span class="d">季度复盘、坏例修复、客户自建时复核，不代做</span><span class="p">产出：续费</span></div>
+</div>
+
+<table>
+  <caption>表 3-1　四段的买家、交付物与验收</caption>
+  <thead><tr><th style="width:10%">段</th><th style="width:20%">买家</th><th style="width:26%">交付物</th><th>验收人 / 验收口径</th></tr></thead>
+  <tbody>
+    <tr><td class="k">L1</td><td>业务负责人或老板</td><td>一页初诊表（含"不建议先做什么"）</td><td>初诊表被确认，下一步动作写清楚</td></tr>
+    <tr><td class="k">L2</td><td>业务部门负责人</td><td>跑通的工具/系统 + 评测集 + 判卷结果</td><td>业务负责人签字，20 题答对 18</td></tr>
+    <tr><td class="k">L3</td><td>总经理 / HR / 信息化负责人</td><td>对象与规则说明、可复用资产、判断标准、跟班能力证据、换人可跑证明（五件）</td><td><strong>换一个人，第 2 场景仍能跑通</strong></td></tr>
+    <tr><td class="k">L4</td><td>同上</td><td>季度复盘报告 + 坏例修复记录</td><td>季度复盘 + 采纳率，续费即验收</td></tr>
+  </tbody>
+</table>
+
+<h3>3.1 L3 的五件交付物</h3>
+
+<ol class="plain">
+  <li><strong>对象与规则说明</strong>：这个业务域里有哪些对象、什么关系、哪些判定规则，用客户听得懂的话写清楚（不说"本体论"，说"业务语义模型"）。</li>
+  <li><strong>可复用资产</strong>：语义表模板、Skill、连接器、提示词骨架，放在客户自己的环境里，不在我们的电脑上。</li>
+  <li><strong>判断标准</strong>：什么叫做对了、错例长什么样、验收题从哪来。这是最难留下也最值钱的部分——它决定客户是"会用工具"还是"会做判断"。</li>
+  <li><strong>跟班的能力证据</strong>：由跟班独立完成第 2 个场景，我们只做复核。不是我们代做、他在旁边看。</li>
+  <li><strong>换人可跑证明</strong>：把跟班换掉一个人，流程仍走通。资产归组织，不归个人。</li>
+</ol>
+
+<p>第 5 条是整段业务的杠杆点。客户最怕的不是花钱，是花了钱培养出一个人、人走了什么都没留下。<strong>把"换人可跑"写进验收，客户最大的顾虑就变成了我们的卖点</strong>——而它恰好是 v1.0 七步 SOP 里"撤场"那一步的自然延伸，不是新发明。</p>
+
+<h3>3.2 驻场形态：三段式</h3>
+
+<p>对 B 类客户，L2+L3 可以合并成一种更顺的形态——<strong>我们先占住那个位子，边干边把人带出来。</strong>依据是：六家中国企业的 ITBP 都是先有实践、后有编制，没有一家是先写岗位说明书再招人（广发先派骨干后成岗、三棵树 CFO 推数智化卡住才设岗、视源零代码铺开后才固化角色、中控跑完两个项目才敢社招）。</p>
+
+<div class="flow">
+  <div class="step"><span class="l">第 1 段 · 1–3 月</span><span class="t">占位干活</span><span class="d">以外部专家身份驻场，同时交付 1–2 个真实场景。既是成果，也是选人的现场考题</span><span class="p">月费，含 1 个场景</span></div>
+  <div class="step"><span class="l">第 2 段 · 2–3 月</span><span class="t">带人交接</span><span class="d">客户选出 1 人并岗；判断标准、复核清单逐项交出去</span><span class="p">月费 + 交接包</span></div>
+  <div class="step"><span class="l">第 3 段 · 之后</span><span class="t">转顾问或退出</span><span class="d">客户自己跑第 2、3 场景，我们只做季度复盘</span><span class="p">年费，或干净退出</span></div>
+</div>
+
+<p><strong>设退出时限：6–12 个月必须完成角色转移，写进合同。</strong>驻场顾问最常见的死法不是没单，是永远不走——最后变成客户的技术保姆，既不算项目收入也谈不上顾问费。<em>v1.0 已经把"撤场"做成标准动作，这里照搬，而且要比项目制更严格。</em></p>
+
+<p>四个模块的能力归属，必须先分清再对客户开口：</p>
+
+<table>
+  <caption>表 3-2　驻场服务的四个模块，只卖前两个</caption>
+  <thead><tr><th style="width:20%">模块</th><th style="width:14%">判定</th><th>边界</th></tr></thead>
+  <tbody>
+    <tr><td class="k">业务 AI 赋能</td><td><span class="badge b-new">卖</span></td><td>核心能力，已有 33 例验证。这是别人替代不了的部分。</td></tr>
+    <tr><td class="k">选人（画像/面试/评估）</td><td><span class="badge b-new">卖</span></td><td>承诺"给出可判断的标准与面试题库"，<strong>不承诺"选对人"</strong>。</td></tr>
+    <tr><td class="k">招聘（渠道/到岗）</td><td><span class="badge b-no">不接</span></td><td>无 HR 渠道、无雇主品牌。接到岗就是把不可控结果写进合同。只做 JD 起草与面试官培训，主体留给客户 HR。</td></tr>
+    <tr><td class="k">岗位责权利设置</td><td><span class="badge b-mod">只建议</span></td><td>组织变革，不可验收，且在动客户人事权。出建议书，落款写"建议"，决定权在客户。<strong>不单独收费、不写进验收。</strong></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">04</span>定价：三张价签并存</h2>
+
+<table>
+  <caption>表 4-1　三张价签（v1.0 一张，v2.0 三张）</caption>
+  <thead><tr><th style="width:16%">形态</th><th style="width:26%">价签</th><th style="width:22%">适用</th><th>收款结构</th></tr></thead>
+  <tbody>
+    <tr><td class="k">项目制<br><span class="sub">沿用 v1.0</span></td><td>工具 5–15k / 项目 20–80k / 系统 30–150k<br>维护包 首付的 20–30%/年</td><td>A 类为主，B 类首单</td><td>5:5 / 4:4:2 / 分期；首付款 ≥40%</td></tr>
+    <tr><td class="k">月度驻场<br><span class="badge b-new">新增</span></td><td>顾问档 8–12k（8–12h/月）<br>驻场档 12–18k（16–24h/月，含 1 场景）<br>共建档 20–30k（含交接验收）</td><td>仅 B 类</td><td>月付；含约定工时，超出按次；场景交付另计</td></tr>
+    <tr><td class="k">年费支持<br><span class="sub">沿用并升级</span></td><td>L3 交接包 3–6 万（一次性）<br>L4 年费 2–4 万/年</td><td>B 类，A 类可只买 L4</td><td>交接包 5:5，尾款绑"换人可跑"；年费预付</td></tr>
+  </tbody>
+</table>
+
+<h3>4.1 价格天花板：先算客户那笔账</h3>
+
+<p>市场锚是清楚的：国际 Fractional CIO 顾问档 8–12 小时/月约 4,000–6,000 美元，运营档 15–25 小时约 7,000–10,000 美元（V1 公开报价）；国内兼职 CIO / AI 落地陪跑 5,000–20,000 元/月（V2 自媒体口径，仅作区间参考）。但锚不能照抄，因为客户心里的分母不是市场行情，是工资。</p>
+
+<table>
+  <caption>表 4-2　客户的算法（V3 推演，用于判断价格上限）</caption>
+  <thead><tr><th style="width:40%">方案</th><th style="width:18%">年成本</th><th>客户心里那句话</th></tr></thead>
+  <tbody>
+    <tr><td>招一个全职 ITBP（梅州中型企业）</td><td class="n">15–22 万</td><td>人到位了，但要带、要试错、干不成还辞不掉</td></tr>
+    <tr><td>请专家驻场，月费 2 万+</td><td class="n">24 万+</td><td><strong>比招人还贵，凭什么</strong></td></tr>
+    <tr><td>请专家驻场，月费 1 万</td><td class="n">12 万</td><td>半个 ITBP 的钱，买一个专家 + 一个未来的人，账算得过来</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="tag">定价纪律</span>
+  <p><strong>A 类客户的月费上限是 1.5 万</strong>，超过就卖不动——不是因为我们不值，是因为他的分母是招个人的工资。</p>
+  <p>要突破这条线只有换客户层级：B 类客户的分母是"一个信息化负责人年薪 30–60 万"，月费 2–3 万成立。但入口必须换成人才与规划，不能再用业务痛点的材料去打。</p>
+</div>
+
+<h3>4.2 单客户三年账</h3>
+
+<table>
+  <caption>表 4-3　B 类客户生命周期收入结构（V3 推演，不对外报价）</caption>
+  <thead><tr><th style="width:36%">段落</th><th style="width:18%">金额</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>L2 首场景</td><td class="n">6 万</td><td>工具/项目层级中位</td></tr>
+    <tr><td>L3 能力交接</td><td class="n">4 万</td><td>2–3 个月，跟班 2 人，尾款绑换人可跑</td></tr>
+    <tr><td>L4 年费 × 3 年</td><td class="n">9 万</td><td>3 万/年</td></tr>
+    <tr><td><strong>合计</strong></td><td class="n"><strong>19 万</strong></td><td>对比现状：单笔 3.6 万，交付完即结束</td></tr>
+  </tbody>
+</table>
+
+<p>变的不是金额，是<strong>关系的形状</strong>：从"我来做给你"变成"我陪你做完、然后你接手"。后者才有资格谈年费——客户愿意付年费，前提是他已经在我们的体系里跑起来过，而不是被承诺过他能跑起来。</p>
+
+<h3>4.3 合同：v1.0 八条 + 新增三条</h3>
+
+<p>沿用：验收判卷、付款节点、算力边界、调优工时、验收人指定、范围变更、数据与源码、不做三件事（不承诺裁员 / ROI / 第三方数字）。新增：</p>
+
+<ol class="plain">
+  <li><strong>交接条款</strong>：明确 L3 交付五件、验收人为客户指定人、验收口径为"换人可跑"，尾款与该口径绑定。</li>
+  <li><strong>工时包条款</strong>（仅驻场）：每月约定工时、超出计费方式、响应时间窗（工作时间，不是 7×24）、退出时限 6–12 个月。</li>
+  <li><strong>人事权边界条款</strong>（仅驻场）：岗位设置、薪酬、汇报线的建议权与决定权归属写明，避免日后争议。</li>
+</ol>
+
+<h2><span class="num">05</span>交付方法：七步扩为八步</h2>
+
+<p>七步的技术动作一个都不改，只把 06 拆开。原因是 v1.0 的 06「撤场」同时装着两件事——"把资产包交出去"和"验证客户能自己跑"——而这两件事的完成条件不同，混在一步里，前者做完就算完了，后者常常落空。</p>
+
+<table>
+  <caption>表 5-1　SOP 变更对照</caption>
+  <thead><tr><th style="width:10%">步</th><th style="width:20%">v1.0</th><th style="width:20%">v2.0</th><th>变化点</th></tr></thead>
+  <tbody>
+    <tr><td class="n">00–05</td><td>诊断 / 对齐 / 选点 / 度量 / 旁路 / 验收</td><td>完全保留</td><td>无</td></tr>
+    <tr><td class="n">06</td><td>撤场：客户能跑第二个场景</td><td><strong>交接</strong>：把五件交给具体的人，跟班独立跑第 2 场景</td><td>交付对象从"组织"改为"人"；产出物加"跟班能力证据"</td></tr>
+    <tr><td class="n">07</td><td>—</td><td><strong>撤场</strong>：换掉一个人，流程仍走通；进维护包</td><td>新增步。这才是"撤场"真正该验的东西</td></tr>
+    <tr><td class="n">08</td><td>沉淀：拆三块积木</td><td>沉淀：三块积木 + 交接包模板升版</td><td>沉淀对象加一件：把交接包本身做成可复用模板</td></tr>
+  </tbody>
+</table>
+
+<h3>5.1 新增两步的判据</h3>
+
+<div class="rule">
+<strong>06 交接 · 完成条件四条，缺一不进 07：</strong>① 五件交付物齐；② 跟班独立完成第 2 个场景，我们只复核；③ 客户书面确认验收人姓名；④ 交接会议有纪要，写明"此后由谁负责什么"。
+</div>
+
+<div class="rule">
+<strong>07 撤场 · 完成条件两条：</strong>① 换人测试通过（把跟班换掉一个人，流程仍走通）；② 维护包合同或明确的退出确认书已签。<strong>做不到就说明交付的是我们的能力，不是客户的资产</strong>——回 06 补，不结项。
+</div>
+
+<h2><span class="num">06</span>组织与团队</h2>
+
+<h3>6.1 当前编制与现实约束</h3>
+
+<table>
+  <caption>表 6-1　能力矩阵（若已有第二名全职或兼职，本表需按实际重填）</caption>
+  <thead><tr><th style="width:22%">角色</th><th style="width:22%">谁在干</th><th style="width:14%">现状</th><th>约束</th></tr></thead>
+  <tbody>
+    <tr><td class="k">诊断与选点</td><td>主交付（本人）</td><td>可</td><td>不可外包，判断力是核心资产</td></tr>
+    <tr><td class="k">场景开发与调试</td><td>主交付 + 学生梯度</td><td>可</td><td>学生只在影子层，不进客户现场签约主体</td></tr>
+    <tr><td class="k">评测与判卷</td><td>主交付</td><td>偏弱</td><td>v1.0 自评 2.5/5，是最大缺口</td></tr>
+    <tr><td class="k">干系人与交付管理</td><td>主交付</td><td>偏弱</td><td>3.0/5，缺记录机制</td></tr>
+    <tr><td class="k">交接与带人</td><td>主交付</td><td><span class="badge b-new">新增项</span></td><td>教学法已有，缺"换人可跑"的验收工具</td></tr>
+  </tbody>
+</table>
+
+<p><strong>硬约束：同期最多一个 L3 或一个驻场项目，且必须挂在已有 L2 上，不单独开。</strong>一人加学生梯队，同时跑项目与养成，最先牺牲的一定是评测与复盘——恰好是 90 天计划里最该补的两项。</p>
+
+<h3>6.2 「第二个人」从哪来：三条路径，按顺序采</h3>
+
+<ol class="plain">
+  <li><strong>客户的人</strong>（最快）：L3 交接期间，客户的跟班就是第二双手。但产权必须清楚——人力归属客户、成果归客户，不能反过来用他的人干我们的活（红线⑪）。</li>
+  <li><strong>学生梯度</strong>（最慢但最稳）：课堂层 → 影子层 → 梯队层。现在只有 2 分，先解决"有人可派、派出去有人兜底"，再谈规模化。</li>
+  <li><strong>同行伙伴</strong>（有条件的）：只接受"带客户来 + 一起交付"，不接受纯转包——v1.0 判断 03 已经算过唯庸那笔账。</li>
+</ol>
+
+<h3>6.3 最小作战单元</h3>
+
+<p>一个 L2 项目：主交付 1 人 + 学生影子 1 人（可选）。<br>
+一个 L3 交接：主交付 1 人 + 客户跟班 1–2 人 + 学生影子 1 人（负责记录与复核清单维护）。<br>
+一个驻场：主交付 1 人（工时包内）+ 客户对接人 1 人（决策入口）+ 客户跟班 1 人（培养对象）。</p>
+
+<h2><span class="num">07</span>行动参考</h2>
+
+<h3>7.1 基线核对：先打勾，再排期</h3>
+
+<p>v1.0 的 90 天表起算 10-22，今天 11-22 已进入第 5 周。我不假设进度，请先核对手上这八项的实际状态——<strong>后面所有排期都按勾/叉走两套，不按"应该完成"走。</strong></p>
+
+<table>
+  <caption>表 7-1　v1.0 前 4 周动作的实际状态（自行打勾）</caption>
+  <thead><tr><th style="width:8%">　</th><th style="width:26%">动作</th><th style="width:22%">原定产出物</th><th>叉了怎么办</th></tr></thead>
+  <tbody>
+    <tr><td><span class="check"></span></td><td>W1–2 建三份评测集</td><td>3 份 ≥30 样本 + 基线记录</td><td>最高优先，压缩到 1 份先把流程打通</td></tr>
+    <tr><td><span class="check"></span></td><td>W2–3 干系人四问表</td><td>3 张写真人名的表</td><td>降为 1 张，先做最可能进 B 类的那家</td></tr>
+    <tr><td><span class="check"></span></td><td>W3–6 可公开战例</td><td>1 份带客户主体与结果数字</td><td>继续谈，它是 B 类入口的敲门砖，不可省</td></tr>
+    <tr><td><span class="check"></span></td><td>W4–6 合同附件 v2</td><td>模板 + 1 份实战实例</td><td>与本方案的 4.3（原八条 + 新三条）合并一次改完</td></tr>
+  </tbody>
+</table>
+
+<h3>7.2 剩余 8 周：11-22 → 01-20</h3>
+
+<p>重排原则一条：<strong>新业务不额外占时间，全部挂在原计划的动作上。</strong>最关键的一处合并——原 W9–10 的"撤场演练：我不介入，看客户能否自己加第二个场景"，本身就是 L3 的最小验证。把它从"验证动作"升级成"收费产品"，是这次迭代最省力的一步。</p>
+
+<table>
+  <caption>表 7-2　11-22 至 01-20 动作表</caption>
+  <thead><tr><th style="width:14%">周次</th><th style="width:38%">动作</th><th style="width:22%">可核对产出物</th><th>止损</th></tr></thead>
+  <tbody>
+    <tr><td class="n">W5<br>11/22–11/28</td><td>核对表 7-1 八项；从 5 个已交付客户里挑 2 家，只问一句"如果第二个场景让你们自己的人来做，你觉得差什么"。不推销。</td><td>核对结果 + 2 家回答记录</td><td>两家都说没有第二个场景 → 暂停 L3 议题，回 FDE 主线</td></tr>
+    <tr><td class="n">W6<br>11/29–12/05</td><td>把 L3 交接包写成一页 A4：五件交付物、周期、验收口径、报价区间；同时出驻场三档报价卡。</td><td>交接包 A4 + 报价卡（可对外）</td><td>写不出"换人可跑"怎么验 → 产品未成形，不开口</td></tr>
+    <tr><td class="n">W7–9<br>12/06–12/26</td><td>在 1 家 B 候选做 L3 试点，3–4 万，尾款绑"跟班独立跑通第 2 场景"。同期把合同附件一次改到位（原八条 + 新三条）。</td><td>1 份含交接条款的合同（哪怕 2 万）</td><td>客户要求"先教会再谈钱" → 回 L2 收尾，不做这单</td></tr>
+    <tr><td class="n">W9–10<br>12/17–01/06</td><td>撤场演练（原计划）与 L3 试点合并执行：换人测试 + 记录客户自跑第 2 场景工时。</td><td>撤场检查表 + 工时对比表（我方 vs 客户）</td><td>工时下降不到 40% → L3 降级为 FDE 附带服务，不单独报价</td></tr>
+    <tr><td class="n">W10–12<br>12/31–01/20</td><td>行业包 v1（GIS × 林业段，原计划）+ 季度复盘；复盘里单独一栏记 L3 结论。</td><td>行业包 v1 + 复盘一页（含 L3 结论）</td><td>行业包没做成 → 说明沉淀机制仍未闭环，寒假只做这一件</td></tr>
+    <tr><td class="n">寒假<br>01/21 起</td><td>标准件三件套（原计划）+ <strong>交接包模板 v1</strong>；若"我不在场交付"仍为 0，寒假只做学生梯度。</td><td>三件套 + 交接包模板</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h3>7.3 L3 与驻场业务的成立判据</h3>
+
+<div class="verdict">
+  <span class="tag">只有一条</span>
+  <p>试点客户的第 2 场景，<strong>客户自跑工时 ≤ 我方跑工的 60%</strong>，且他续了年费。</p>
+  <p>达到：把 L3 写进标准报价卡，作为 FDE 的默认收尾。<br>
+  达不到：承认这只是"带徒弟"，不构成一项业务，退出，不再投入。</p>
+</div>
+
+<h3>7.4 2027 上上半年：三个里程碑</h3>
+
+<table>
+  <caption>表 7-3　半年目标，按"证据"设，不按"收入"设</caption>
+  <thead><tr><th style="width:20%">里程碑</th><th style="width:32%">达成标志</th><th>为什么按这个设</th></tr></thead>
+  <tbody>
+    <tr><td class="k">M1 · 定价可辩护</td><td>至少 2 份含判卷条款的已签合同；1 份可公开战例</td><td>没有这两样，进不了 B 类客户的采购流程</td></tr>
+    <tr><td class="k">M2 · 交接可复制</td><td>2 个客户完成 L3，交接包模板升到 v2</td><td>一次成功可能是运气，两次才叫方法</td></tr>
+    <tr><td class="k">M3 · 第二个人可派</td><td>"我不在场"完成的交付 ≥ 2 次</td><td>这是规模化的前置条件，也是学生梯队的唯一验证</td></tr>
+  </tbody>
+</table>
+
+<p class="sub">半年内不设收入目标。理由在 v1.0 判断 04：真瓶颈是证据不是能力，用收入目标压自己，只会逼着去接那些不该接的单。</p>
+
+<h2><span class="num">08</span>红线：九条扩为十二条</h2>
+
+<p>v1.0 的九条（接单前七 + 交付中四，其中三条重叠）全部保留。新增四条，全部针对驻场与养成形态——这类业务的风险不在技术，在边界。</p>
+
+<div class="redline"><div class="h"><span class="no">⑩</span>不接到岗承诺</div><p>可以出画像、出面试题库、参与终面。招聘执行权留给客户 HR。人选不来，不是我们的责任范围，也不该写进任何材料。</p></div>
+
+<div class="redline"><div class="h"><span class="no">⑪</span>不把客户员工当自己的交付资源</div><p>跟班是共建，人力归属客户、成果归客户。反过来用他的人干我们的活，一旦被发现，信誉和合同一起没。</p></div>
+
+<div class="redline"><div class="h"><span class="no">⑫</span>不碰人事权</div><p>岗位说明书、薪酬区间、汇报线只出建议，落款写"建议"，决定权在客户。动了别人的编制，项目会死在内部政治上，跟我们干得好不好无关。</p></div>
+
+<div class="redline"><div class="h"><span class="no">⑬</span>不允许无限期驻场</div><p>6–12 个月完成角色转移，写进合同。到期要么转低频顾问，要么干净退出。不设这条，月费顾问三个月后就会变成免费 IT 部。</p></div>
+
+<p>另加一条纪律（不计入红线，但同等重要）：<strong>高校身份相关四件事——服务主体、发票、报酬报备、能否以单位名义宣传——必须先书面确认再签约。</strong>对外统一身份表述为"GIS/遥感高校副教授"，不借用单位名义。这条处理错，前面所有设计作废。</p>
+
+<h2><span class="num">09</span>口径与证据分级</h2>
+
+<table>
+  <caption>表 9-1　本方案引用的证据等级</caption>
+  <thead><tr><th style="width:20%">级别</th><th style="width:34%">本方案中的内容</th><th>使用约束</th></tr></thead>
+  <tbody>
+    <tr><td class="k">V1 自有实存</td><td>33 例交付、四案例首期结算（3.6/4.2/3.9/3.2 万）、七步 SOP、五档报价、九条红线</td><td>可引用、可报价。案例数自述口径，对外须注明"未经第三方审计"</td></tr>
+    <tr><td class="k">V1 公开实证</td><td>六家企业 ITBP 岗位来历（广发、三棵树、视源、中控、制药、深圳集团）；Fractional CIO 国际报价</td><td>可引用，须标来源与时间</td></tr>
+    <tr><td class="k">V2 二手转述</td><td>企业 AI 培训市场 320 亿/+67%/82% 实战课偏好；国内兼职 CIO 5,000–20,000 元/月；培训投诉 3.2 万条</td><td><strong>只作趋势判断，不进合同、不进对外报价、不写进客户材料</strong></td></tr>
+    <tr><td class="k">V3 推演</td><td>表 4-2 客户算法、表 4-3 三年账、表 2-1 分层门槛</td><td>内部决策用，不对外呈现为事实</td></tr>
+  </tbody>
+</table>
+
+<hr class="big">
+
+<h2><span class="num">10</span>一页速查（打印贴墙）</h2>
+
+<table>
+  <caption>表 10-1　v2.0 速查卡</caption>
+  <thead><tr><th style="width:26%">遇到这个情况</th><th>照这条做</th></tr></thead>
+  <tbody>
+    <tr><td class="k">客户只有一个场景</td><td>只做 L2，做完就走，最多带维护包。不卖 L3。</td></tr>
+    <tr><td class="k">客户问"能不能帮我招个人"</td><td>能做画像与面试题库，不接到岗。写清边界再谈价。</td></tr>
+    <tr><td class="k">客户要和月费压到 1 万以下</td><td>缩工时包，不降单价。降单价等于承认这是讲师费。</td></tr>
+    <tr><td class="k">客户要求长期驻场</td><td>签 6–12 个月退出条款，不接受开放式。</td></tr>
+    <tr><td class="k">交付完了客户说"我找人接着管"</td><td>追问姓名与职务。说不出来，就是 L3 的真实需求，不是客套话。</td></tr>
+    <tr><td class="k">跟班学会了但要走</td><td>拿"换人可跑"证明说话：资产归组织。这是签约时就该讲的一句。</td></tr>
+    <tr><td class="k">新单是否要接</td><td>四格全绿 + 第五格过；跨行业无复用件不接，除非报价覆两倍成本。</td></tr>
+    <tr><td class="k">本周该干什么</td><td>只干一件：表 7-2 对应周次那一行。拿不出产出物＝本周没完成。</td></tr>
+  </tbody>
+</table>
+
+<div class="sig">
+  FDE 业务方案 v2.0　·　2026-11-22<br>
+  GIS/遥感高校副教授 × 软件架构师　钟广锐 / mzatun
+</div>
+
+<div class="foot">
+<b>本方案的基础与增量</b><br>
+基础：我的 FDE 总结与企业服务落地指导书 v1.0（2026-10-22，十章结构、十条判断、五条主张、七步 SOP、90 天周表、九条红线）；FDE 业务分析报告（2026-10-23，P1–P10 问题诊断）；FDE 业务服务描述与理念（2026-11-05，五档报价与三条对外边界）；AI 智能体应用培训对外材料（2026-07，四档培训产品）。<br>
+增量：FDE→ITBP 双段结构的可行性分析（2026-11-22）；专家兼职形态的服务定义（2026-11-22）；六家企业 ITBP 岗位实证与 Fractional CIO 国际报价核查。<br>
+<b>未做的事</b>：未核实 ai 培训市场数据的原始报告口径；未取得任何客户对 L3 意向的实证；表 4-3 全部为结构推演。这三项是本方案最薄的地方，下一步动作应以补证为先。
+</div>
+
+</div>
+</body>
+</html>

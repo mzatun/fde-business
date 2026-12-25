@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FDE 业务专题库：企业数智化服务 × 本体论 × 现场诊断。25 篇自包含单文件，分思考文章、2.5D 诊断案例、实战指导书三个栏目，按现场用法归档。">
+<title>FDE 业务专题库 · 钟广锐 · 嘉应学院 / mzatun</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#101827; --ink2:#3d4a5c; --ink3:#7a8899;
+  --line:#e3e8ef; --blue:#1d4ed8; --blue-soft:#eef3ff; --blue-line:#c3d3f7;
+  --shadow:0 1px 2px rgba(16,24,39,.05),0 10px 26px rgba(16,24,39,.07);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.8;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+.hero{background:linear-gradient(135deg,#0b1730 0%,#16305e 46%,#1d4ed8 100%);color:#fff;
+  padding:56px 0 44px;margin-bottom:8px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;top:-80px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 66%)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 26px;position:relative}
+.kicker{display:inline-block;font-size:12px;letter-spacing:1.2px;font-weight:600;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.hero h1{font-size:32px;line-height:1.3;margin:0 0 12px;font-weight:800;letter-spacing:-.3px}
+.hero p{margin:0;color:rgba(255,255,255,.93);font-size:14.6px;max-width:860px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-meta span{font-size:12.5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);
+  padding:5px 12px;border-radius:8px}
+.hero-meta a{text-decoration:none;color:#fff;border-bottom:1px dashed rgba(255,255,255,.5)}
+.toc{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.toc a{text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:99px;
+  padding:7px 16px;font-size:13.5px;color:var(--ink2);box-shadow:var(--shadow)}
+.toc a:hover{border-color:var(--blue-line);color:var(--blue)}
+section{margin-top:48px;scroll-margin-top:24px}
+.sec-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.sec-num{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:#0b1730;color:#fff;font-weight:800}
+.s2 .sec-num{background:var(--blue)} .s3 .sec-num{background:#0e7490}
+.sec-h h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px;line-height:1.34}
+.sec-h .sub{margin:4px 0 0;font-size:13.5px;color:var(--ink3);max-width:900px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.item h3{margin:0;font-size:16.4px;font-weight:800;line-height:1.45;letter-spacing:-.1px}
+.item h3 a{text-decoration:none}
+.item h3 a:hover{color:var(--blue)}
+.item p{margin:0;font-size:13.6px;color:var(--ink2);line-height:1.76}
+.item .meta{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item .meta .net{color:#b45309;border:1px solid #f0d9b8;background:#fdf6ec;padding:0 7px;border-radius:99px}
+.item .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:10px;border-top:1px dashed var(--line);font-size:12.4px;color:var(--ink3)}
+.open{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13px;
+  color:#fff;background:var(--blue);padding:7px 14px;border-radius:8px;white-space:nowrap}
+.open:hover{background:#1a43bb}
+.discipline{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 24px;
+  box-shadow:var(--shadow);margin-top:44px}
+.discipline h2{margin:0 0 10px;font-size:18px}
+.discipline ul{margin:0;padding-left:20px;font-size:13.8px;color:var(--ink2)}
+.discipline li{margin-bottom:6px}
+footer{margin:40px 0 44px;font-size:13px;color:var(--ink3)}
+footer .sister{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+footer .sister a{font-size:12.8px;text-decoration:none;background:#fff;border:1px solid var(--line);
+  padding:6px 12px;border-radius:99px;color:var(--ink2)}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">FDE · 企业数智化服务 × 本体论</div>
+    <h1>FDE 业务专题库</h1>
+    <p>企业数智化服务 × 本体论 × 现场诊断：把 AI 交到岗位上，把能力留在客户里。文章是判断，案例是证据，指导书是照着做的那本。</p>
+    <div class="hero-meta">
+      <span>25 篇自包含页面</span>
+      <span>3 个栏目</span>
+      <span>合计 10.9 MB</span>
+      <span>纯静态 · 无需后端</span>
+      <span><a href="https://github.com/mzatun/fde-business">源码仓库</a></span>
+    </div>
+    <div class="toc"><a href="#thinking">1 · 思考文章 8 篇</a><a href="#cases">2 · 诊断案例 3 篇</a><a href="#guides">3 · 实战指导 14 篇</a></div>
+  </div>
+</div>
+<div class="wrap">
+
+<section class="s1" id="thinking">
+  <div class="sec-h">
+    <div class="sec-num">1</div>
+    <div><h2>思考文章 · 8 篇 / 9.8 MB</h2>
+    <p class="sub">先给判断，再给材料。这一组不是教程，是把现场反复撞到的几个问题写成文字：语义归谁、能力怎么交接、双师到底在哪个位置、OPC 的浪漫泡泡戳破之后还剩什么。同一篇的多个版本只留最新，旧版交给 git 历史。</p></div>
+  </div>
+  <div class="grid2">
+      <div class="item">
+        <h3><a href="thinking/01_语义的所有权_一线实践版v4.0.html" target="_blank" rel="noopener">语义的所有权 · 一线实践版 v4.0</a></h3>
+        <p>七条业务线与五段闭环打底，十二条经验卡加六条底线；这一版重写了缘起——为什么必须先把语义归属讲清，再谈系统。</p>
+        <div class="meta"><span>2026-12-21 · v4.0</span></div>
+        <div class="foot"><span>164 KB</span><a class="open" href="thinking/01_语义的所有权_一线实践版v4.0.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/02_FDE业务2027发展规划_v2.0.html" target="_blank" rel="noopener">从「单点工具交付」转向「双轨语义治理 × 能力交接」· 2027 发展规划 v2.0</a></h3>
+        <p>大厂吃掉 0–80 的通用底座，80–99 的主场在县域与腰部「双甲方」；给出产出乘数 × 双轨判据 × 固化单向阀，末端用本体 + Harness + 沙箱记忆做护栏。</p>
+        <div class="meta"><span>2026-12-17 · v2.0 最终版</span></div>
+        <div class="foot"><span>121 KB</span><a class="open" href="thinking/02_FDE业务2027发展规划_v2.0.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/03_2026AI应用年终复盘与2027OPC实践指南.html" target="_blank" rel="noopener">2026 AI 应用年终复盘与 2027 OPC 实践指南</a></h3>
+        <p>就业双轨化、企服换轨、双师型 OPC 三条线复盘：OPC 存量 1600 万但存活率不足一成，技术跑在了商业闭环前面。</p>
+        <div class="meta"><span>2026-12-21 · 同行分享版</span></div>
+        <div class="foot"><span>91 KB</span><a class="open" href="thinking/03_2026AI应用年终复盘与2027OPC实践指南.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/04_企业AI赋能与智能体应用开发深度调研报告_同行版.html" target="_blank" rel="noopener">企业 AI 赋能与智能体应用开发的深度调研报告</a></h3>
+        <p>卡住企业的是三个非技术因素，模型技术只排第四；结论是 AI 赋能的本质为业务语义工程，用本体加工具集把不确定性管住，而不是等一个永不犯错的模型。</p>
+        <div class="meta"><span>2026-11-05 · 同行版</span></div>
+        <div class="foot"><span>87 KB</span><a class="open" href="thinking/04_企业AI赋能与智能体应用开发深度调研报告_同行版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/05_随时有FDE的状态与能力_国风版.html" target="_blank" rel="noopener">随时有 FDE 的状态与能力，到底对不对？</a></h3>
+        <p>判断先行：这句说对了七成，必须补上三成「刹车」；另拆双师底色的复利来自哪里、面对新场景的四步反射弧、成果谱系为什么不必每次造一艘船。</p>
+        <div class="meta"><span>2026-12-24 · 国风清新版</span></div>
+        <div class="foot"><span>3.6 MB</span><a class="open" href="thinking/05_随时有FDE的状态与能力_国风版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/06_FDE双师的科学技术工程闭环_国风版.html" target="_blank" rel="noopener">在「假设」与「账单」之间 · FDE 双师的科学·技术·工程闭环</a></h3>
+        <p>三层不是阶梯，是咬合的齿轮；双师是两个世界之间的翻译官，用智能效率罗盘给三层对话找通用语，另附平衡三层的四条铁律。</p>
+        <div class="meta"><span>2026-12-24 · 国风清新版</span></div>
+        <div class="foot"><span>3.6 MB</span><a class="open" href="thinking/06_FDE双师的科学技术工程闭环_国风版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/07_企业AI转型与FDE落地咨询实施服务.html" target="_blank" rel="noopener">FDE 不是买工具 · 企业 AI 转型与业务语义沉淀（沙龙报告）</a></h3>
+        <p>85.7% 的企业投了 AI 仍困在「用了但没用好」；正文拆业务语义怎么变成 AI 的大脑（双路径 + 六大本体要素）、四步落地路径与三段式陪练移交。</p>
+        <div class="meta"><span>2026-12-11 · 沙龙报告</span></div>
+        <div class="foot"><span>2.2 MB</span><a class="open" href="thinking/07_企业AI转型与FDE落地咨询实施服务.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="thinking/08_FDE交付手记_智能效率经济账.html" target="_blank" rel="noopener">把「智能效率」算成一本经济账（交付手记）</a></h3>
+        <p>三个认知转换、四维价值罗盘、企业自己能填的账本、落地三步走。</p>
+        <div class="meta"><span>2026-12-17 · 推文</span></div>
+        <div class="foot"><span>17 KB</span><a class="open" href="thinking/08_FDE交付手记_智能效率经济账.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+  </div>
+</section>
+<section class="s2" id="cases">
+  <div class="sec-h">
+    <div class="sec-num">2</div>
+    <div><h2>诊断案例 · 3 篇 / 549 KB</h2>
+    <p class="sub">诊断不是出一张问卷结论，是把组织、岗位、业务流摊在一个能转动的场景里，让客户自己看见卡在哪一格。三个案例均脱敏，企业名与人数做了替换；页面依赖 Tailwind 与 three.js 的 CDN，需联网打开。</p></div>
+  </div>
+  <div class="grid3">
+      <div class="item">
+        <h3><a href="cases/01_某制造业企业_组织与业务运行态_FDE诊断.html" target="_blank" rel="noopener">某制造业企业 · 组织与业务运行态 FDE 诊断</a></h3>
+        <p>组织节点、岗位与业务流在 2.5D 场景里摊开，点开节点看这一格谁在做、卡在哪。企业名脱敏。</p>
+        <div class="meta"><span>制造业</span><span class="net">需联网</span></div>
+        <div class="foot"><span>183 KB</span><a class="open" href="cases/01_某制造业企业_组织与业务运行态_FDE诊断.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="cases/02_青少年创客中心_FDE诊断案例.html" target="_blank" rel="noopener">智创工坊（35 人区域创客机构 · 脱敏版）· FDE 运行态与岗位诊断</a></h3>
+        <p>中小型机构版：35 人规模的运行态与岗位诊断，与制造业版对照，看同一套诊断法在不同业态里的差异。</p>
+        <div class="meta"><span>区域创客机构 · 35 人</span><span class="net">需联网</span></div>
+        <div class="foot"><span>195 KB</span><a class="open" href="cases/02_青少年创客中心_FDE诊断案例.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="cases/03_跨境电商企业32人脱敏_FDE诊断.html" target="_blank" rel="noopener">曜海跨境（脱敏 · 32 人）· FDE 业务运行态与岗位诊断</a></h3>
+        <p>32 人跨境电商的派单、工单与人效结构，看业务量怎么压到岗位上。</p>
+        <div class="meta"><span>跨境电商 · 32 人</span><span class="net">需联网</span></div>
+        <div class="foot"><span>172 KB</span><a class="open" href="cases/03_跨境电商企业32人脱敏_FDE诊断.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+  </div>
+</section>
+<section class="s3" id="guides">
+  <div class="sec-h">
+    <div class="sec-num">3</div>
+    <div><h2>实战指导 · 14 篇 / 660 KB</h2>
+    <p class="sub">现场要用的那几本。每条业务线只留最新版：交付作业指导书 v3.0 与 v3.1 增补配套读；v1.0、v1.1 增补、业务实践 v2 等旧版未入库，留在 git 历史与源目录。</p></div>
+  </div>
+  <div class="grid2">
+      <div class="item">
+        <h3><a href="guides/01_FDE交付作业指导书_v3.0.html" target="_blank" rel="noopener">FDE 交付作业指导书 v3.0</a></h3>
+        <p>总则与设计约定、客户分类与路径选择、交付程序、按形态判型——现场照着走的正文。</p>
+        <div class="meta"><span>2026-11-24 · v3.0</span></div>
+        <div class="foot"><span>129 KB</span><a class="open" href="guides/01_FDE交付作业指导书_v3.0.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/02_FDE交付作业指导书_v3.1增补.html" target="_blank" rel="noopener">FDE 交付作业指导书 v3.1 增补 · 外部观点对照与三处修订</a></h3>
+        <p>拿外部同行主张逐条辨析，落出三处修订与由辨析产生的新服务项；与 v3.0 配套读。</p>
+        <div class="meta"><span>2026-11-25 · v3.1 增补</span></div>
+        <div class="foot"><span>36 KB</span><a class="open" href="guides/02_FDE交付作业指导书_v3.1增补.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/03_FDE业务实践指导书_v3.0_团队内部交流版.html" target="_blank" rel="noopener">FDE 业务实践指导书 v3.0 · 团队内部交流版</a></h3>
+        <p>从一次交付到两段关系：理念底座、FDE 与 ITBP 辨析、客户与业务结构。</p>
+        <div class="meta"><span>2026-11-24 · v3.0</span></div>
+        <div class="foot"><span>82 KB</span><a class="open" href="guides/03_FDE业务实践指导书_v3.0_团队内部交流版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/04_FDE实战指导书_v2.0_团队版.html" target="_blank" rel="noopener">FDE 实战指导书 v2.0 · 团队版</a></h3>
+        <p>把 AI 交到岗位上，把能力留在客户里：业务定义与七条主张、与同行的四个不同、两条收入曲线。</p>
+        <div class="meta"><span>2026-11-24 · v2.0</span></div>
+        <div class="foot"><span>67 KB</span><a class="open" href="guides/04_FDE实战指导书_v2.0_团队版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/05_FDE企业业务场景实例章节.html" target="_blank" rel="noopener">企业业务场景实例章节 · 从「能跑」到「跑得快」</a></h3>
+        <p>把「智能效率」放进四象限罗盘，用三个真实场景看它怎么被跑出来。</p>
+        <div class="meta"><span>2026-12-17 · 指导书章节</span></div>
+        <div class="foot"><span>18 KB</span><a class="open" href="guides/05_FDE企业业务场景实例章节.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/06_FDE岗位调研手册.html" target="_blank" rel="noopener">FDE 岗位调研手册 · OPC×FDE 业务指导书</a></h3>
+        <p>价值四要素、岗位调研四件套、七步诊断路线 S1–S7。</p>
+        <div class="meta"><span>2026-10-16</span></div>
+        <div class="foot"><span>31 KB</span><a class="open" href="guides/06_FDE岗位调研手册.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/07_FDE交付形态选型手册_v1.0.html" target="_blank" rel="noopener">FDE 交付形态选型手册 v1.0 · 语义库与 AI 形态判定</a></h3>
+        <p>诊断之后建不建语义库、给什么形态、客户怎么用——三问与一句话答案。</p>
+        <div class="meta"><span>2026-10-22 · v1.0</span></div>
+        <div class="foot"><span>50 KB</span><a class="open" href="guides/07_FDE交付形态选型手册_v1.0.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/08_FDE交付形态扩表.html" target="_blank" rel="noopener">FDE 交付形态扩表 · 自动化脚本与业务工作台</a></h3>
+        <p>现有框架不缺判断，缺搬运与状态：新增 D 轴工程复杂度四变量，七形态矩阵。</p>
+        <div class="meta"><span>2026-11-04</span></div>
+        <div class="foot"><span>66 KB</span><a class="open" href="guides/08_FDE交付形态扩表.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/09_OPCxFDE_服务定义与能力范围_v1.0.html" target="_blank" rel="noopener">OPC×FDE 服务定义与能力范围 v1.0</a></h3>
+        <p>服务定义、能力范围、服务路径、服务边界四段，讲清能做什么与不做什么。</p>
+        <div class="meta"><span>2026-11-22 · v1.0</span></div>
+        <div class="foot"><span>29 KB</span><a class="open" href="guides/09_OPCxFDE_服务定义与能力范围_v1.0.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/10_FDE业务方案_v2.0_外联与内培双段.html" target="_blank" rel="noopener">FDE 业务方案 v2.0 · 外联与内培双段结构</a></h3>
+        <p>从一次交付到两段关系：客户先分层再谈卖什么，四段式业务结构。</p>
+        <div class="meta"><span>2026-11-22 · v2.0</span></div>
+        <div class="foot"><span>43 KB</span><a class="open" href="guides/10_FDE业务方案_v2.0_外联与内培双段.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/11_FDE企业服务说明书_客户版.html" target="_blank" rel="noopener">FDE 企业服务说明书（客户版）</a></h3>
+        <p>六条业务线覆盖从判断到系统、先诊断再定做法分阶段交付、用你的业务案例验收并写进合同。</p>
+        <div class="meta"><span>2026-11-05 · 客户版</span></div>
+        <div class="foot"><span>23 KB</span><a class="open" href="guides/11_FDE企业服务说明书_客户版.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/12_专家兼职形态_0号ITBP驻场.html" target="_blank" rel="noopener">专家兼职形态 · 0 号 ITBP 驻场</a></h3>
+        <p>四个模块先拆清谁做、顺序为什么反了（六家企业实证）、三段式与退出机制、先算客户那笔账。</p>
+        <div class="meta"><span>2026-11-22</span></div>
+        <div class="foot"><span>19 KB</span><a class="open" href="guides/12_专家兼职形态_0号ITBP驻场.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/13_FDE业务分析报告.html" target="_blank" rel="noopener">FDE 业务分析报告 · 资产盘点与开展流程</a></h3>
+        <p>资产全景一张图、双引擎驱动的主干道、四个实战案例横向对照、获客漏斗从企业级到工具级。</p>
+        <div class="meta"><span>2026-10-23</span></div>
+        <div class="foot"><span>42 KB</span><a class="open" href="guides/13_FDE业务分析报告.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+      <div class="item">
+        <h3><a href="guides/14_外联FDE_x_内培ITBP_双线可行性.html" target="_blank" rel="noopener">外联 FDE × 内培 ITBP · 双线业务可行性分析</a></h3>
+        <p>结论先行：把「教客户的人」做成第二段收入，卡点在买家画像错配，不在需求真假。</p>
+        <div class="meta"><span>2026-11-22</span></div>
+        <div class="foot"><span>25 KB</span><a class="open" href="guides/14_外联FDE_x_内培ITBP_双线可行性.html" target="_blank" rel="noopener">打开 →</a></div>
+      </div>
+  </div>
+</section>
+
+<div class="discipline">
+  <h2>入库纪律：这个库怎么长</h2>
+  <ul>
+    <li><b>只收 html。</b>一个页面能独立打开才算入库；需要数据库、需要后端才能跑的，先做静态演示版再进。</li>
+    <li><b>同一篇只留最新版。</b>语义的所有权只留一线实践版 v4.0，2027 规划只留 v2.0 最终版，年终复盘只留同行分享版，双师闭环只留国风版；旧版留在 git 历史。</li>
+    <li><b>案例只收脱敏件。</b>企业名、人数、金额做替换；未脱敏的现场材料不进公开仓库。</li>
+    <li><b>指导书按线取最新。</b>交付作业指导书 v3.0 + v3.1 增补配套；v1.0、v1.1 增补、业务实践 v2 等旧版不入库，避免同一句话在站上出现两个版本。</li>
+    <li><b>依赖如实标注。</b>三个 2.5D 案例走 Tailwind 与 three.js 的 CDN，需联网；其余页面离线即开。</li>
+  </ul>
+</div>
+
+<footer>
+  <div>内容：钟广锐 · 嘉应学院 / mzatun · 更新 2026-12-25。25 篇合计 10.9 MB，体积由构建脚本实测。文章是判断，案例是证据，指导书是照着做的那本——三者不互相替代。</div>
+  <div class="sister">
+    <a href="https://mzatun.github.io/">个人主页</a>
+    <a href="https://github.com/mzatun/fde-business">GitHub 仓库</a>
+    <a href="https://mzatun.github.io/kv-studio/">知识可视化专题库</a>
+    <a href="https://mzatun.github.io/workbench-studio/">工作台专题库</a>
+    <a href="https://mzatun.github.io/gee-tutorial/">GEE 遥感智能计算</a>
+    <a href="https://mzatun.github.io/oge-tutorial/">OGE 开放地球引擎</a>
+    <a href="https://mzatun.github.io/jyedu-gis-tutorial/">GIS 基础软件教程</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

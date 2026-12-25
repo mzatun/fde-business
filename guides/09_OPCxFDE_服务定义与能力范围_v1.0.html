@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>将 AI 落实到具体岗位 · OPC×FDE 服务定义与能力范围</title>
+<style>
+:root{
+  --paper:#F5F1E8; --ink:#2B2B2B; --gray:#6B6258; --accent:#9C5C38;
+  --line:#C9BFAE; --deep:#1F2329; --soft:#EDE7D9;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif CJK SC","Source Han Serif SC",serif;font-size:16.5px;line-height:1.95;}
+.wrap{max-width:960px;margin:0 auto;padding:68px 42px 100px;}
+
+header{border-bottom:2px solid var(--deep);padding-bottom:32px;margin-bottom:8px;}
+.kicker{font-family:"Noto Sans CJK SC","Source Han Sans SC",sans-serif;font-size:11.5px;
+  letter-spacing:.26em;color:var(--accent);margin-bottom:22px;}
+h1{font-size:35px;line-height:1.34;margin:0 0 18px;font-weight:700;letter-spacing:.02em;}
+.lead{font-size:17px;color:var(--gray);margin:0 0 26px;max-width:780px;line-height:1.9;}
+.docmeta{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);line-height:2;}
+.docmeta b{color:var(--ink);font-weight:500;}
+
+h2{font-size:19.5px;margin:62px 0 12px;font-weight:700;display:flex;align-items:baseline;gap:14px;}
+h2 .num{font-family:"Noto Sans CJK SC",sans-serif;font-size:11.5px;font-weight:400;color:var(--accent);
+  letter-spacing:.16em;border:1px solid var(--accent);padding:2px 7px;flex:none;}
+h3{font-size:16.5px;margin:32px 0 8px;font-weight:700;letter-spacing:.02em;}
+p{margin:13px 0;text-align:justify;}
+.sub{color:var(--gray);font-size:14.8px;}
+
+.thesis{border-left:3px solid var(--accent);background:var(--soft);
+  padding:22px 26px;margin:26px 0;font-size:18px;line-height:1.85;}
+
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px;line-height:1.72;}
+caption{text-align:left;font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;color:var(--gray);
+  letter-spacing:.05em;padding-bottom:9px;}
+th{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;font-weight:500;text-align:left;
+  padding:10px 12px;background:var(--deep);color:var(--paper);letter-spacing:.03em;}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:rgba(201,191,174,.15);}
+td.n{font-weight:700;white-space:nowrap;}
+
+ol.plain,ul.plain{padding-left:24px;margin:14px 0;}
+ol.plain li,ul.plain li{margin:12px 0;text-align:justify;}
+ol.plain li::marker{color:var(--accent);font-family:"Noto Sans CJK SC",sans-serif;}
+
+figure{margin:34px -42px 26px;}
+figure .frame{border:1px solid var(--line);background:#FDFBF6;padding:10px;}
+figcaption{font-family:"Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--gray);
+  margin-top:12px;letter-spacing:.03em;line-height:1.8;}
+
+.band{background:var(--deep);color:#EFE6D8;padding:28px 32px;margin:30px 0;}
+.band .t{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;letter-spacing:.18em;color:#E8C9A8;
+  display:block;margin-bottom:16px;}
+.band ol{padding-left:22px;margin:0;}
+.band li{margin:12px 0;font-size:15.5px;line-height:1.9;}
+
+.def{border:1px solid var(--line);background:#FBF8F1;padding:20px 24px;margin:16px 0;}
+.def .t{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;letter-spacing:.16em;color:var(--accent);
+  display:block;margin-bottom:10px;}
+
+hr.sep{border:none;border-top:1px solid var(--line);margin:54px 0;}
+.foot{margin-top:58px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--gray);line-height:1.95;}
+.foot b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:500;color:var(--ink);}
+.sig{margin-top:42px;padding-top:22px;border-top:1px solid var(--line);
+  font-family:"Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--gray);line-height:2;}
+.sig .nm{font-size:15px;color:var(--ink);font-weight:500;letter-spacing:.04em;}
+
+@media(max-width:720px){.wrap{padding:36px 18px 68px;}h1{font-size:25px}
+figure{margin-left:0;margin-right:0}.thesis{font-size:16.5px;padding:18px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">OPC × FDE　服务文件　第一版</div>
+  <h1>将 AI 落实到具体岗位</h1>
+  <p class="lead">本文界定服务方在 AI 应用交付中的服务目标、能力范围、交付路径与不予承接的事项，供客户方在立项与采购阶段判断适配性。</p>
+  <div class="docmeta">
+    <b>文件性质</b>　对外服务说明　｜　<b>适用范围</b>　岗位级与场景级 AI 应用交付<br>
+    <b>编制</b>　钟广锐（GIS／遥感高校副教授 · 软件架构师）　｜　<b>版本</b>　v1.0　2026 年 11 月
+  </div>
+</header>
+
+<h2><span class="num">一</span>服务定义</h2>
+
+<h3>1.1 服务目标</h3>
+
+<div class="thesis">服务方进入客户现场的目的，是使客户在服务终止时具备独立运行与维护能力。</div>
+
+<p>该目标同时构成验收标准。客户能否独立完成第二个同类场景，是判断服务是否完成的依据，而非系统是否上线。此界定同时明确了服务方的退出条件：客户具备独立能力之日，即服务方应当退出之时。</p>
+
+<h3>1.2 承接条件</h3>
+
+<p>服务方仅承接同时满足下列三项条件的项目。</p>
+
+<ol class="plain">
+  <li><strong>判断标准可明确表述。</strong>该环节的对错能够被写出，且客户方内部对此无实质分歧。</li>
+  <li><strong>差错具备可识别性。</strong>出错结果能够被发现，且发现时点早于造成实质损失之时。</li>
+  <li><strong>责任主体明确。</strong>客户方存在一位职务明确、对交付结果承担责任的人员。</li>
+</ol>
+
+<p>三项中任一不成立，均不承接。此类项目在其他交付方手中同样难以成立，承接的实质是延后失败时点，而非改变结果。</p>
+
+<h3>1.3 交付物构成</h3>
+
+<p>交付物包括两项：可运行的系统，以及客户方指定的承接人员。仅交付系统，客户得到的是一套缺少维护能力的系统，一年之后无人能够修改其判定规则；仅交付人员，服务性质等同于培训，客户并未获得可运行的成果。两项同时交付，能力方留存于客户组织内部。</p>
+
+<h3>1.4 验收依据</h3>
+
+<p>验收采用客户方自备的历史案例。客户方提供 20 例，通过 18 例即为合格。未通过的项目须逐条说明成因，成因多为客户方未提供的关键参数，而非模型能力不足。</p>
+
+<p>验收的价值不在通过率本身，而在未通过项可归因。一个能说明失败原因的交付方，与一个只能交付通过率的交付方，其可维护性相差甚远。</p>
+
+<figure>
+  <div class="frame">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" style="width:100%;height:auto;display:block">
+<rect width="980" height="660" fill="#FDFBF6"/>
+<text x="40" y="32" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="2.6">OPC × FDE</text>
+<text x="40" y="64" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="27" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">将 AI 落实到具体岗位</text>
+<text x="40" y="90" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="1.2">五项能力　四段路径　四项可核验交付物</text>
+<line x1="40" y1="106" x2="940" y2="106" stroke="#1F2329" stroke-width="1.6"/>
+<text x="40" y="130" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.8">一　客户可见的服务阶段</text>
+<line x1="212" y1="125" x2="940" y2="125" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="40" y="142" width="200" height="126" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="40" y="142" width="3" height="126" fill="#9C5C38"/>
+<text x="56" y="165" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L1　诊断</text>
+<text x="54" y="185" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">0.5 日 · 不收费</text>
+<line x1="54" y1="196" x2="226" y2="196" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="54" y="218" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">判断实施条件与优先级</text>
+<text x="54" y="246" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">验收：客户确认诊断表</text>
+<path d="M245 205.0 h17" stroke="#1F2329" stroke-width="1.4"/>
+<path d="M262 205.0 l-5 -3.6 v7.2 z" fill="#1F2329"/>
+<rect x="273" y="142" width="200" height="126" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="273" y="142" width="3" height="126" fill="#9C5C38"/>
+<text x="289" y="165" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L2　首场景</text>
+<text x="287" y="185" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">1–6 周</text>
+<line x1="287" y1="196" x2="459" y2="196" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="287" y="218" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">在可验收范围内完成单一闭环</text>
+<text x="287" y="246" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">验收：20 例通过 18 例</text>
+<path d="M478 205.0 h17" stroke="#1F2329" stroke-width="1.4"/>
+<path d="M495 205.0 l-5 -3.6 v7.2 z" fill="#1F2329"/>
+<rect x="506" y="142" width="200" height="126" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="506" y="142" width="3" height="126" fill="#9C5C38"/>
+<text x="522" y="165" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L3　移交</text>
+<text x="520" y="185" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">2–3 月</text>
+<line x1="520" y1="196" x2="692" y2="196" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="520" y="218" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">向客户指定责任人移交</text>
+<text x="520" y="246" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">验收：替换责任人仍可运行</text>
+<path d="M711 205.0 h17" stroke="#1F2329" stroke-width="1.4"/>
+<path d="M728 205.0 l-5 -3.6 v7.2 z" fill="#1F2329"/>
+<rect x="739" y="142" width="200" height="126" fill="#FBF8F1" stroke="#9C5C38" stroke-width="1.6"/>
+<rect x="739" y="142" width="3" height="126" fill="#9C5C38"/>
+<text x="755" y="165" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">L4　维护</text>
+<text x="753" y="185" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">按年</text>
+<line x1="753" y1="196" x2="925" y2="196" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="753" y="218" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2B2B2B" font-weight="normal" text-anchor="start" letter-spacing="0">限于规则维护，不含培训</text>
+<text x="753" y="246" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">验收：季度复核并续约</text>
+<text x="40" y="297" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.8">二　验收依据：四项可核验交付物</text>
+<line x1="260" y1="292" x2="940" y2="292" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="40" y="308" width="200" height="74" fill="none" stroke="#C9BFAE" stroke-width="1"/>
+<text x="54" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">诊断表</text>
+<text x="54" y="364" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">可行性判断与后续动作</text>
+<rect x="273" y="308" width="200" height="74" fill="none" stroke="#C9BFAE" stroke-width="1"/>
+<text x="287" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">20 例 · 18 例</text>
+<text x="287" y="364" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">客户出题，逐条归因</text>
+<rect x="506" y="308" width="200" height="74" fill="none" stroke="#C9BFAE" stroke-width="1"/>
+<text x="520" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">替换可运行</text>
+<text x="520" y="364" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">责任人变更不影响流程</text>
+<rect x="739" y="308" width="200" height="74" fill="none" stroke="#C9BFAE" stroke-width="1"/>
+<text x="753" y="338" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="15" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="0">季度复核</text>
+<text x="753" y="364" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">未通过项修复与口径调整</text>
+<text x="40" y="410" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.8">三　支撑上述阶段的五项能力</text>
+<line x1="240" y1="405" x2="940" y2="405" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="45.0" y="420" width="170" height="108" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="45.0" y="420" width="3" height="108" fill="#9C5C38"/>
+<text x="57.0" y="440" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">01</text>
+<text x="57.0" y="462" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">AI 化诊断与规划</text>
+<line x1="57.0" y1="473" x2="203.0" y2="473" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="57.0" y="494" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">判断实施条件</text>
+<text x="57.0" y="513" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">与优先级</text>
+<rect x="225.0" y="420" width="170" height="108" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="225.0" y="420" width="3" height="108" fill="#9C5C38"/>
+<text x="237.0" y="440" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">02</text>
+<text x="237.0" y="462" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">FDE 前线部署</text>
+<line x1="237.0" y1="473" x2="383.0" y2="473" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="237.0" y="494" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">业务语义转译为</text>
+<text x="237.0" y="513" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">可执行规则</text>
+<rect x="405.0" y="420" width="170" height="108" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="405.0" y="420" width="3" height="108" fill="#9C5C38"/>
+<text x="417.0" y="440" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">03</text>
+<text x="417.0" y="462" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">数据价值化</text>
+<line x1="417.0" y1="473" x2="563.0" y2="473" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="417.0" y="494" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">多源单据统一</text>
+<text x="417.0" y="513" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">为可用口径</text>
+<rect x="585.0" y="420" width="170" height="108" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="585.0" y="420" width="3" height="108" fill="#9C5C38"/>
+<text x="597.0" y="440" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">04</text>
+<text x="597.0" y="462" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">智能体开发</text>
+<line x1="597.0" y1="473" x2="743.0" y2="473" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="597.0" y="494" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">岗位级智能体</text>
+<text x="597.0" y="513" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">单场景独立入口</text>
+<rect x="765.0" y="420" width="170" height="108" fill="#FBF8F1" stroke="#C9BFAE" stroke-width="1"/>
+<rect x="765.0" y="420" width="3" height="108" fill="#9C5C38"/>
+<text x="777.0" y="440" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="1.4">05</text>
+<text x="777.0" y="462" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2B2B2B" font-weight="bold" text-anchor="start" letter-spacing="0">落地运营与迭代</text>
+<line x1="777.0" y1="473" x2="923.0" y2="473" stroke="#C9BFAE" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="777.0" y="494" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">未通过项修复</text>
+<text x="777.0" y="513" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6B6258" font-weight="normal" text-anchor="start" letter-spacing="0">与季度复核</text>
+<rect x="40" y="552" width="900" height="66" fill="#1F2329"/>
+<text x="58" y="576" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#E8C9A8" font-weight="normal" text-anchor="start" letter-spacing="1.4">四　不予承接的三类事项</text>
+<text x="58" y="598" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#EFE6D8" font-weight="normal" text-anchor="start" letter-spacing="0">不承诺减员数量　不承诺未经实测的投入产出比　不承接无指定验收人、需求持续变更的项目</text>
+<text x="940" y="644" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6B6258" font-weight="normal" text-anchor="end" letter-spacing="0">v1.0　2026 年 11 月</text>
+</svg>
+  </div>
+  <figcaption>图 1　五项能力、四段路径与四项可核验交付物。上栏为客户可见的服务阶段，中栏为双方共同的判断依据，下栏为支撑各阶段的五项能力。</figcaption>
+</figure>
+
+<h2><span class="num">二</span>能力范围</h2>
+
+<p>五项能力对应同一交付过程的不同环节，不构成独立部门，亦不表示五项可并行承接。各项均界定交付物、适用条件与范围限定。</p>
+
+<p>范围限定的界定作用强于能力陈述。能力说明服务方能够提供什么，范围限定说明服务方不予承担什么，后者对客户方的判断价值更高。</p>
+
+<table>
+  <caption>表 1　五项能力的交付物、适用条件与范围限定</caption>
+  <thead><tr><th style="width:20%">能力</th><th style="width:30%">交付物</th><th style="width:20%">适用条件</th><th>范围限定</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="n">AI 化诊断与规划</td>
+      <td>一页诊断表：实施可行性判断、实施形态、周期与费用区间</td>
+      <td>项目启动阶段，0.5 日，不收费</td>
+      <td>限于可行性判断，不出具中长期规划</td>
+    </tr>
+    <tr>
+      <td class="n">FDE 前线部署</td>
+      <td>将业务人员的判断转译为可执行规则，交付可运行系统</td>
+      <td>首场景交付，1 至 6 周</td>
+      <td>限于具备明确验收口径的场景</td>
+    </tr>
+    <tr>
+      <td class="n">数据价值化</td>
+      <td>多源表单与单据统一为可用口径，口径冲突以书面确认为准</td>
+      <td>涉及两个以上数据来源时</td>
+      <td>仅采纳可追溯至原始单据的口径</td>
+    </tr>
+    <tr>
+      <td class="n">智能体开发</td>
+      <td>岗位级智能体：单场景独立入口，不改变既有工作方式</td>
+      <td>岗位存在重复判断或重复取数环节</td>
+      <td>限于岗位级应用，不承接企业级平台建设</td>
+    </tr>
+    <tr>
+      <td class="n">落地运营与迭代</td>
+      <td>未通过项修复、口径调整、季度复核</td>
+      <td>交付完成之后，按年</td>
+      <td>限于规则与口径维护，不含工具培训</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><span class="num">三</span>服务路径</h2>
+
+<p>四段路径逐段推进。各段设有独立的交付物与验收口径，均可终止。仅具备单一场景的客户方，服务终止于第二阶段，服务方不主动建议延伸至第三段。</p>
+
+<table>
+  <caption>表 2　四段路径的周期、交付物与验收口径</caption>
+  <thead><tr><th style="width:13%">阶段</th><th style="width:13%">周期</th><th style="width:42%">交付物</th><th>验收口径</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="n">L1 诊断</td><td>0.5 日</td>
+      <td>诊断表，含不予建议实施的事项一栏</td>
+      <td>客户方确认，后续动作明确</td>
+    </tr>
+    <tr>
+      <td class="n">L2 首场景</td><td>1 至 6 周</td>
+      <td>可运行系统、评测集、判卷结果</td>
+      <td>客户方提供 20 例，通过 18 例</td>
+    </tr>
+    <tr>
+      <td class="n">L3 移交</td><td>2 至 3 月</td>
+      <td>业务语义说明、可复用资产、判断标准、承接人独立成果、替换验证记录</td>
+      <td>替换承接人后，第二个场景仍可运行</td>
+    </tr>
+    <tr>
+      <td class="n">L4 维护</td><td>按年</td>
+      <td>季度复核报告、未通过项修复记录</td>
+      <td>季度复核完成并续约</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3.1 关于第三段</h3>
+
+<p>第三段在实际交付中最易被省略，亦为服务方重点管控环节。系统上线之后，客户方须指定具体责任人及其职务，不得以部门名义替代。替换该责任人后流程仍可运行，第三段方视为完成。</p>
+
+<p>此条同时回应客户方最常见的顾虑：投入培训之后人员离职，能力随之流失。将资产归属组织而非归属个人，可在制度层面消解该风险，其效力高于口头承诺。</p>
+
+<h2><span class="num">四</span>服务边界</h2>
+
+<p>下列三类事项不予承接，并列入合同条款。</p>
+
+<div class="band">
+  <span class="t">不予承接的三类事项</span>
+  <ol>
+    <li>不承诺减员数量，不承诺未经实测的投入产出比例。交付结论以可核验的业务结果为依据。</li>
+    <li>不承接无指定验收人的项目。验收须由客户方指定人员签署，口头确认不构成验收。</li>
+    <li>不承接需求持续变更的项目。范围变更须书面确认并另行计费。</li>
+  </ol>
+</div>
+
+<p>执行上述边界将减少承接数量。在承接规模与交付质量之间，服务方选择后者。一项无法验收的交付，对双方的代价均高于不承接。</p>
+
+<h2><span class="num">五</span>定位、使命与阶段目标</h2>
+
+<div class="def">
+  <span class="t">定位</span>
+  <p>粤东地区具备到场条件的 AI 应用交付方。服务范围限于岗位级与场景级应用，不承接企业级平台建设。</p>
+</div>
+
+<div class="def">
+  <span class="t">使命</span>
+  <p>将 AI 应用从演示阶段推进至生产使用阶段，以客户方可独立核验的指标作为交付标准。</p>
+</div>
+
+<h3>5.1 三年阶段目标</h3>
+
+<ol class="plain">
+  <li><strong>同类项目第二单的工时降至首单的 60%。</strong>该指标不成立，说明每次交付均从零重构，承接数量的增加只会导致单位成本上升。</li>
+  <li><strong>不少于两个客户完成移交，由客户方人员独立交付第二个场景。</strong>单次成功存在偶然性，两次方可构成方法。</li>
+  <li><strong>形成一份可公开的交付案例，含客户方具名与实测结果。</strong>缺少该文件，服务方的全部陈述仅为自述。</li>
+</ol>
+
+<p>上述目标不以营业收入为考核指标。收入为结果变量，可核验的交付能力为管理对象。</p>
+
+<hr class="sep">
+
+<h2><span class="num">六</span>用语规范</h2>
+
+<p>服务方在对外文件中避免使用「赋能」「生态」「最优解」等表述。此类词汇缺乏可核验的所指：客户方无法验证自身是否被赋能，亦无法判断何谓最优解。</p>
+
+<p>同一含义在本文中的表述方式为：可执行规则、可运行系统、20 例通过 18 例。该用语习惯同样适用于报价单与验收文件，目的在于使客户方的采购与财务人员能够独立核验，而非追求表述的修辞效果。</p>
+
+<div class="sig">
+  <span class="nm">钟广锐</span><br>
+  GIS／遥感高校副教授 · 软件架构师<br>
+  OPC × FDE　·　github.com/mzatun<br>
+  梅州本地可驻场，全国可远程
+</div>
+
+<div class="foot">
+<b>文件信息</b>　v1.0　2026 年 11 月　｜　对外服务说明，可与《AI 应用落地交付：从单点工具、自动化流程，到业务系统》《AI 智能体应用培训·服务方案》配套使用。<br>
+<b>配图</b>　图 1 为文内嵌矢量图，随文件单件分发，不依赖外部资源。<br>
+<b>引用说明</b>　文中周期与验收口径引自服务方既有交付实践；具体项目以合同约定为准。
+</div>
+
+</div>
+</body>
+</html>

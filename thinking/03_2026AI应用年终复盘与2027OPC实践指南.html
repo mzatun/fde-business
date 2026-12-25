@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 AI 应用年终复盘与 2027 OPC 实践指南（同行分享版）</title>
+<style>
+
+:root{
+  --bg:#F4F8FB;
+  --surface:#FFFFFF;
+  --surface-soft:#F8FBFD;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --muted:#64748B;
+  --line:#E2ECF4;
+  --line-strong:#CBD8E6;
+  --tech:#0284C7;
+  --tech-mid:#0EA5E9;
+  --tech-light:#E0F2FE;
+  --tech-deep:#0369A1;
+  --mint:#0D9488;
+  --mint-mid:#10B981;
+  --mint-light:#CCFBF1;
+  --amber:#D97706;
+  --amber-light:#FEF3C7;
+  --rose:#E11D48;
+  --rose-light:#FFE4E6;
+  --indigo:#4F46E5;
+  --indigo-light:#E0E7FF;
+  --sidebar-w:282px;
+  --topbar-h:54px;
+  --radius:12px;
+  --shadow:0 2px 14px rgba(15,23,42,.045);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.84;
+  -webkit-font-smoothing:antialiased;
+}
+body.compact{font-size:14px;line-height:1.68}
+body.compact section.chapter{padding:24px 28px;margin-bottom:18px}
+
+/* 顶部进度条 */
+.progress-track{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:200;pointer-events:none}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--tech),var(--mint));transition:width .1s linear}
+
+/* 顶部工具栏 */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:120;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-pill{
+  display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.8px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-dot{
+  width:9px;height:9px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--tech),var(--mint));
+  box-shadow:0 0 0 3px var(--tech-light);
+}
+.ver-chip{
+  font-size:11px;font-weight:700;color:var(--tech-deep);background:var(--tech-light);
+  padding:2px 8px;border-radius:999px;flex:none;
+}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
+.btn{
+  appearance:none;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:all .16s ease;font-family:inherit;
+}
+.btn:hover{border-color:var(--tech);color:var(--tech);background:var(--surface-soft)}
+.btn.active{background:var(--tech-light);border-color:var(--tech);color:var(--tech-deep)}
+.btn.primary{background:linear-gradient(135deg,var(--tech),var(--mint));color:#fff;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+
+/* 左侧可收放菜单栏 */
+.layout{display:flex;padding-top:var(--topbar-h);min-height:100vh}
+.sidebar{
+  position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:110;
+  transition:transform .24s cubic-bezier(.4,0,.2,1);
+}
+body.sidebar-collapsed .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+.sidebar-head{
+  padding:15px 16px 11px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sidebar-head .stitle{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.icon-btn{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface-soft);
+  color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all .15s;
+}
+.icon-btn:hover{border-color:var(--tech);color:var(--tech);background:var(--tech-light)}
+.toc-scroll{flex:1;overflow-y:auto;padding:10px 10px 24px}
+.toc-scroll::-webkit-scrollbar{width:5px}
+.toc-scroll::-webkit-scrollbar-thumb{background:#CBD8E6;border-radius:3px}
+.toc-group{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#94A3B8;padding:10px 10px 4px}
+.toc-link{
+  display:flex;align-items:flex-start;gap:8px;padding:6.5px 10px;border-radius:8px;
+  text-decoration:none;color:var(--ink-2);font-size:12.6px;line-height:1.45;
+  border-left:2.5px solid transparent;margin-bottom:2px;transition:all .15s;
+}
+.toc-link .idx{
+  font-size:11px;font-weight:700;color:var(--tech);flex:none;width:22px;padding-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+.toc-link:hover{background:var(--bg);color:var(--ink)}
+.toc-link.active{
+  background:linear-gradient(90deg,var(--tech-light),rgba(204,251,241,.38));
+  color:var(--tech-deep);font-weight:700;border-left-color:var(--tech);
+}
+.sidebar-foot{
+  padding:12px 16px;border-top:1px solid var(--line);background:var(--surface-soft);
+  font-size:11.5px;color:var(--muted);line-height:1.65;
+}
+.sidebar-foot b{color:var(--ink-2)}
+.backdrop{
+  display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(15,23,42,.32);
+  z-index:105;backdrop-filter:blur(2px);
+}
+body.mobile-nav-open .backdrop{display:block}
+
+/* 主内容区 */
+.main{
+  flex:1;min-width:0;margin-left:var(--sidebar-w);
+  transition:margin-left .24s cubic-bezier(.4,0,.2,1);
+  padding:28px 28px 84px;
+}
+body.sidebar-collapsed .main{margin-left:0}
+.container{max-width:980px;margin:0 auto}
+
+/* 封面 */
+.hero{
+  background:linear-gradient(135deg,#FFFFFF 0%,#F0F9FF 52%,#ECFDF5 100%);
+  border:1px solid var(--line);border-radius:16px;padding:36px 40px 30px;
+  box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;top:-60px;right:-60px;width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.14) 0%,rgba(13,148,136,.05) 55%,transparent 70%);
+  pointer-events:none;
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;
+  letter-spacing:.14em;color:var(--tech-deep);background:rgba(2,132,199,.1);
+  padding:4px 12px;border-radius:999px;margin-bottom:14px;
+}
+.hero h1{
+  font-size:29px;line-height:1.34;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+  margin-bottom:12px;
+}
+.hero .subtitle{
+  font-size:15.2px;color:var(--ink-2);max-width:850px;margin-bottom:20px;line-height:1.8;
+}
+.meta-strip{
+  display:flex;flex-wrap:wrap;gap:8px 22px;padding-top:15px;border-top:1px solid rgba(2,132,199,.15);
+  font-size:12.5px;color:var(--muted);
+}
+.meta-strip b{color:var(--ink);font-weight:600}
+
+/* KPI 卡 */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 4px}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:15px 15px 13px;box-shadow:0 1px 6px rgba(15,23,42,.03);
+}
+.kpi-card .k-val{
+  font-size:23px;font-weight:800;line-height:1.2;color:var(--tech-deep);
+  font-variant-numeric:tabular-nums;
+}
+.kpi-card.mint .k-val{color:var(--mint)}
+.kpi-card.amber .k-val{color:var(--amber)}
+.kpi-card.rose .k-val{color:var(--rose)}
+.kpi-card .k-label{font-size:12.5px;font-weight:700;color:var(--ink);margin-top:6px}
+.kpi-card .k-sub{font-size:11.4px;color:var(--muted);margin-top:3px;line-height:1.45}
+
+/* 章节卡 */
+section.chapter{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:32px 36px;margin-bottom:22px;box-shadow:var(--shadow);
+  scroll-margin-top:calc(var(--topbar-h) + 16px);
+}
+.ch-head{
+  display:flex;align-items:baseline;gap:12px;padding-bottom:14px;
+  border-bottom:1.5px solid var(--line);margin-bottom:18px;
+}
+.ch-num{
+  font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;
+  background:linear-gradient(135deg,var(--tech),var(--mint));
+  padding:3px 10px;border-radius:6px;flex:none;
+}
+.ch-head h2{font-size:20px;line-height:1.38;font-weight:800;color:var(--ink)}
+h3{
+  font-size:16px;font-weight:700;color:var(--ink);margin:24px 0 10px;
+  padding-left:11px;border-left:3.5px solid var(--tech);line-height:1.45;
+}
+p{margin:10px 0;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:700}
+ul,ol{margin:10px 0 12px 4px;padding-left:20px;color:var(--ink-2)}
+li{margin:6px 0}
+li::marker{color:var(--tech);font-weight:700}
+
+/* 高亮框与判词 */
+.callout{
+  border:1px solid var(--line);border-left:4px solid var(--tech);
+  background:var(--surface-soft);border-radius:0 10px 10px 0;
+  padding:15px 18px;margin:16px 0;
+}
+.callout.mint{border-left-color:var(--mint);background:#F0FDFA}
+.callout.amber{border-left-color:var(--amber);background:#FFFBEB}
+.callout.rose{border-left-color:var(--rose);background:#FFF1F2}
+.callout .c-tag{
+  font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--tech-deep);
+  margin-bottom:5px;display:block;
+}
+.callout.mint .c-tag{color:var(--mint)}
+.callout.amber .c-tag{color:var(--amber)}
+.callout.rose .c-tag{color:var(--rose)}
+.callout p:last-child{margin-bottom:0}
+
+.verdict-bar{
+  margin-top:22px;padding:14px 18px;border-radius:10px;
+  background:linear-gradient(135deg,#0F172A,#1E3A5F);color:#F8FAFC;
+  border-left:4px solid var(--mint-mid);font-size:14.2px;line-height:1.72;
+}
+.verdict-bar b{color:#7DD3FC}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13.4px;min-width:580px}
+th{
+  background:#F1F7FB;color:var(--ink);font-weight:700;text-align:left;
+  padding:10px 12px;border-bottom:1.5px solid var(--line-strong);white-space:nowrap;
+}
+td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;line-height:1.64}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFDFE}
+
+/* 徽章 */
+.badge{
+  display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  white-space:nowrap;vertical-align:1px;
+}
+.b-v1{background:var(--mint-light);color:#0F766E}
+.b-v2{background:var(--tech-light);color:var(--tech-deep)}
+.b-v3{background:var(--amber-light);color:#B45309}
+.b-risk{background:var(--rose-light);color:#BE123C}
+
+/* SVG 容器 */
+.fig-card{
+  background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px 14px;margin:20px 0;
+}
+.fig-title{
+  font-size:13.8px;font-weight:700;color:var(--ink);margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.fig-title span.ftag{
+  font-size:11px;font-weight:700;color:var(--tech-deep);background:var(--tech-light);
+  padding:2px 8px;border-radius:6px;
+}
+.fig-card svg{width:100%;height:auto;display:block;border-radius:8px;background:#FFFFFF;border:1px solid #EAF1F7}
+.fig-cap{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.6}
+
+/* 网格卡片 */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.mini-card{
+  background:var(--surface-soft);border:1px solid var(--line);border-radius:11px;
+  padding:15px 16px;
+}
+.mini-card.top-tech{border-top:3px solid var(--tech)}
+.mini-card.top-mint{border-top:3px solid var(--mint)}
+.mini-card.top-amber{border-top:3px solid var(--amber)}
+.mini-card.top-rose{border-top:3px solid var(--rose)}
+.mini-card h4{font-size:14.2px;font-weight:700;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mini-card p{font-size:13.2px;margin:5px 0;line-height:1.64}
+.mini-card ul{margin:6px 0 0;padding-left:16px;font-size:13px}
+.mini-card li{margin:4px 0}
+
+/* 交互式筛选 */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.filter-btn{
+  appearance:none;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;
+  cursor:pointer;transition:all .15s;font-family:inherit;
+}
+.filter-btn:hover{border-color:var(--tech);color:var(--tech)}
+.filter-btn.active{
+  background:linear-gradient(135deg,var(--tech),var(--mint));color:#fff;border-color:transparent;
+}
+.action-card{
+  border:1px solid var(--line);border-left:4px solid var(--tech);border-radius:10px;
+  padding:15px 18px;margin-bottom:12px;background:var(--surface-soft);
+}
+.action-card[data-role="enterprise"]{border-left-color:var(--mint)}
+.action-card[data-role="teaching"]{border-left-color:var(--amber)}
+.action-card.hidden{display:none}
+.action-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.action-head .rtag{font-size:12px;font-weight:800;color:var(--tech-deep);background:var(--tech-light);padding:2px 9px;border-radius:6px}
+.action-card[data-role="enterprise"] .rtag{color:#0F766E;background:var(--mint-light)}
+.action-card[data-role="teaching"] .rtag{color:#B45309;background:var(--amber-light)}
+.action-head h4{font-size:15px;font-weight:700;color:var(--ink)}
+
+/* 页脚 */
+.doc-footer{
+  margin-top:26px;padding:20px 24px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);line-height:1.75;
+}
+.doc-footer b{color:var(--ink)}
+
+/* 响应式 */
+@media(max-width:960px){
+  .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.mobile-nav-open .sidebar{transform:translateX(0);box-shadow:6px 0 24px rgba(15,23,42,.14)}
+  .main{margin-left:0;padding:20px 16px 64px}
+  .hero{padding:26px 22px}
+  .hero h1{font-size:23px}
+  section.chapter{padding:24px 20px}
+  .kpi-grid,.grid-2,.grid-3{grid-template-columns:1fr}
+}
+@media print{
+  .topbar,.sidebar,.backdrop,.progress-track,.filter-bar{display:none!important}
+  .main{margin-left:0!important;padding:0!important}
+  body{background:#fff;font-size:11.5pt;line-height:1.6}
+  .hero,section.chapter,.fig-card,.action-card{
+    box-shadow:none!important;border:1px solid #CBD8E6!important;break-inside:avoid;
+  }
+  .action-card.hidden{display:block!important}
+}
+
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="btn" id="toggleSidebarBtn" type="button" aria-label="展开或收起目录">☰ 收起目录</button>
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>2026 AI 应用年终复盘与 2027 OPC 实践指南</span>
+      <span class="ver-chip">同行分享版 · 2026.12</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" id="compactBtn" type="button">紧凑阅读</button>
+    <button class="btn primary" id="printBtn" type="button">打印 / 导出 PDF</button>
+  </div>
+</header>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="layout">
+  <!-- 左侧可收放菜单栏 -->
+  <aside class="sidebar" id="sidebar" aria-label="报告章节导航">
+    <div class="sidebar-head">
+      <span class="stitle">年终研判目录 · 2026→2027</span>
+      <button class="icon-btn" id="closeSidebarBtn" type="button" title="收起侧栏">«</button>
+    </div>
+    <nav class="toc-scroll" id="tocNav">
+      <div class="toc-group">总览</div>
+      <a class="toc-link active" href="#sec-00"><span class="idx">00</span>核心总判断与年终基线</a>
+
+      <div class="toc-group">2026 全景与两大主战场</div>
+      <a class="toc-link" href="#sec-01"><span class="idx">01</span>2026 年终复盘：普及过临界点</a>
+      <a class="toc-link" href="#sec-02"><span class="idx">02</span>就业重构：双轨化与 30% 裂谷</a>
+      <a class="toc-link" href="#sec-03"><span class="idx">03</span>企业服务换轨：席位制终结</a>
+
+      <div class="toc-group">OPC 现实与自有资产体检</div>
+      <a class="toc-link" href="#sec-04"><span class="idx">04</span>戳破 OPC 浪漫泡泡与真实画像</a>
+      <a class="toc-link" href="#sec-05"><span class="idx">05</span>对照 23 个案例核查自身家底</a>
+
+      <div class="toc-group">2027 OPC 实战指导</div>
+      <a class="toc-link" href="#sec-06"><span class="idx">06</span>双师 OPC 四大实战突围法则</a>
+      <a class="toc-link" href="#sec-07"><span class="idx">07</span>教—研—产—就业一体化打法</a>
+      <a class="toc-link" href="#sec-08"><span class="idx">08</span>2027 行动清单与“五不做”止损</a>
+
+      <div class="toc-group">附注</div>
+      <a class="toc-link" href="#sec-app"><span class="idx">附</span>信源分级与口径核查表</a>
+    </nav>
+    <div class="sidebar-foot">
+      <b>分享人</b>：钟广锐（嘉应学院地理信息科学系·副教授·软件架构师）<br>
+      <b>对象</b>：高校双师型教师、AI 交付同行与 OPC 实践者<br>
+      <b>整理</b>：2026-12 · 离线交互分享版
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="container">
+
+      <!-- 00 封面与总判断 -->
+      <section class="hero" id="sec-00">
+        <div class="kicker">2026 YEAR-END PEER REVIEW &amp; 2027 OPC PLAYBOOK</div>
+        <h1>从“工具红利”转向“结果交付”：就业双轨化、企服换轨与双师型 OPC 实战复盘</h1>
+        <p class="subtitle">2026 年是 AI 应用从“聊天对话框”迈入“智能体接管任务”的分水岭。站在年底和同行复盘，我们感触最深的不是模型榜单又换了谁，而是两股同时在改写饭碗的暗流：<strong>在课堂与就业端</strong>，初级执行岗收窄与 AI 应用类岗位激增并存，高校课程与产业需求之间撕开了 30 个百分点的裂谷；<strong>在企业服务端</strong>，按席位卖人头的逻辑正在松动，CIO 优先削减传统 IT 外包，真金白银流向“按结果交付”与“信任护栏”。这份年终分享把 2026 年末的多源实证、我们 23 个一线交付与《铁三角》2.0 课程改造的切身体会摆在一起，戳破 OPC（一人公司）的浪漫滤镜，也把 2027 年可落地的实战打法与“五不做”止损线摊给同行参考。</p>
+        <div class="meta-strip">
+          <span><b>分享人</b>：钟广锐（嘉应学院 GIS/遥感副教授 × 软件架构师）</span>
+          <span><b>外部锚点</b>：普华永道 2026 晴雨表 / 智讯智库 / AlixPartners / OPC 白皮书 / OpenAI 2026.12</span>
+          <span><b>实践样本</b>：产教研用 7 条线 · 23 个交付案例 · 铁三角课程 2.0 与跨平台 Skill 资产</span>
+          <span><b>定位</b>：面向双师同行与 OPC 实践者的年终复盘与 2027 行动参照</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="k-val">+50.8%</div>
+            <div class="k-label">中国内地 AI 应用类岗位增幅</div>
+            <div class="k-sub">2025 年增近 9 万个，阶段性反超开发类（+15.5%）<span class="badge b-v1">V1</span></div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="k-val">30 pp</div>
+            <div class="k-label">高校 AI 人才培养裂谷</div>
+            <div class="k-sub">58% 毕业生需 AI 能力 vs 仅 28% 专业已融入课程<span class="badge b-v2">V2</span></div>
+          </div>
+          <div class="kpi-card mint">
+            <div class="k-val">140% vs 88%</div>
+            <div class="k-label">企服厂商净留存率分化</div>
+            <div class="k-sub">AI 原生冲高至 140%，传统 SaaS 滑落至 88%<span class="badge b-v2">V2</span></div>
+          </div>
+          <div class="kpi-card rose">
+            <div class="k-val">&lt; 10%</div>
+            <div class="k-label">中国 OPC 行业整体存活率</div>
+            <div class="k-sub">1600 万存量背后，获客与商业闭环成头号生死线<span class="badge b-v2">V2</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 第一章 -->
+      <section class="chapter" id="sec-01">
+        <div class="ch-head">
+          <span class="ch-num">01</span>
+          <h2>2026 年终复盘：AI 应用普及已过临界点，但商业变现进入“残酷淘汰赛”</h2>
+        </div>
+
+        <p>如果用一句话总结 2026 年的 AI 应用走势，那就是<strong>“使用率狂飙，盈利者极少”</strong>。年底密集出炉的四组跨洲实证数据，拼出了这一年最真实的切面：</p>
+        <ul>
+          <li><strong>任务接管速度超过多数人预期</strong>：OpenAI 2026 年 12 月 15 日披露，智能体产品已贡献企业总输出 Token 的 <strong>76%</strong>（一年前仅 3%），制造业高达 82% <span class="badge b-v1">V1</span>；2026 年 12 月一项持续追踪调查显示，劳动者评估 AI 能完全自主完成的工作任务占比从 4 月的 <strong>36%</strong> 升至 10 月的 <strong>44%</strong>，并预计 2027 年 4 月将突破 <strong>51%</strong> <span class="badge b-v2">V2</span>。</li>
+          <li><strong>供给极度拥挤，盈利极度稀缺</strong>：智讯智库 2026 年 12 月对 186 家头部企业软件厂商的统计显示，<strong>98.9%</strong> 的厂商已经推出 AI 产品，39.8% 披露了 AI 商业成果，但敢于且能够单独披露 AI 业务利润或亏损的仅有 <strong>4 家</strong> <span class="badge b-v2">V2</span>。</li>
+          <li><strong>“AI 生产力悖论”全面显现</strong>：AlixPartners 报告指出，AI 虽已将软件编码速度提升 <strong>20%–30%</strong>，但多数企业并未将提速转化为利润增长——代码写得更快了，若业务流程没重排、需求依然失真，省下的时间只会消耗在返工与内耗里 <span class="badge b-v2">V2</span>。</li>
+        </ul>
+
+        <!-- SVG 1 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 1-1 · 2026 AI 应用年终双面镜像：任务接管狂飙 vs 商业变现漏斗</span>
+            <span class="ftag">SVG 01 · 2026 年终全景</span>
+          </div>
+          <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 AI应用任务接管与商业化漏斗图">
+            <rect width="880" height="310" fill="#FFFFFF"/>
+            <!-- 左：任务自主完成度跃升 -->
+            <rect x="18" y="18" width="414" height="274" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="36" y="44" font-size="13" font-weight="800" fill="#0F172A">A. AI 完全自主完成工作任务占比演进（2026 追踪）</text>
+
+            <!-- 柱状图底座 -->
+            <line x1="56" y1="226" x2="396" y2="226" stroke="#CBD8E6" stroke-width="1.5"/>
+            <!-- 36% -->
+            <rect x="82" y="136" width="66" height="90" rx="6" fill="#7DD3FC"/>
+            <text x="115" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#0369A1">36%</text>
+            <text x="115" y="246" text-anchor="middle" font-size="11.5" fill="#475569">2026.04 实报</text>
+            <!-- 44% -->
+            <rect x="192" y="116" width="66" height="110" rx="6" fill="#0284C7"/>
+            <text x="225" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#0284C7">44%</text>
+            <text x="225" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">2026.10 实报</text>
+            <!-- 51% -->
+            <rect x="302" y="98" width="66" height="128" rx="6" fill="#0D9488" stroke="#0F766E" stroke-dasharray="4 3"/>
+            <text x="335" y="90" text-anchor="middle" font-size="14" font-weight="800" fill="#0D9488">51%</text>
+            <text x="335" y="246" text-anchor="middle" font-size="11.5" fill="#0F766E">2027.04 预期</text>
+
+            <text x="36" y="276" font-size="11" fill="#64748B">同期 OpenAI 企业智能体 Token 占比由 3%（2025.11）跃升至 76%（2026.11）</text>
+
+            <!-- 右：企业软件商业化漏斗 -->
+            <rect x="448" y="18" width="414" height="274" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="466" y="44" font-size="13" font-weight="800" fill="#0F172A">B. 186 家头部企业软件商 AI 商业化漏斗（2026.12）</text>
+
+            <polygon points="486,68 824,68 806,112 504,112" fill="#E0F2FE" stroke="#0284C7"/>
+            <text x="655" y="95" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369A1">98.9% 已推出 AI 产品（供给极度拥挤）</text>
+
+            <polygon points="512,124 798,124 776,168 534,168" fill="#CCFBF1" stroke="#0D9488"/>
+            <text x="655" y="151" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">39.8% 披露可量化 AI 商业成果</text>
+
+            <polygon points="544,180 766,180 740,224 570,224" fill="#FEF3C7" stroke="#D97706"/>
+            <text x="655" y="207" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">仅 48 家达到收入级披露层级</text>
+
+            <rect x="580" y="236" width="150" height="34" rx="7" fill="#E11D48"/>
+            <text x="655" y="258" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">仅 4 家单独披露利润/亏损</text>
+          </svg>
+          <div class="fig-cap">数据来源：左侧引自 2026 年 12 月职场 AI 追踪调研（V2）与 OpenAI 2026-12-15 官方报告（V1）；右侧引自智讯智库《2026 企业软件 AI 发展趋势报告》（V2）。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：2026 年底的残酷现实是——“接入大模型”已经毫无溢价。2027 年能活下来并赚到钱的个人与团队，必须穿过“工具展示层”，直接站进就业重构与企业服务换轨的真实痛点里。
+        </div>
+      </section>
+
+      <!-- 02 第二章：就业深度专章 -->
+      <section class="chapter" id="sec-02">
+        <div class="ch-head">
+          <span class="ch-num">02</span>
+          <h2>就业市场深层重构：初级执行岗塌陷、劳动力“双轨化”与高校 30% 培养裂谷</h2>
+        </div>
+
+        <p>对于兼具高校教师与企业交付者双重身份的人来说，2026 年就业市场传递出的信号极其锋利：<strong>AI 并没有消灭所有工作，但它正在精准抽空“靠重复执行、信息搬运、初级编码/文档起草”起步的职业阶梯</strong>。</p>
+
+        <h3>2.1 普华永道 2026 晴雨表：中国内地迈入“双轨化”，应用类岗位反超开发类</h3>
+        <p>普华永道 2026 年 7 月发布的《2026 年全球人工智能就业晴雨表》（中国内地市场分析，基于六大洲逾 10 亿条招聘信息）给出三项极具风向标意义的实证 <span class="badge b-v1">V1</span>：</p>
+        <ol>
+          <li><strong>AI 岗位从“少数科技赛道”扩散至全行业，公共部门反超 TMT</strong>：2025 年中国内地 AI 岗位占整体招聘比例增长 <strong>6.4%</strong>，全行业占比同步上行；其中政府与公共部门 AI 岗位占比跃升至 <strong>11%</strong>，首次反超长期领跑的 TMT 行业（<strong>10.7%</strong>）。</li>
+          <li><strong>应用类岗位爆发式反超开发类</strong>：2025 年中国内地 AI 应用类岗位净增近 <strong>9 万个（增幅 50.8%）</strong>，远高于技术开发类岗位（净增约 <strong>3.05 万个，增幅 15.5%</strong>）；在专业服务与制造业中，应用类岗位占比高达 <strong>66.8%</strong>。企业的人才诉求正从“高薪挖算法博士”全面转向“找能把 AI 接进业务流程的应用交付者与全员提效”。</li>
+          <li><strong>劳动力市场彻底“双轨化”</strong>：受 AI 影响程度（AIOE）越高的职业，技能更新速度越快；真正拿到薪酬溢价的，不再是“熟练操作软件的人”，而是具备<strong>业务判断力、复杂问题拆解力、跨部门协调与验收把关能力</strong>的复合型人才。</li>
+        </ol>
+
+        <h3>2.2 高校端与初级岗的“夹心层危机”：1270 万毕业生面对 30 个百分点能力断层</h3>
+        <p>把视角拉回高校与应届生，矛盾更加尖锐。2026 年全国高校毕业生规模预计达 <strong>1270 万人</strong>，而海外与国内数据同时指向一个结构性挤压：美国初级职位招聘在一年内下降约 <strong>15%</strong>，数据录入、基础簿记、基础翻译、初级文案与常规助理成为自动化替代的重灾区（同时医疗护理、现场技术工种、教育培训、AI 集成与合规治理逆势增长）<span class="badge b-v2">V2</span>。</p>
+        <p>在国内高校侧，199IT《2026 届毕业生就业市场报告》揭示了一个极为悬殊的错配：<strong>58% 的毕业生明确认为未来工作需要更强 AI 能力，但仅有 28% 认为所在专业已真正将 AI 融入课程——整整 30 个百分点的人才培养缺口</strong> <span class="badge b-v2">V2</span>。智联招聘调研也显示，已有 <strong>65.9%</strong> 的 2026 届毕业生在用 AI 工具辅助求职，88.0% 对新质行业抱有正向意愿，但绝大多数人停留在“用 AI 润色简历、写周报”的表层，面对企业真实的“脏数据、多系统衔接、业务口径打架、出错担责”毫无还手之力。</p>
+
+        <!-- SVG 2 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 2-1 · 2026 就业市场“双轨化”结构与高校 30 个百分点能力裂谷</span>
+            <span class="ftag">SVG 02 · 就业重构专析</span>
+          </div>
+          <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026就业市场双轨化与高校培养缺口图">
+            <rect width="880" height="326" fill="#FFFFFF"/>
+            <!-- 左区：中国内地 AI 岗位结构 -->
+            <rect x="18" y="18" width="414" height="290" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="36" y="44" font-size="13" font-weight="800" fill="#0F172A">A. 中国内地 AI 岗位增速与行业渗透（普华永道 2026.07）</text>
+
+            <text x="36" y="78" font-size="12" font-weight="700" fill="#0F766E">AI 应用类岗位（+9万）</text>
+            <rect x="206" y="64" width="180" height="20" rx="4" fill="#0D9488"/>
+            <text x="392" y="79" font-size="12" font-weight="800" fill="#0D9488">+50.8%</text>
+
+            <text x="36" y="114" font-size="12" fill="#475569">AI 开发类岗位（+3.05万）</text>
+            <rect x="206" y="100" width="55" height="20" rx="4" fill="#0284C7"/>
+            <text x="268" y="115" font-size="12" font-weight="700" fill="#0284C7">+15.5%</text>
+
+            <line x1="36" y1="140" x2="414" y2="140" stroke="#E2ECF4" stroke-dasharray="4 4"/>
+            <text x="36" y="164" font-size="12" font-weight="700" fill="#0F172A">重点行业 AI 岗位特征对比</text>
+
+            <rect x="36" y="178" width="180" height="54" rx="8" fill="#E0F2FE"/>
+            <text x="50" y="198" font-size="11.5" font-weight="800" fill="#0369A1">政府与公共部门 11%</text>
+            <text x="50" y="217" font-size="10.5" fill="#334155">首次反超 TMT（10.7%）</text>
+
+            <rect x="228" y="178" width="186" height="54" rx="8" fill="#CCFBF1"/>
+            <text x="242" y="198" font-size="11.5" font-weight="800" fill="#0F766E">专业服务与制造 66.8%</text>
+            <text x="242" y="217" font-size="10.5" fill="#334155">应用类岗位占比最为突出</text>
+
+            <rect x="36" y="246" width="378" height="44" rx="7" fill="#0F172A"/>
+            <text x="50" y="265" font-size="11.5" font-weight="700" fill="#7DD3FC">核心拐点：企业从“抢算法人才”转向“全员应用与业务交付”</text>
+            <text x="50" y="282" font-size="10.5" fill="#CBD5E1">纯工具操作不再值钱，能定义需求与验收结果的岗位拿溢价</text>
+
+            <!-- 右区：高校 30% 裂谷与阶梯塌陷 -->
+            <rect x="448" y="18" width="414" height="290" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="466" y="44" font-size="13" font-weight="800" fill="#0F172A">B. 高校 30 个百分点能力裂谷与职场阶梯重构</text>
+
+            <!-- 裂谷双条 -->
+            <text x="466" y="76" font-size="11.5" font-weight="700" fill="#0F172A">毕业生认为未来需强 AI 能力</text>
+            <rect x="466" y="84" width="232" height="18" rx="4" fill="#0284C7"/>
+            <text x="706" y="98" font-size="12" font-weight="800" fill="#0284C7">58%</text>
+
+            <text x="466" y="122" font-size="11.5" font-weight="700" fill="#0F172A">认为本专业已真正融入课程</text>
+            <rect x="466" y="130" width="112" height="18" rx="4" fill="#94A3B8"/>
+            <text x="586" y="144" font-size="12" font-weight="800" fill="#64748B">28%</text>
+            <rect x="626" y="127" width="176" height="24" rx="12" fill="#FFE4E6" stroke="#E11D48"/>
+            <text x="714" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">30 个百分点培养缺口</text>
+
+            <!-- 职场阶梯对比 -->
+            <line x1="466" y1="168" x2="844" y2="168" stroke="#E2ECF4" stroke-dasharray="4 4"/>
+            <rect x="466" y="180" width="182" height="110" rx="8" fill="#FFF1F2" stroke="#FECDD3"/>
+            <text x="480" y="202" font-size="12" font-weight="800" fill="#BE123C">正在塌陷的初级执行层</text>
+            <text x="480" y="224" font-size="11" fill="#334155">• 数据录入 / 基础簿记</text>
+            <text x="480" y="242" font-size="11" fill="#334155">• 模板化文档与初级翻译</text>
+            <text x="480" y="260" font-size="11" fill="#334155">• 只会点菜单的软件操作员</text>
+            <text x="480" y="280" font-size="10.5" font-weight="700" fill="#E11D48">美国初级岗年降约 15%</text>
+
+            <rect x="662" y="180" width="182" height="110" rx="8" fill="#F0FDFA" stroke="#5EEAD4"/>
+            <text x="676" y="202" font-size="12" font-weight="800" fill="#0F766E">逆势扩张的复合交付层</text>
+            <text x="676" y="224" font-size="11" fill="#334155">• 业务需求拆解与语义建模</text>
+            <text x="676" y="242" font-size="11" fill="#334155">• 现场工程 / GIS+AI 集成</text>
+            <text x="676" y="260" font-size="11" fill="#334155">• 智能体评测与合规把关</text>
+            <text x="676" y="280" font-size="10.5" font-weight="700" fill="#0D9488">双师教学与 OPC 的交汇点</text>
+          </svg>
+          <div class="fig-cap">数据来源：左侧引自普华永道《2026 年全球人工智能就业晴雨表》（中国内地，2026-07，V1）；右侧引自 199IT《2026 届毕业生就业市场报告》（2026-09，V2）及 FMC Group 2026 就业统计汇编（V2）。</div>
+        </div>
+
+        <div class="callout amber">
+          <span class="c-tag">双师视角深层反思：为什么“教软件操作”正在害了学生？</span>
+          <p>过去地方高校工科与 GIS 专业习惯把“熟练操作某个商业软件菜单、写一段标准样板代码”当作实训重点。但在 AI 自主任务占比逼近半数、编码提速 20%–30% 的 2027 年，这类技能的半衰期已经缩短到不足一年。学生毕业后如果只会当“初级执行员”，一出门就会撞上初级岗收缩的铁板；唯有在大学阶段就通过真实项目学会<strong>“识别什么该走代码轨、怎么整理脏数据、怎么写 20 道判卷题防 AI 瞎编、怎么对交付结果签字负责”</strong>，才能直接跳过正在塌陷的初级执行层。</p>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：就业重构的本质是“去中间执行层、重两端判断层”。高校 30 个百分点的培养裂谷，既是 1270 万毕业生的焦虑来源，也是双师型教师把“教学实训”与“企业交付”打通的最大结构性机会。
+        </div>
+      </section>
+
+      <!-- 03 第三章：企业服务换轨专章 -->
+      <section class="chapter" id="sec-03">
+        <div class="ch-head">
+          <span class="ch-num">03</span>
+          <h2>企业服务底层换轨：传统外包先被砍，席位制终结与“信任即产品”接棒</h2>
+        </div>
+
+        <p>如果说就业重构决定了“我们要培养什么样的人”，那么 2026 年企业服务市场的剧烈换轨，则直接决定了<strong>“我们的 OPC 2027 年该卖什么、怎么定价、为什么不能再做传统软件外包”</strong>。</p>
+
+        <h3>3.1 预算没少反增，但 CIO 挥刀先砍的是“传统 IT 外包”</h3>
+        <p>智讯智库 2026 年 12 月报告给出了一组极其关键的资金流向真相：企业 AI 支出中有 <strong>55% 属于纯新增预算</strong>，并非从核心软件里硬挤；当需要腾挪资金时，CIO 优先削减的是<strong>传统 IT 外包预算</strong>，而非核心业务软件 <span class="badge b-v2">V2</span>。这直接解释了资本与客户留存的残酷分化（J.P. Morgan 2024Q1–2026Q2 追踪）：<strong>AI 原生厂商净收入留存率（NDR）冲高至约 140%</strong>，混合 SaaS+AI 稳守 <strong>100%</strong>，而以传统 SaaS 为主的厂商已滑落至 <strong>88%</strong> <span class="badge b-v2">V2</span>。</p>
+        <p>同时，一个曾流行一时的误判也在 2026 年被证伪——a16z 截至 2026Q2 调研显示，<strong>88% 的受访者 CRM 使用频次并未下降</strong>。AI 没有消灭企业的“记录系统”（ERP/CRM/政务底座），反倒让记录系统更有价值；真正被淘汰的，是<strong>不碰业务数据、只做外围套壳开发或卖人头堆工时的传统外包商</strong>。</p>
+
+        <h3>3.2 定价权迁移：从“按席位卖工具”转向“按结果卖交付”，信任成为最大溢价区</h3>
+        <p>按席位订阅（Seat-based Pricing）正在失去合法性——当 1 个员工配 3 个智能体就能干完过去 5 个人的活，客户绝不可能继续买 5 个软件席位。AlixPartners 预测 2026 年混合定价将占软件收入 <strong>40%</strong>，超半数买家倾向按绩效/结果付费；IDC 更预测到 2028 年 <strong>70% 的软件供应商将被迫重构商业模式</strong>，转向按业务结果、交易量或自动化成果计费 <span class="badge b-v2">V2</span>。</p>
+        <p>但按结果收费是一把双刃剑：<strong>过去卖席位，客户买完不用你照样收钱；未来按结果收费，交付方必须自证成功标准，为幻觉、空值编造、越权操作和人工接管兜底</strong>。正因如此，AlixPartners 指出“信任而非技术成为企业 AI 规模化的最大障碍”，预计到 2027 年，企业 AI 项目预算的 <strong>20%–30% 将直接投向“信任即产品”能力</strong>（身份隔离、权限边界、隐私保护、决策审计与互操作性）<span class="badge b-v2">V2</span>。</p>
+
+        <!-- SVG 3 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 3-1 · 2026 企业服务换轨图：三类厂商留存分化与“席位制 → 结果制”责任迁移</span>
+            <span class="ftag">SVG 03 · 企服商业模式重构</span>
+          </div>
+          <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="企业服务NDR分化与商业模式换轨图">
+            <rect width="880" height="310" fill="#FFFFFF"/>
+            <!-- 左：NDR 分化 -->
+            <rect x="18" y="18" width="388" height="274" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="36" y="44" font-size="13" font-weight="800" fill="#0F172A">A. 三类软件厂商净收入留存率（NDR）分化</text>
+            <text x="36" y="62" font-size="11" fill="#64748B">J.P. Morgan 2024Q1–2026Q2 追踪（100% 为存量持平线）</text>
+
+            <!-- 100% 参考线 -->
+            <line x1="254" y1="80" x2="254" y2="236" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="254" y="252" text-anchor="middle" font-size="10.5" fill="#64748B">100% 基准</text>
+
+            <text x="36" y="112" font-size="12" font-weight="800" fill="#0F766E">AI 原生厂商</text>
+            <rect x="134" y="96" width="196" height="24" rx="5" fill="#0D9488"/>
+            <text x="338" y="113" font-size="13" font-weight="800" fill="#0D9488">~140%</text>
+
+            <text x="36" y="162" font-size="12" font-weight="700" fill="#0369A1">混合 SaaS+AI</text>
+            <rect x="134" y="146" width="120" height="24" rx="5" fill="#0284C7"/>
+            <text x="262" y="163" font-size="13" font-weight="700" fill="#0284C7">~100%</text>
+
+            <text x="36" y="212" font-size="12" fill="#BE123C">传统 SaaS 为主</text>
+            <rect x="134" y="196" width="105" height="24" rx="5" fill="#FDA4AF" stroke="#E11D48"/>
+            <text x="247" y="213" font-size="13" font-weight="800" fill="#BE123C">~88%</text>
+
+            <text x="36" y="278" font-size="11" fill="#475569">叠加信号：55% AI 预算为纯新增，CIO 优先削减传统 IT 外包</text>
+
+            <!-- 右：商业模式换轨对照 -->
+            <rect x="424" y="18" width="438" height="274" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="442" y="44" font-size="13" font-weight="800" fill="#0F172A">B. 企业服务底层逻辑切换（2026→2027）</text>
+
+            <rect x="442" y="64" width="190" height="210" rx="9" fill="#FFF1F2" stroke="#FECDD3"/>
+            <text x="537" y="88" text-anchor="middle" font-size="12.5" font-weight="800" fill="#BE123C">旧范式 · 正在萎缩</text>
+            <text x="456" y="114" font-size="11.5" fill="#334155">• 按席位 / 人天卖工时</text>
+            <text x="456" y="138" font-size="11.5" fill="#334155">• 交付代码即结束关系</text>
+            <text x="456" y="162" font-size="11.5" fill="#334155">• 客户买完不用也收订阅</text>
+            <text x="456" y="186" font-size="11.5" fill="#334155">• 靠信息差与低价拼标</text>
+            <rect x="456" y="214" width="162" height="44" rx="6" fill="#FFFFFF" stroke="#FDA4AF"/>
+            <text x="537" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#BE123C">结局：被 AI 编程压价</text>
+            <text x="537" y="249" text-anchor="middle" font-size="10.5" fill="#64748B">并遭 CIO 优先砍预算</text>
+
+            <rect x="654" y="64" width="190" height="210" rx="9" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8"/>
+            <text x="749" y="88" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">新范式 · 2027 主场</text>
+            <text x="668" y="114" font-size="11.5" fill="#334155">• 按业务结果 / 能力交接</text>
+            <text x="668" y="138" font-size="11.5" fill="#334155">• 扎根企业上下文与旧系统</text>
+            <text x="668" y="162" font-size="11.5" fill="#334155">• 为幻觉、审计与回滚兜底</text>
+            <text x="668" y="186" font-size="11.5" fill="#334155">• 月度价值对账单驱动续费</text>
+            <rect x="668" y="214" width="162" height="44" rx="6" fill="#0D9488"/>
+            <text x="749" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">20–30% 预算流向信任</text>
+            <text x="749" y="249" text-anchor="middle" font-size="10.5" fill="#CCFBF1">安全 / 评测 / 权限即壁垒</text>
+          </svg>
+          <div class="fig-cap">数据来源：智讯智库《2026 企业软件 AI 发展趋势报告》（2026-12，引 J.P. Morgan 与 a16z 数据，V2）、AlixPartners《2026 年企业软件技术预测报告》（V2）、IDC 2028 预测（V2）。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：模型商品化之后，代码本身不再是企服的壁垒。2027 年企业愿意掏钱买的只有三样东西——<strong>吃透它私域脏数据的“上下文治理”、接进旧系统的“确定性结果”、以及敢签字兜底的“信任护栏”</strong>。
+        </div>
+      </section>
+
+      <!-- 04 第四章：OPC 现实图谱 -->
+      <section class="chapter" id="sec-04">
+        <div class="ch-head">
+          <span class="ch-num">04</span>
+          <h2>戳破 OPC 浪漫泡泡：1600 万存量背后存活率不足一成，技术跑在了商业闭环前面</h2>
+        </div>
+
+        <p>2026 年，“OPC（一人公司 / 超级个体）”在自媒体与地方产业园区里火得发烫。但同行之间聊实战，第一步得先把滤镜摘掉——2026 年下半年出炉的三份调研（元宇宙与人工智能三十人论坛《个人超级智能与 OPC 白皮书》、新华社中国经济信息社《全国 OPC 发展观察报告》、36 氪研究院《2026 北京市 OPC 创业者研究报告》）给所有人泼了一盆极清醒的冷水 <span class="badge b-v2">V2</span>。</p>
+
+        <h3>4.1 冰火两重天的底数：普及率极高，存活率极低</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%">维度</th>
+                <th style="width:40%">2026 实证指标（V2 多份白皮书）</th>
+                <th style="width:40%">对 OPC 同行的直接警示</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>主体规模与口径</strong></td>
+                <td>全国一人有限责任公司存量破 <strong>1600 万家</strong>（占企业总数 27.4%，对比美英无雇员主体超 70% 仍有空间）；2025 全年新设超 730 万户（+40%+）；但全国 OPC 社区数存在 143/426/618/827 四套冲突口径。</td>
+                <td>行业扩张确定，但“底数不清、统计失真”严重，绝不能听信社区宣传的乐观数字盲目扩张。</td>
+              </tr>
+              <tr>
+                <td><strong>残酷生存线</strong></td>
+                <td>行业整体存活率<strong>不足一成</strong>；超 <strong>90%</strong> 启动资金不足 500 美元；超 <strong>60%</strong> 存在认知偏差；月营收 2 万元以下合计超 <strong>50%</strong>（约一成暂未营收、近一成严重亏损）。</td>
+                <td>“一个人＋AI 轻松躺赚”是伪神话；极低资本垫加上无复购结构，一次订单断档即触发死亡。</td>
+              </tr>
+              <tr>
+                <td><strong>真实创业者画像</strong></td>
+                <td>近 <strong>60%</strong> 拥有 <strong>8 年以上职业积累</strong>，仅约 10% 为无经验直接创业；超 <strong>70%</strong> 团队不超过 3 人（“小团队＋AI”是主流）；超 <strong>80%</strong> 已为 AI 工具付费。</td>
+                <td>OPC 不是低门槛试错场，而是<strong>资深专业积累者的独立变现通道</strong>——这恰恰是双师型专家的核心胜算。</td>
+              </tr>
+              <tr>
+                <td><strong>错配与成本转移</strong></td>
+                <td>AI 在研发、设计、运营渗透均超 40%，但过半数创业者首要瓶颈是<strong>客户获取与市场推广</strong>（营销首次超办公与算力成首要支出）；同时有超级个体反映算力/模型成本已逼近总成本 80%。</td>
+                <td>会用 AI ≠ 靠 AI 赚钱；若全走大模型动态调用，算力会吃光利润；若只埋头写代码不建获客漏斗，必死于断粮。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG 4 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 4-1 · 2026 中国 OPC 真实生存图谱：技术高渗透 vs 商业低闭环的错配</span>
+            <span class="ftag">SVG 04 · OPC 生存体检</span>
+          </div>
+          <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026中国OPC真实生存图谱">
+            <rect width="880" height="300" fill="#FFFFFF"/>
+            <!-- 左侧四项关键条形 -->
+            <rect x="18" y="18" width="440" height="264" rx="10" fill="#F8FBFD" stroke="#E2ECF4"/>
+            <text x="36" y="44" font-size="13" font-weight="800" fill="#0F172A">A. OPC 关键结构指标（2026 多份白皮书口径）</text>
+
+            <text x="36" y="80" font-size="11.5" font-weight="700" fill="#0F766E">已为 AI 工具付费比例</text>
+            <rect x="202" y="67" width="192" height="18" rx="4" fill="#0D9488"/>
+            <text x="402" y="81" font-size="12" font-weight="800" fill="#0D9488">&gt;80%</text>
+
+            <text x="36" y="116" font-size="11.5" font-weight="700" fill="#0369A1">拥有 8 年以上职业积累</text>
+            <rect x="202" y="103" width="144" height="18" rx="4" fill="#0284C7"/>
+            <text x="354" y="117" font-size="12" font-weight="800" fill="#0284C7">~60%</text>
+
+            <text x="36" y="152" font-size="11.5" font-weight="700" fill="#B45309">月营收低于 2 万元占比</text>
+            <rect x="202" y="139" width="125" height="18" rx="4" fill="#D97706"/>
+            <text x="335" y="153" font-size="12" font-weight="800" fill="#B45309">&gt;50%</text>
+
+            <text x="36" y="188" font-size="11.5" font-weight="700" fill="#BE123C">行业整体存活率</text>
+            <rect x="202" y="175" width="24" height="18" rx="4" fill="#E11D48"/>
+            <text x="234" y="189" font-size="12" font-weight="800" fill="#BE123C">&lt;10%（淘汰率极高）</text>
+
+            <rect x="36" y="216" width="404" height="50" rx="7" fill="#FFFBEB" stroke="#FDE68A"/>
+            <text x="50" y="236" font-size="11.5" font-weight="800" fill="#B45309">核心错配：AI 生产已成熟，商业获客与复购未闭环</text>
+            <text x="50" y="254" font-size="10.5" fill="#475569">近八成扎堆 AI 原生/AIGC/垂直方案，头部拿走绝大多数收益</text>
+
+            <!-- 右侧五大陷阱 -->
+            <rect x="474" y="18" width="388" height="264" rx="10" fill="#FFF1F2" stroke="#FECDD3"/>
+            <text x="492" y="44" font-size="13" font-weight="800" fill="#BE123C">B. 必须绕开的 OPC 五大现实陷阱</text>
+
+            <rect x="492" y="60" width="352" height="36" rx="6" fill="#FFFFFF"/>
+            <text x="504" y="82" font-size="11.5" fill="#334155"><tspan font-weight="700" fill="#0F172A">1. 全能员工陷阱</tspan>：一人兼设计/商务/开发/售后，沦为苦力</text>
+
+            <rect x="492" y="102" width="352" height="36" rx="6" fill="#FFFFFF"/>
+            <text x="504" y="124" font-size="11.5" fill="#334155"><tspan font-weight="700" fill="#0F172A">2. 获客断档陷阱</tspan>：过度沉迷打磨工具，忽视真实客户与订单</text>
+
+            <rect x="492" y="144" width="352" height="36" rx="6" fill="#FFFFFF"/>
+            <text x="504" y="166" font-size="11.5" fill="#334155"><tspan font-weight="700" fill="#0F172A">3. 算力反噬陷阱</tspan>：全走大模型动态推理，Token 吃掉利润</text>
+
+            <rect x="492" y="186" width="352" height="36" rx="6" fill="#FFFFFF"/>
+            <text x="504" y="208" font-size="11.5" fill="#334155"><tspan font-weight="700" fill="#0F172A">4. 同质内卷陷阱</tspan>：扎堆通用 AIGC 提示词，被大厂免费功能秒杀</text>
+
+            <rect x="492" y="228" width="352" height="36" rx="6" fill="#FFFFFF"/>
+            <text x="504" y="250" font-size="11.5" fill="#334155"><tspan font-weight="700" fill="#0F172A">5. 主体合规陷阱</tspan>：法律、税务、发票与单位身份风险全压个人</text>
+          </svg>
+          <div class="fig-cap">数据来源：元宇宙与人工智能三十人论坛《个人超级智能与 OPC 白皮书》（2026-09）、新华社中经社《全国 OPC 发展观察报告》（2026-06）、36 氪研究院《2026 北京市 OPC 创业者研究报告》（2026-09）、《2026 年中国一人公司（OPC）调研报告》（2026-08），均为 V2。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：OPC 不是“用 AI 省掉团队就能赚钱”，而是“以 8 年+专业壁垒为底盘，用小团队＋AI 把单人交付半径放大 5 倍”。绕不开获客、复购和算力成本这三关，就只是在给大模型厂商打工。
+        </div>
+      </section>
+
+      <!-- 05 第五章：自有 23 个案例体检 -->
+      <section class="chapter" id="sec-05">
+        <div class="ch-head">
+          <span class="ch-num">05</span>
+          <h2>对照团队 23 个一线案例冷酷体检：我们赢在垂直积累，险在一次性和缺梯队</h2>
+        </div>
+
+        <p>把前三章的宏观数据当成一把尺子，拿来量一量我们自己截至 2026 年底干出来的 <strong>23 个一线案例</strong>（一手 V1 统计）与 2026-12 新沉淀的跨平台标准技能包，优劣立刻纤毫毕现——同行也可以照着这把尺子量一量手头的项目结构：</p>
+
+        <div class="grid-3">
+          <div class="mini-card top-tech">
+            <h4>系统级 · 4 条空间垂直线 <span class="badge b-v1">V1 核心壁垒</span></h4>
+            <p><strong>林翼巡</strong>（林业无人机云-边-端双阶段检测）、<strong>小型水库监测</strong>（12 份文档）、<strong>固废遥感</strong>（10 份文档）、<strong>建筑外墙双光复检</strong>。</p>
+            <p><strong>体检结论</strong>：具备极强的 GIS/遥感专业壁垒，外地通用 AI 团队抄不走；但目前仍处联调与爬坡期，<strong>尚未抽象成低边际成本的行业标准件</strong>。</p>
+          </div>
+          <div class="mini-card top-mint">
+            <h4>项目级 · 政务与工程自动化 <span class="badge b-v1">V1 稳健盘</span></h4>
+            <p><strong>政务办件辅助审核</strong>（AI 预审＋人工复核双岗结构）、<strong>智能标注</strong>、<strong>ArcPy 工具箱自动化</strong>。</p>
+            <p><strong>体检结论</strong>：完美契合“代码轨为主、责任在人、可审计”的 2027 趋势，且踩中普华永道报告中“政府与公共部门 AI 渗透 11% 反超 TMT”的顺风口。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>工具级 · 13 个提效工具 <span class="badge b-v1">V1 现金流</span></h4>
+            <p>含 4 个完整工时与结算实测案：<strong>恒声</strong>（50.0h / 3.6 万）、<strong>食品标签</strong>（58.0h / 4.2 万）、<strong>跨境物流</strong>（54.0h / 3.9 万）、<strong>培训运营</strong>（55.5h / 3.2 万）。</p>
+            <p><strong>体检结论</strong>：证明了万元级最小切口的成交与交付能力；但全部停留在<strong>一次性工具交付</strong>，无 L3 交接与 L4 年费，且撤场后 19 项遗留无人跟踪。</p>
+          </div>
+        </div>
+
+        <!-- SVG 5 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 5-1 · 团队 23 个案例资产定位矩阵与 2027 升级方向</span>
+            <span class="ftag">SVG 05 · 自有资产体检</span>
+          </div>
+          <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="团队23个案例资产定位矩阵">
+            <defs>
+              <marker id="arr5m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0D9488"/></marker>
+            </defs>
+            <rect width="880" height="310" fill="#FFFFFF"/>
+            <!-- 坐标系 -->
+            <rect x="64" y="24" width="520" height="240" rx="8" fill="#F8FBFD" stroke="#CBD8E6"/>
+            <line x1="324" y1="24" x2="324" y2="264" stroke="#CBD8E6" stroke-dasharray="4 4"/>
+            <line x1="64" y1="144" x2="584" y2="144" stroke="#CBD8E6" stroke-dasharray="4 4"/>
+
+            <!-- 轴标签 -->
+            <text x="324" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">横轴：专业垂直壁垒与语义深度（通用易卷 → 空间/行业难抄） →</text>
+            <text x="26" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E" transform="rotate(-90 26 144)">纵轴：复购与年费复利潜力 →</text>
+
+            <!-- 象限底注 -->
+            <text x="80" y="46" font-size="11" font-weight="700" fill="#94A3B8">易卷但可转复购区</text>
+            <text x="466" y="46" font-size="11" font-weight="700" fill="#0D9488">2027 核心复利区 ★</text>
+            <text x="80" y="252" font-size="11" font-weight="700" fill="#E11D48">一次性苦力外包区（须逃离）</text>
+            <text x="456" y="252" font-size="11" font-weight="700" fill="#D97706">高壁垒重交付区（须标准件化）</text>
+
+            <!-- 气泡 1：4 个工具案 -->
+            <circle cx="190" cy="202" r="34" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+            <text x="190" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">13 个工具案</text>
+            <text x="190" y="214" text-anchor="middle" font-size="10" fill="#78350F">3.2–4.2万/次</text>
+
+            <!-- 气泡 2：政务/ArcPy -->
+            <circle cx="386" cy="112" r="32" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+            <text x="386" y="108" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369A1">政务/ArcPy</text>
+            <text x="386" y="124" text-anchor="middle" font-size="10" fill="#0369A1">规则强/可审计</text>
+
+            <!-- 气泡 3：4 条空间线 -->
+            <circle cx="496" cy="196" r="38" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/>
+            <text x="496" y="192" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730A3">4 条空间线</text>
+            <text x="496" y="208" text-anchor="middle" font-size="10" fill="#3730A3">林/水/固废/外墙</text>
+
+            <!-- 目标星区 -->
+            <rect x="430" y="58" width="142" height="58" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+            <text x="501" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">标准件 + L3/L4</text>
+            <text x="501" y="100" text-anchor="middle" font-size="10.5" fill="#0F766E">次单≤60% + 年费</text>
+
+            <!-- 迁移箭头 -->
+            <path d="M220 182 C 280 140, 340 96, 424 88" stroke="#0D9488" stroke-width="2" stroke-dasharray="5 3" fill="none" marker-end="url(#arr5m)"/>
+            <path d="M496 156 L 496 122" stroke="#0D9488" stroke-width="2.2" fill="none" marker-end="url(#arr5m)"/>
+
+            <!-- 右侧体检卡 -->
+            <rect x="606" y="24" width="256" height="240" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+            <rect x="606" y="24" width="256" height="36" rx="10" fill="#0284C7"/>
+            <text x="734" y="47" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">2026 底数硬核体检</text>
+            <text x="622" y="82" font-size="12" font-weight="800" fill="#0F766E">优势（领先 90% OPC）</text>
+            <text x="622" y="102" font-size="11.2" fill="#334155">• 具备 8 年+双师专业与空间壁垒</text>
+            <text x="622" y="120" font-size="11.2" fill="#334155">• 已验证脚本(9错)与语义评测(13错)</text>
+            <text x="622" y="138" font-size="11.2" fill="#334155">• 4 单真金白银交付，非纸上谈兵</text>
+
+            <line x1="622" y1="154" x2="846" y2="154" stroke="#E2ECF4"/>
+            <text x="622" y="176" font-size="12" font-weight="800" fill="#BE123C">短板（2027 必须清零）</text>
+            <text x="622" y="196" font-size="11.2" fill="#334155">• 合同级判卷 / 次单工时 / 年费均为 0</text>
+            <text x="622" y="214" font-size="11.2" fill="#334155">• 评测 2.5/5、运营 4/10、梯队 2/10</text>
+            <text x="622" y="232" font-size="11.2" fill="#334155">• 仍未验证 L3“换人可跑”交接包</text>
+          </svg>
+          <div class="fig-cap">数据来源：团队内部统计（23 个案例、4 单实测工时、v3.1 自评与三大零样本缺口，均为 V1 一手实存口径）。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：对照全国 OPC 白皮书画像，我们早就跨过了“零经验、缺技术”的初级生死线，但还没跨过“一次性工具单 → 标准化资产与年费复利”的 2.0 门槛。2027 年的核心任务就是把图中左下与右下的资产，全部推向右上角。
+        </div>
+      </section>
+
+      <!-- 06 第六章：双师型 OPC 2027 四大实战法则 -->
+      <section class="chapter" id="sec-06">
+        <div class="ch-head">
+          <span class="ch-num">06</span>
+          <h2>双师型 OPC 2027 四大实战突围法则：不做全能苦力，做“垂直语义 × 能力交接”节点</h2>
+        </div>
+
+        <p>针对前文诊断出的“企服砍传统外包、OPC 死于获客与算力反噬、自身困在一次性工具单”三大核心矛盾，沉淀出 2027 年 OPC 2.0 经营的四条硬法则，供同行对照取舍：</p>
+
+        <div class="grid-2">
+          <div class="mini-card top-tech">
+            <h4>法则一 · 赛道卡位：锁死“GIS/空间 + 县域政企”错位区</h4>
+            <p>绝不碰通用文案/视频/聊天机器人等红海赛道（近八成 OPC 扎堆内卷且易被大厂免费功能吞噬）。牢牢咬住<strong>“低空无人机巡检、水库/固废遥感、政务审核、本地制造/商贸语义治理”</strong>，并主动对接地方政府产业平台（安丘模式）与粤东北创业基地（龙川模式），让预算从单一小微口袋扩到地方政策与中型企业口袋。</p>
+          </div>
+          <div class="mini-card top-mint">
+            <h4>法则二 · 工程控本：80% 代码轨防算力反噬，Harness 吃“信任预算”</h4>
+            <p>用<strong>双轨判据</strong>彻底消灭“算力占总成本 80%”的 OPC 死穴——凡可提前定义的精确规则，一律用 AI 编程生成确定性代码运行（边际算力成本趋零），只把约 20% 动态推理交大模型，并装上“固化单向阀”。同步把<strong>隔离沙箱 + 任务记忆 + G1 判卷 + 权限审计</strong>打包为标配，直接承接企业 2027 年 20%–30% 的“信任即产品”预算。</p>
+          </div>
+          <div class="mini-card top-amber">
+            <h4>法则三 · 定价换轨：用“罗盘 + 对账单 + L2/L3/L4”终结卖人头</h4>
+            <p>告别按天报讲师费或按工时拼外包价。进场先用<strong>FDE-AI 四维价值罗盘</strong>（省钱账/提速账/靠谱账/覆盖账）帮老板算清 Before vs After；首场景拿 L2（2–8 万）立信，对有第 2/3 场景排队的客户切入 <strong>L3“AI 能力交接”</strong>（3–6 万，硬验收“换人可跑”），再凭<strong>月度《智能效率价值报告》对账单</strong>锁定 L4 年费（2–4 万/年）。</p>
+          </div>
+          <div class="mini-card top-rose">
+            <h4>法则四 · 获客破局：用“0.5 天免费体检 + 脱敏实证”治获客头号病</h4>
+            <p>全国过半 OPC 死在获客。2027 年不搞盲目推广、不卖低价引流课，只跑三条精准漏斗：① <strong>老客深挖</strong>（从已交付的恒声、食品标签、跨境等 5 家老客里筛首单 L3）；② <strong>0.5 天免费效率体检（L1）</strong>（拿客户真实数据算单任务成本，同时用 Q0 四项自检筛掉伪需求）；③ <strong>双师专业内容杠杆</strong>（用脱敏实测案例与双轨方法论建立本地信任权威）。</p>
+          </div>
+        </div>
+
+        <!-- SVG 6 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 6-1 · 双师型 OPC 2027 商业闭环蓝图：破解获客、交付与算力吞噬的三重联动</span>
+            <span class="ftag">SVG 06 · OPC 2.0 经营闭环</span>
+          </div>
+          <svg viewBox="0 0 880 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双师型OPC 2027商业闭环蓝图">
+            <defs>
+              <marker id="arr6b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0284C7"/></marker>
+              <marker id="arr6g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0D9488"/></marker>
+            </defs>
+            <rect width="880" height="286" fill="#FFFFFF"/>
+
+            <!-- 获客引擎 -->
+            <rect x="20" y="34" width="246" height="176" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+            <text x="143" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#0369A1">飞轮 1 · 精准获客引擎</text>
+            <text x="38" y="90" font-size="11.5" fill="#334155">• 0.5 天免费 L1 效率体检</text>
+            <text x="38" y="112" font-size="11.5" fill="#334155">• Q0 四项自检拒接伪需求</text>
+            <text x="38" y="134" font-size="11.5" fill="#334155">• 老客盘活 + 地方平台/园区切口</text>
+            <text x="38" y="156" font-size="11.5" fill="#334155">• 脱敏实证报告建立信任背书</text>
+            <rect x="38" y="172" width="210" height="26" rx="6" fill="#0284C7"/>
+            <text x="143" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">治 OPC 头号死因：获客断档</text>
+
+            <!-- 双轨交付引擎 -->
+            <rect x="317" y="34" width="246" height="176" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8"/>
+            <text x="440" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#0F766E">飞轮 2 · 双轨控本交付</text>
+            <text x="335" y="90" font-size="11.5" fill="#334155">• 80% 代码轨 + 20% 模型轨</text>
+            <text x="335" y="112" font-size="11.5" fill="#334155">• 隔离沙箱 + 状态记忆 + Harness</text>
+            <text x="335" y="134" font-size="11.5" fill="#334155">• 4 条空间线抽象为标准语义件</text>
+            <text x="335" y="156" font-size="11.5" fill="#334155">• 稳定模式经单向阀固化降本</text>
+            <rect x="335" y="172" width="210" height="26" rx="6" fill="#0D9488"/>
+            <text x="440" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">治算力反噬 + 吃 20–30% 信任预算</text>
+
+            <!-- 复利续费引擎 -->
+            <rect x="614" y="34" width="246" height="176" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+            <text x="737" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">飞轮 3 · 能力交接与复利</text>
+            <text x="632" y="90" font-size="11.5" fill="#334155">• L2 首场景立信（G1 20/18 判卷）</text>
+            <text x="632" y="112" font-size="11.5" fill="#334155">• L3 能力交接五件套（换人可跑）</text>
+            <text x="632" y="134" font-size="11.5" fill="#334155">• 月度《智能效率价值报告》对账</text>
+            <text x="632" y="156" font-size="11.5" fill="#334155">• L4 年费复核（不代做、不沦苦力）</text>
+            <rect x="632" y="172" width="210" height="26" rx="6" fill="#D97706"/>
+            <text x="737" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">治一次性收入 + 解放个人时间</text>
+
+            <!-- 连接箭头 -->
+            <line x1="266" y1="122" x2="313" y2="122" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arr6b)"/>
+            <line x1="563" y1="122" x2="610" y2="122" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arr6b)"/>
+
+            <!-- 底部反哺闭环 -->
+            <path d="M737 210 C 737 258, 143 258, 143 214" stroke="#0D9488" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr6g)"/>
+            <rect x="260" y="242" width="360" height="26" rx="13" fill="#0F172A"/>
+            <text x="440" y="259" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7DD3FC">客户真实对账数据 + 沉淀标准件 → 反哺下一轮获客与次单降本</text>
+          </svg>
+          <div class="fig-cap">OPC 2.0 经营逻辑：用小团队（1 名核心架构师 + 规范化梯队）配合 AI 编程，彻底跳出“一人身兼五职”的全能员工陷阱。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：OPC 要活进前 10%，靠的不是更拼命地加班当“全能员工”，而是用垂直壁垒挡住内卷、用代码轨压低算力、用能力交接和对账单把时间从重复交付里解放出来。
+        </div>
+      </section>
+
+      <!-- 07 第七章：双师“教—研—产—就业”一体化 -->
+      <section class="chapter" id="sec-07">
+        <div class="ch-head">
+          <span class="ch-num">07</span>
+          <h2>双师型独家杠杆：把高校 30% 培养缺口转化为 OPC 供给侧与学生高质量就业的双向红利</h2>
+        </div>
+
+        <p>纯市场化的 OPC 创业者，做到一定阶段常卡在“单人带宽见顶、招全职养不起、招兼职质量稳不住”；而高校一线教师，又常苦于“教材落后产业两年、学生毕业撞上初级岗收缩”。<strong>双师身份最值得挖掘的杠杆，就是把这两个原本各自卡住的节点，拧成一条互相供血的正循环</strong>。</p>
+
+        <h3>7.1 课程与教材重构：从《铁三角》2.0 到“四大长保质期工程判据”</h3>
+        <p>对照第二章 30 个百分点的高校培养缺口，我们在 2026 年底完成了《铁三角》课程体系 2.0 升级（氛围编程 <code>定-驭-验-交</code> × 大模型本体论 <code>会读-会建-会校-会判</code> × FDE 工程管理 <code>诊-建-交-复</code>），并把一线交付的真实机制做成了可触摸的离线交互讲义（如最小二乘法、3DGS 高斯泼溅、地图投影双视图讲义，ESP32 创客实验工作台 v3.1，以及带“学生入门／科研进阶”双层注释的论文可视摘要）。归纳起来，2027 年最值得教给学生的不是某个半年就过时的软件菜单，而是四条长保质期的工程判据 <span class="badge b-v1">V1</span>：</p>
+        <ol>
+          <li><strong>双轨判据实训</strong>：给定真实杂乱业务场景（如周报汇总 vs 复杂客诉分诊），强制学生先判定哪部分用 AI 编程写确定性代码、哪部分才调用大模型，戒除“万物皆 Agent”的坏习惯。</li>
+          <li><strong>需求确权与脏数据治理</strong>：不再只给干净的教材样本，直接上多版本冲突制度与残缺表格，训练学生做“三源隔离”需求澄清与业务语义对齐。</li>
+          <li><strong>渐进式验证与反幻觉判卷</strong>：沿着“规格验收 → 规则校验 → 现场核验”逐级过关，要求学生为自己搭的每个智能体编写 20 道含空值、越权、边界陷阱的验收题。</li>
+          <li><strong>四维罗盘算账训练</strong>：结课答辩不只看页面演示，必须用单任务成本、耗时压缩率与差错率汇报业务价值，让学生在离校前就掌握企业听得懂的对话语言。</li>
+        </ol>
+
+        <h3>7.2 三阶梯队爬坡与不可逾越的四条高校合规红线</h3>
+        <p>针对目前学生梯队仅 <strong>2/10</strong> 的现实短板，2027 年严禁“拉生手直接上企业生产项目”，必须按三阶梯队规范爬坡，同时锁死四条纪律红线：</p>
+
+        <!-- SVG 7 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 7-1 · 双师型“教—研—产—就业”四环咬合与三阶梯队爬坡模型</span>
+            <span class="ftag">SVG 07 · 双师独有壁垒</span>
+          </div>
+          <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双师型教研产就业四环咬合模型">
+            <defs>
+              <marker id="arr7t" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0284C7"/></marker>
+            </defs>
+            <rect width="880" height="300" fill="#FFFFFF"/>
+
+            <!-- 顶部合规红线带 -->
+            <rect x="20" y="14" width="840" height="34" rx="8" fill="#FFF1F2" stroke="#E11D48"/>
+            <text x="440" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="#BE123C">四条合规红线：书面报备服务主体与开票 · 走正规校企实习基地 · 绝不借单位名义招生收费 · 绝不把学生当廉价劳力</text>
+
+            <!-- 三阶爬坡 -->
+            <rect x="20" y="68" width="256" height="148" rx="11" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>
+            <text x="38" y="94" font-size="11.5" font-weight="800" fill="#0369A1">第一阶 · 课堂与实验室复现</text>
+            <text x="38" y="116" font-size="14" font-weight="800" fill="#0F172A">梯队目标：2/10 → 4/10</text>
+            <text x="38" y="140" font-size="11.5" fill="#334155">• 依托《智能体开发实验指导书》</text>
+            <text x="38" y="160" font-size="11.5" fill="#334155">• 脱敏案例复现双轨+判卷测试</text>
+            <text x="38" y="180" font-size="11.5" fill="#334155">• 筛选具备工程纪律的种子学生</text>
+            <text x="38" y="202" font-size="10.5" font-weight="700" fill="#0284C7">不进企业现场 · 零交付风险</text>
+
+            <rect x="312" y="68" width="256" height="148" rx="11" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.8"/>
+            <text x="330" y="94" font-size="11.5" font-weight="800" fill="#0F766E">第二阶 · 正规校企实习跟班</text>
+            <text x="330" y="116" font-size="14" font-weight="800" fill="#0F172A">梯队目标：4/10 → 6/10</text>
+            <text x="330" y="140" font-size="11.5" fill="#334155">• 经实习基地/产学研协议派驻</text>
+            <text x="330" y="160" font-size="11.5" fill="#334155">• 承担数据清洗、评测集与文档</text>
+            <text x="330" y="180" font-size="11.5" fill="#334155">• 双师本人全程把关架构与验收</text>
+            <text x="330" y="202" font-size="10.5" font-weight="700" fill="#0F766E">前置条件：Q2 跑通首单 L3</text>
+
+            <rect x="604" y="68" width="256" height="148" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+            <text x="622" y="94" font-size="11.5" font-weight="800" fill="#B45309">第三阶 · 企业 ITBP 与高质量就业</text>
+            <text x="622" y="116" font-size="14" font-weight="800" fill="#0F172A">结果：填平 30% 培养裂谷</text>
+            <text x="622" y="140" font-size="11.5" fill="#334155">• 企业低成本获“半个 ITBP”</text>
+            <text x="622" y="160" font-size="11.5" fill="#334155">• 学生带真实交付作品跳过初级岗</text>
+            <text x="622" y="180" font-size="11.5" fill="#334155">• 毕业留企成为长期 L4 生态节点</text>
+            <text x="622" y="202" font-size="10.5" font-weight="700" fill="#B45309">反哺地方产业与科研论文转化</text>
+
+            <line x1="276" y1="142" x2="308" y2="142" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arr7t)"/>
+            <line x1="568" y1="142" x2="600" y2="142" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arr7t)"/>
+
+            <!-- 底部价值总括 -->
+            <rect x="20" y="236" width="840" height="46" rx="10" fill="#0F172A"/>
+            <text x="440" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7DD3FC">双向共赢：学生获得跳过初级执行层的真实战力 × OPC 获得稳定可信赖的交付梯队 × 地方企业补齐 ITBP 缺口</text>
+          </svg>
+          <div class="fig-cap">设计逻辑：先以教学实验筛人，再在 L3 验证跑通后以校企共建渠道衔接企业需求，既守住学术声誉与合规底线，又避免“带徒弟拖垮交付质量”。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>本章判断</b>：就业冲击越剧烈，企业对“懂业务、会评测、能兜底”的实战型毕业生就越渴求。把真实 OPC 交付脱敏反哺课堂，再借校企共建向地方企业输送“半个 ITBP”，这是地方高校双师团队最扎实、也最难被纯商业外包复制的差异化优势。
+        </div>
+      </section>
+
+      <!-- 08 第八章：行动清单与五不做 -->
+      <section class="chapter" id="sec-08">
+        <div class="ch-head">
+          <span class="ch-num">08</span>
+          <h2>2027 OPC 实战行动清单与“五不做”止损铁律</h2>
+        </div>
+
+        <p>把全篇研判压缩为 2027 年可逐月核对的动作表（可按视角筛选）与五条不可触碰的止损防线：</p>
+
+        <div class="filter-bar" id="roleBar">
+          <button class="filter-btn active" type="button" data-role="ALL">全部行动清单</button>
+          <button class="filter-btn" type="button" data-role="opc">OPC 经营与获客</button>
+          <button class="filter-btn" type="button" data-role="enterprise">企服交付与升级</button>
+          <button class="filter-btn" type="button" data-role="teaching">双师教学与就业</button>
+        </div>
+
+        <div class="action-card" data-role="opc">
+          <div class="action-head"><span class="rtag">OPC 经营与获客</span><h4>1. 立规矩、盘老客、跑通 L1→L3 首单闭环（2027 Q1–Q2）</h4></div>
+          <ul>
+            <li><strong>书面确认合规边界</strong>：优先理顺对外服务主体、发票开具与校方报备口径，不留灰色地带。</li>
+            <li><strong>用 0.5 天免费效率体检做精准漏斗</strong>：向已交付老客做“第 2 场景摸底”，Q2 集中火力跑完 1 个 L3 能力交接试点，严格执行 60 天止损线（自跑工时 ≤ 60% 且续年费）。</li>
+            <li><strong>守住个人带宽红线</strong>：同期最多并行 1 个 L3 养成项目，绝不因盲目接单导致评测与复盘塌方。</li>
+          </ul>
+        </div>
+
+        <div class="action-card" data-role="enterprise">
+          <div class="action-head"><span class="rtag">企服交付与升级</span><h4>2. 落地双轨控本、Harness 护栏与三大零样本清零（2027 Q1–Q3）</h4></div>
+          <ul>
+            <li><strong>工程底盘升级 v4.0</strong>：所有新签项目强制做 80/20 双轨拆解，配齐隔离沙箱、任务记忆与 G1（20/18 含越权与空值）合同级判卷。</li>
+            <li><strong>消灭三大零样本</strong>：Q1 拿下首份合同级 G1 判卷验收；Q3 在空间垂直线或语义包上验证 D-05（同类次单工时 ≤ 首单 60%），并凭 3 期月度《智能效率价值报告》签下首份 L4 年费合同。</li>
+            <li><strong>切入县域双甲方</strong>：将林翼巡、水库、固废、外墙 4 条空间线抽象为可复用标准组件，下半年择机对接地方产业平台或创业基地。</li>
+          </ul>
+        </div>
+
+        <div class="action-card" data-role="teaching">
+          <div class="action-head"><span class="rtag">双师教学与就业</span><h4>3. 课程嵌判据、梯队规范爬坡（2027 Q1–Q4）</h4></div>
+          <ul>
+            <li><strong>把四大长保质期判据写进实验课</strong>：双轨分流、脏数据语义对齐、20 题反幻觉判卷、四维罗盘算账，直接对冲高校 30 个百分点 AI 培养缺口。</li>
+            <li><strong>三阶梯队安全爬坡</strong>：上半年仅在实验室用脱敏案例练兵（2/10→4/10）；待 Q2 首单 L3 验证成立后，下半年再经正规校企实习基地安排优秀学生跟班（4/10→6/10）。</li>
+            <li><strong>沉淀年度双师成果</strong>：年底输出带全量 V1 实证工时的 OPC 2.0 复盘报告，将脱敏案例持续反哺教材迭代、教研论文与地方产业服务。</li>
+          </ul>
+        </div>
+
+        <!-- SVG 8 -->
+        <div class="fig-card">
+          <div class="fig-title">
+            <span>图 8-1 · 2027 OPC 2.0“五不做”止损防线与年度三张硬签字门控</span>
+            <span class="ftag">SVG 08 · 止损与门控</span>
+          </div>
+          <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2027 OPC五不做止损防线与三张签字门控图">
+            <rect width="880" height="250" fill="#FFFFFF"/>
+            <!-- 左：五不做 -->
+            <rect x="18" y="18" width="468" height="214" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+            <text x="36" y="44" font-size="13.5" font-weight="800" fill="#BE123C">2027 OPC“五不做”止损铁律（省下精力打赢关键仗）</text>
+
+            <text x="36" y="76" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">✕ 1. 不接无现场盲盒单</tspan>：Q0 第④项不开放真实工位，只做咨询不承诺结果</text>
+            <text x="36" y="106" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">✕ 2. 不做通用红海工具</tspan>：不与大厂免费功能及 80% 扎堆 OPC 拼低价</text>
+            <text x="36" y="136" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">✕ 3. 不卖低价通用培训</tspan>：不碰考证/公开班，不被讲师日薪锚死估值</text>
+            <text x="36" y="166" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">✕ 4. 不承诺固定 ROI</tspan>：只做四维罗盘体检与实测对账，不签玄学对赌</text>
+            <text x="36" y="196" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">✕ 5. 不同时开多条养成线</tspan>：单核带宽下，同期最多跑 1 个 L3 试点</text>
+
+            <!-- 右：三张硬签字 -->
+            <rect x="504" y="18" width="358" height="214" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8"/>
+            <text x="522" y="44" font-size="13.5" font-weight="800" fill="#0F766E">2027 年度成败唯一标尺：拿齐三张真签字</text>
+
+            <rect x="522" y="62" width="322" height="44" rx="8" fill="#FFFFFF" stroke="#5EEAD4"/>
+            <text x="536" y="81" font-size="12" font-weight="800" fill="#0369A1">签字 1 · 合同级 G1 判卷验收单（Q1）</text>
+            <text x="536" y="98" font-size="10.5" fill="#475569">20 题过 18 题（含空值/越权题），证“信任即产品”成立</text>
+
+            <rect x="522" y="116" width="322" height="44" rx="8" fill="#FFFFFF" stroke="#5EEAD4"/>
+            <text x="536" y="135" font-size="12" font-weight="800" fill="#0F766E">签字 2 · L3“换人可跑”交接确认单（Q2）</text>
+            <text x="536" y="152" font-size="10.5" fill="#475569">第 2 场景自跑工时 ≤ 60%，证 ITBP 养成商业成立</text>
+
+            <rect x="522" y="170" width="322" height="44" rx="8" fill="#0F172A"/>
+            <text x="536" y="189" font-size="12" font-weight="800" fill="#7DD3FC">签字 3 · 凭月度对账单签下首份 L4 年费（Q3）</text>
+            <text x="536" y="206" font-size="10.5" fill="#CBD5E1">彻底告别一次性工具生意，正式跨入 OPC 2.0 复利期</text>
+          </svg>
+          <div class="fig-cap">执行纪律：所有季度复盘只认真实合同、实测工时表与签字验收单，绝不把意向沟通或演示好评算作已完成战绩。</div>
+        </div>
+
+        <div class="verdict-bar">
+          <b>全篇总判</b>：2026 年结束了“只要沾 AI 就能卖钱”的草莽期，2027 年奖励的是“有垂直专业底盘、懂双轨控本、敢按结果签字、能把经验沉淀给组织与学生”的双师型实干者。守住五不做、拿齐三张签字，这条路就能越走越宽。
+        </div>
+      </section>
+
+      <!-- 附录 -->
+      <section class="chapter" id="sec-app">
+        <div class="ch-head">
+          <span class="ch-num">附</span>
+          <h2>核心信源分级与口径核查表</h2>
+        </div>
+
+        <p>为方便同行二次引用与交叉核验，以下列出本报告引用的全部外部公开调研与团队自有实践口径。凡属 V3 结构推演的财务模型仅用于说明商业形态升级，不作为对外报价承诺。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30%">信源</th>
+                <th style="width:10%">级别</th>
+                <th style="width:36%">引用核心数据与章节</th>
+                <th style="width:24%">口径备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>普华永道《2026 年全球人工智能就业晴雨表》（中国内地市场分析，2026-07）</td>
+                <td><span class="badge b-v1">V1</span></td>
+                <td>第 00、02、05 章：AI 岗位占比 +6.4%、应用类 +50.8%（+9万）反超开发类 +15.5%（+3.05万）、政府 11% 反超 TMT 10.7%、制造/专业服务应用类 66.8%</td>
+                <td>官网发布页核验，口径闭合</td>
+              </tr>
+              <tr>
+                <td>OpenAI 官方报告（2026-12-15）《AI 应用加速普及，企业间的差距也在不断扩大》</td>
+                <td><span class="badge b-v1">V1</span></td>
+                <td>第 01 章：智能体占企业输出 Token 达 76%（一年前 3%，制造业 82%）</td>
+                <td>官方全文直读核验</td>
+              </tr>
+              <tr>
+                <td>智讯智库《2026 企业软件 AI 发展趋势报告》（2026-12）</td>
+                <td><span class="badge b-v2">V2</span></td>
+                <td>第 00、01、03 章：55% 纯新增预算、CIO 先砍 IT 外包、98.9% 推 AI、39.8% 披露成果、仅 4/186 披露利润、NDR（140%/100%/88%）、88% CRM 频次未降</td>
+                <td>多源财经媒体转引，含 J.P. Morgan 与 a16z 二次引用</td>
+              </tr>
+              <tr>
+                <td>AlixPartners《2026 年企业软件技术预测报告》&amp; IDC 预测（2026）</td>
+                <td><span class="badge b-v2">V2</span></td>
+                <td>第 01、03、06 章：编码提速 20%–30% 未转利润、混合定价 40%、2028 年 70% 软件商重构商业模式、2027 年 20%–30% 预算流向信任能力</td>
+                <td>机构预测与行业报告口径</td>
+              </tr>
+              <tr>
+                <td>199IT《2026 届毕业生就业市场报告》&amp; 智联招聘（2026-09）&amp; FMC Group（2026）</td>
+                <td><span class="badge b-v2">V2</span></td>
+                <td>第 00、02 章：1270 万毕业生、58% vs 28%（30 pp 缺口）、65.9% 用 AI 求职、88.0% 意向新质行业、美国初级岗年降约 15%</td>
+                <td>公开行业调研与海外趋势参照</td>
+              </tr>
+              <tr>
+                <td>《个人超级智能与 OPC 白皮书》（2026-09）/ 新华社中经社 / 36 氪研究院（2026）</td>
+                <td><span class="badge b-v2">V2</span></td>
+                <td>第 00、04 章：1600 万存量、&lt;10% 存活率、&gt;90% 资金不足 500 美元、~60% 具 8 年+经验、&gt;50% 月收低于 2 万、&gt;80% 付费、获客成首要痛点</td>
+                <td>社区数存在四套冲突口径，文中已标注底数不清</td>
+              </tr>
+              <tr>
+                <td>团队自有产教研用实践实证（2025–2026.12）</td>
+                <td><span class="badge b-v1">V1</span>/<span class="badge b-v3">V3</span></td>
+                <td>第 05–08 章：4 条空间线、政务/ArcPy、4 单实测工时与结算（3.2–4.2 万）、三大零样本、铁三角课程 2.0 与跨平台 Skill、L1–L4 框架</td>
+                <td>历史交付属 V1；L3/L4 收入结构属 V3 推演</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <b>《2026 AI 应用年终复盘与 2027 OPC 实践指南（同行分享版）》</b><br>
+        分享人：钟广锐（嘉应学院地理信息科学系 · 副教授 · 软件架构师）｜整理时间：2026 年 12 月｜离线单文件交互版（保留全部 8 幅矢量图表，支持打印与导出 PDF）。
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var body = document.body;
+  var toggleBtn = document.getElementById('toggleSidebarBtn');
+  var closeBtn = document.getElementById('closeSidebarBtn');
+  var backdrop = document.getElementById('backdrop');
+  var compactBtn = document.getElementById('compactBtn');
+  var printBtn = document.getElementById('printBtn');
+  var progressBar = document.getElementById('progressBar');
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
+
+  function isMobile(){ return window.innerWidth <= 960; }
+  function updateToggleLabel(){
+    if(isMobile()){
+      toggleBtn.textContent = body.classList.contains('mobile-nav-open') ? '✕ 关闭目录' : '☰ 展开目录';
+    } else {
+      toggleBtn.textContent = body.classList.contains('sidebar-collapsed') ? '☰ 展开目录' : '☰ 收起目录';
+    }
+  }
+  toggleBtn.addEventListener('click', function(){
+    if(isMobile()){ body.classList.toggle('mobile-nav-open'); }
+    else { body.classList.toggle('sidebar-collapsed'); }
+    updateToggleLabel();
+  });
+  closeBtn.addEventListener('click', function(){
+    if(isMobile()){ body.classList.remove('mobile-nav-open'); }
+    else { body.classList.add('sidebar-collapsed'); }
+    updateToggleLabel();
+  });
+  backdrop.addEventListener('click', function(){
+    body.classList.remove('mobile-nav-open');
+    updateToggleLabel();
+  });
+  tocLinks.forEach(function(link){
+    link.addEventListener('click', function(){
+      if(isMobile()){ body.classList.remove('mobile-nav-open'); updateToggleLabel(); }
+    });
+  });
+  window.addEventListener('resize', updateToggleLabel);
+  updateToggleLabel();
+
+  compactBtn.addEventListener('click', function(){
+    body.classList.toggle('compact');
+    compactBtn.classList.toggle('active');
+    compactBtn.textContent = body.classList.contains('compact') ? '标准阅读' : '紧凑阅读';
+  });
+  printBtn.addEventListener('click', function(){ window.print(); });
+
+  window.addEventListener('scroll', function(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docH > 0 ? Math.min(100, Math.max(0, (scrollTop / docH) * 100)) : 0;
+    progressBar.style.width = pct.toFixed(1) + '%';
+  }, {passive:true});
+
+  var secMap = {};
+  tocLinks.forEach(function(a){ secMap[a.getAttribute('href').slice(1)] = a; });
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          tocLinks.forEach(function(a){ a.classList.remove('active'); });
+          var active = secMap[e.target.id];
+          if(active) active.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-15% 0px -68% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ obs.observe(s); });
+  }
+
+  // 角色行动清单筛选
+  var roleBtns = Array.prototype.slice.call(document.querySelectorAll('#roleBar .filter-btn'));
+  var actionCards = Array.prototype.slice.call(document.querySelectorAll('.action-card'));
+  roleBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var r = btn.getAttribute('data-role');
+      roleBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      actionCards.forEach(function(c){
+        if(r === 'ALL' || c.getAttribute('data-role') === r){
+          c.classList.remove('hidden');
+        } else {
+          c.classList.add('hidden');
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

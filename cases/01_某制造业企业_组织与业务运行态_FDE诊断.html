@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>某制造业企业 · FDE 组织与业务运行态 2.5D 诊断演示台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --accent: #2563eb;
+    }
+
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-card: rgba(30, 41, 59, 0.94);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active { cursor: grabbing; }
+
+    #label-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .node-label-card {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 4px 8px;
+      min-width: 92px;
+      max-width: 152px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(8px);
+      transition: transform 0.14s ease, opacity 0.18s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      will-change: left, top, opacity;
+    }
+    .node-label-card:hover {
+      z-index: 50 !important;
+      transform: translate(-50%, -104%) scale(1.04);
+      border-color: var(--accent);
+    }
+    .node-label-card.selected {
+      z-index: 60 !important;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), var(--shadow-card);
+    }
+    .node-label-card.dimmed {
+      opacity: 0.22 !important;
+    }
+    .node-label-card.status-blocked {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22), var(--shadow-card);
+    }
+    .node-label-card.status-alert {
+      border-color: #f59e0b;
+    }
+    .node-label-card.compact {
+      padding: 4px 8px;
+      min-width: 84px;
+    }
+    .node-label-card.compact .nl-meta,
+    .node-label-card.compact .nl-bar-wrap {
+      display: none;
+    }
+
+    .nl-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .nl-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .nl-badge {
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .nl-bar-wrap {
+      margin-top: 4px;
+      height: 3.5px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.26);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .nl-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .zone-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .view-tab {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .view-tab.active {
+      background: var(--accent);
+      color: #ffffff !important;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .filter-chip {
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    html.dark .filter-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .pulse-blocked { animation: pulseRing 1.8s infinite; }
+
+    /* Presentation mode adjustments */
+    body.presentation-mode #top-controls-extra,
+    body.presentation-mode #legend-box,
+    body.presentation-mode #camera-dock {
+      display: none !important;
+    }
+    body.presentation-mode .node-label-card .nl-head {
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Viewport & Projected Labels -->
+  <div id="canvas-container"></div>
+  <svg id="leader-svg" class="fixed inset-0 w-full h-full pointer-events-none" style="z-index:4;"></svg>
+  <div id="label-layer"></div>
+
+  <!-- Top Header & Executive KPI Strip -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+          FDE
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="app-title" class="text-sm sm:text-base font-extrabold tracking-tight truncate">某制造业企业 · 组织与业务运行态</h1>
+            <span id="state-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              现状诊断 As-Is
+            </span>
+          </div>
+          <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            FDE 业务诊断工作台 · 2.5D 立体视图 · 点击节点或标牌查看责权、瓶颈与 AI 分工
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode & Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- As-Is / To-Be Switch -->
+        <div class="flex items-center p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-xs font-semibold">
+          <button id="btn-asis" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+            现状 As-Is
+          </button>
+          <button id="btn-tobe" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            AI 升级 To-Be
+          </button>
+        </div>
+
+        <button id="btn-play-flow" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <span id="play-icon">▶</span><span id="play-text">演示数据链</span>
+        </button>
+
+        <button id="btn-present" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5" title="快捷键 P">
+          <span>🎬</span><span id="present-text">演示模式</span>
+        </button>
+
+        <div id="top-controls-extra" class="flex items-center gap-1.5">
+          <button id="btn-matrix" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1" title="查看全厂部门×岗位 AI 赋能清单表">
+            <span>📋</span><span>岗位清单表</span>
+          </button>
+          <button id="btn-import" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="支持导入原版 HTML 或 JSON">
+            导入数据
+          </button>
+          <button id="btn-theme" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="切换浅色投影 / 深色指挥舱">
+            🌙 深色
+          </button>
+          <button id="btn-fullscreen" class="px-2.5 py-1.5 rounded-xl border border-slate-300/80 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition flex items-center gap-1" title="全屏演示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>全屏</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row: 7 View Tabs + Flow Layer Filters + Executive KPI Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      <!-- 7 Views -->
+      <nav id="view-tabs" class="glass-panel rounded-xl p-1 flex items-center gap-1 overflow-x-auto scrollbar-thin max-w-full"></nav>
+
+      <!-- KPI Summary Pills -->
+      <div id="kpi-bar" class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs overflow-x-auto scrollbar-thin">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">节点</span>
+          <strong id="kpi-nodes" class="font-extrabold text-sm">0</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-bottleneck-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="点击筛选瓶颈与预警节点">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">瓶颈/预警</span>
+          <strong id="kpi-alerts" class="font-extrabold text-sm text-red-600 dark:text-red-400">0</strong>
+        </button>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">运行成熟度</span>
+          <strong id="kpi-progress" class="font-extrabold text-sm text-blue-600 dark:text-sky-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-slate-500 dark:text-slate-400">AI 覆盖</span>
+          <strong id="kpi-ai" class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">0%</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+        <button id="kpi-demo-btn" class="flex items-center gap-1.5 shrink-0 hover:underline cursor-pointer" title="查看 Demo 候选与核实进度">
+          <span class="text-slate-500 dark:text-slate-400">Demo候选</span>
+          <strong id="kpi-demo" class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">0</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- Third Row: Flow Layer Filter Chips -->
+    <div id="filter-bar" class="flex items-center gap-1.5 flex-wrap pointer-events-auto">
+      <button data-layer="all" class="filter-chip active glass-panel px-2.5 py-1 rounded-lg text-[11.5px]">全部通道</button>
+      <button data-layer="business" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-blue-500 inline-block"></span>业务流
+      </button>
+      <button data-layer="data" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-cyan-500 inline-block"></span>数据/协同流
+      </button>
+      <button data-layer="finance" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-amber-500 inline-block"></span>资金流
+      </button>
+      <button data-layer="exception" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1.5">
+        <span class="w-2.5 h-1 rounded bg-rose-500 inline-block"></span>异常/变更流
+      </button>
+      <button id="btn-only-bottleneck" class="filter-chip glass-panel px-2.5 py-1 rounded-lg text-[11.5px] flex items-center gap-1">
+        <span>⚠</span>仅看瓶颈
+      </button>
+      <select id="flow-selector" class="glass-panel px-2.5 py-1 rounded-lg text-[11.5px] font-semibold outline-none cursor-pointer"></select>
+    </div>
+  </header>
+
+  <!-- Right Detail Drawer (Readable Meeting-Room Width) -->
+  <aside id="detail-drawer" class="fixed top-28 right-3 bottom-4 w-[360px] sm:w-[440px] max-w-[calc(100vw-24px)] z-30 glass-panel rounded-2xl flex flex-col overflow-hidden translate-x-[120%] transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span id="d-dept" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white bg-slate-600">部门</span>
+          <span id="d-status" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">正常运行</span>
+          <span id="d-ai-tag" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800">人机共做</span>
+        </div>
+        <h2 id="d-title" class="text-lg font-extrabold leading-snug">节点名称</h2>
+        <p id="d-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">职责副标题</p>
+      </div>
+      <button id="btn-close-drawer" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center text-slate-500 text-base font-bold shrink-0">✕</button>
+    </div>
+
+    <div class="p-5 overflow-y-auto scrollbar-thin flex-1 space-y-4 text-sm">
+      <!-- Maturity / Progress -->
+      <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">流程数字化与运行进展</span>
+          <span id="d-progress-val" class="font-extrabold text-blue-600 dark:text-sky-400">78%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="d-progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 78%"></div>
+        </div>
+        <div id="d-kpi-note" class="mt-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </div>
+
+      <!-- Responsibility & FDE Diagnosis -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">核心责权与业务说明</h3>
+        <p id="d-desc" class="text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-200"></p>
+      </div>
+
+      <div id="d-pain-box" class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60">
+        <h3 class="text-xs font-bold text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1.5">
+          <span>🔍</span>FDE 诊断痛点 / 瓶颈定位
+        </h3>
+        <p id="d-pain" class="text-[13px] leading-relaxed text-rose-900 dark:text-rose-100"></p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-blue-50/90 dark:bg-sky-950/35 border border-blue-200 dark:border-sky-800/60">
+        <h3 class="text-xs font-bold text-blue-700 dark:text-sky-300 mb-1 flex items-center gap-1.5">
+          <span>🤖</span>AI 与人工分工建议
+        </h3>
+        <p id="d-ai-desc" class="text-[13px] leading-relaxed text-slate-800 dark:text-slate-100"></p>
+      </div>
+
+      <!-- FDE Role-Level IPO AI Empowerment Section -->
+      <div id="d-fde-section" class="space-y-3 pt-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            <span>🎯</span>岗位 AI 赋能链路（输入→决策→输出）
+          </h3>
+          <span id="d-role-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">0 岗位</span>
+        </div>
+        <!-- Role Selector Pills (for departments with multiple roles) -->
+        <div id="d-role-tabs" class="flex flex-wrap gap-1.5"></div>
+        <!-- Active Role IPO Cards -->
+        <div id="d-role-cards" class="space-y-3"></div>
+      </div>
+
+      <!-- Upstream & Downstream Lineage -->
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">上游输入（点击聚焦）</h3>
+          <div id="d-upstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">下游输出（点击聚焦）</h3>
+          <div id="d-downstream" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Collapsible Legend -->
+  <div id="legend-box" class="fixed bottom-4 left-3 z-20 glass-panel rounded-2xl p-3 max-w-[260px] text-xs transition-all">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="font-bold text-slate-700 dark:text-slate-200">图例与状态语义</span>
+      <button id="btn-toggle-legend" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold">收起</button>
+    </div>
+    <div id="legend-body" class="space-y-2.5">
+      <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>正常</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>预警</div>
+        <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>阻塞</div>
+      </div>
+      <div id="legend-depts" class="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+      <div class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+        左键旋转 · 右键平移 · 滚轮缩放 · 点击节点看上下游
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Camera Control Dock -->
+  <div id="camera-dock" class="fixed bottom-4 right-3 z-20 glass-panel rounded-2xl p-1.5 flex items-center gap-1 text-xs font-semibold">
+    <button id="cam-iso" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="45°标准等轴视角">2.5D 等轴</button>
+    <button id="cam-top" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="俯视平面视角">正俯视</button>
+    <button id="cam-low" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="低角度立体视角">立体低角</button>
+    <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-0.5"></div>
+    <button id="cam-zoom-in" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">+</button>
+    <button id="cam-zoom-out" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 flex items-center justify-center font-bold">−</button>
+    <button id="cam-reset" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 transition">归位</button>
+  </div>
+
+  <!-- Presentation Mode Storyboard Bar (Hidden by Default) -->
+  <div id="presentation-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[min(880px,calc(100vw-24px))] glass-panel rounded-2xl p-4 sm:p-5 hidden">
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span id="pres-step-badge" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-extrabold">第 1 / 8 讲</span>
+          <span id="pres-view-tag" class="text-xs font-bold text-blue-600 dark:text-sky-400">① 组织架构</span>
+        </div>
+        <h3 id="pres-title" class="text-lg sm:text-xl font-extrabold leading-snug">汇报主旨标题</h3>
+        <p id="pres-narration" class="mt-1.5 text-sm sm:text-[15.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+          讲解词内容
+        </p>
+      </div>
+      <button id="btn-exit-present" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+        退出 (ESC)
+      </button>
+    </div>
+    <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+      <div id="pres-dots" class="flex items-center gap-1.5 overflow-x-auto"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pres-prev" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">← 上一步</button>
+        <button id="pres-next" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">下一步 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">导入原版 HTML 或 WF_DATA JSON</h3>
+        <button id="btn-close-import" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold">✕</button>
+      </div>
+      <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        支持直接选择您原有的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">某制造业企业_组织与业务运行态.html</code> 文件（自动提取内嵌的 <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">WF_DATA</code> 基准数据），或上传标准 JSON 配置文件，立即在 2.5D 升级版引擎中呈现。
+      </p>
+      <label class="block border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 transition">
+        <input id="file-input" type="file" accept=".html,.htm,.json" class="hidden" />
+        <div class="text-2xl mb-1">📂</div>
+        <div class="text-sm font-bold">点击选择 HTML / JSON 文件</div>
+        <div class="text-xs text-slate-400 mt-1">纯浏览器本地解析，数据不上传外部服务器</div>
+      </label>
+      <div class="flex items-center justify-between pt-2">
+        <button id="btn-export-json" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+          导出当前 JSON 基准
+        </button>
+        <button id="btn-reset-default" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-600 hover:underline">
+          恢复内置 7 视图基准
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Factory FDE Role AI Empowerment Matrix Modal -->
+  <div id="matrix-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-2xl w-full max-w-6xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold">FDE 岗位业务诊断清单（部门 → 岗位 → 输入 / 决策分析 / 输出 → AI 切入点）</h3>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">岗位优先诊断法</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            点击行内「核实状态」可现场切换 〔H〕待验证 / ✓已核实 / ★Demo候选 / ✕减法剔除；点击岗位名可在 2.5D 视图中定位。
+          </p>
+        </div>
+        <button id="btn-close-matrix" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-bold text-base">✕</button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
+        <div id="matrix-dept-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <select id="matrix-status-filter" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-semibold outline-none">
+            <option value="all">全部核实状态</option>
+            <option value="demo">★ Demo 候选</option>
+            <option value="verified">✓ 已核实</option>
+            <option value="H">〔H〕待现场核实</option>
+            <option value="excluded">✕ 减法剔除</option>
+          </select>
+          <span id="matrix-summary" class="font-bold text-slate-600 dark:text-slate-300"></span>
+        </div>
+      </div>
+      <div class="overflow-auto scrollbar-thin flex-1 p-4">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">部门 / 岗位</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📥 输入材料</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">⚙️ 关键判断与决策分析</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">📤 输出交付物 & 下游</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">🤖 潜在 AI 切入点</th>
+              <th class="py-2.5 px-2.5 font-bold whitespace-nowrap text-center">核实状态</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BASELINE 7-VIEW DATASET (Reusing the 7-view enterprise FDE structure)
+    // =========================================================================
+    const DEPT_COLORS = {
+      '治理决策': '#475569',
+      '总部中心': '#3b82f6',
+      '制造基地': '#0d9488',
+      '船务贸易': '#6366f1',
+      '客户与市场': '#0284c7',
+      '市场客服部': '#0284c7',
+      '品质': '#e11d48',
+      '品质部': '#e11d48',
+      '工程': '#7c3aed',
+      '工程部': '#7c3aed',
+      '体系与审核': '#9333ea',
+      '采购': '#d97706',
+      '采购部': '#d97706',
+      '计划': '#ea580c',
+      '计划物控部': '#ea580c',
+      '生产': '#059669',
+      '生产部': '#059669',
+      '仓储报关': '#0891b2',
+      '仓储报关部': '#0891b2',
+      '财务': '#ca8a04',
+      '财务部': '#ca8a04',
+      '人事行政': '#64748b',
+      'AI 可独立完成': '#0d9488',
+      '人机共做': '#2563eb',
+      '必须人做': '#b45309'
+    };
+
+    const FLOW_LAYER_COLORS = {
+      business: 0x2563eb,
+      data: 0x06b6d4,
+      finance: 0xd97706,
+      exception: 0xe11d48
+    };
+
+
+    // =========================================================================
+    // 1B. FDE ROLE-LEVEL AI EMPOWERMENT DATABASE (部门 → 岗位 → 输入/判断/输出)
+    //     Aligned with 岗位优先诊断法 + 四源核实〔H〕 + 减法标准 + 人机分工三栏
+    // =========================================================================
+    const VERIFY_STATES = {
+      H:        { label: '〔H〕待核实', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', next: 'verified' },
+      verified: { label: '✓ 已核实',   cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', next: 'demo' },
+      demo:     { label: '★ Demo候选', cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300', next: 'excluded' },
+      excluded: { label: '✕ 减法剔除', cls: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300', next: 'H' }
+    };
+
+    const FDE_ROLES_DB = [
+      // --- 工程部 / 生产技术类 ---
+      {
+        id: 'role_pie', dept: '工程部', role: 'PIE / 工艺工程师', linkedNodes: ['o_eng', 'f_bom', 'e_pie', 'c_eng2', 'a_hy3'],
+        scenarios: [
+          {
+            id: 'sc_pie_wi', title: '作业指导书（WI）与产线工时平衡编制', verifyStatus: 'demo',
+            inputs: ['装机/拆机实拍视频', 'BOM 清单', '客户图纸/3D数模', '历史工艺路线'],
+            decisions: ['拆解标准装配步序与防错要点', '测算各工位 CT/ST 标准工时与瓶颈工位', '评估可制造性（DFM）与治具需求'],
+            outputs: ['标准 A4 作业指导书（含标注图）', '产线排拉平衡表', 'DFM 工艺评审报告'],
+            downstream: '生产部拉长 / IPQC 巡检 / NPI 试产',
+            aiHook: '视频自动抽帧标注生成 WI 初稿 + 特征提取自动生成 DFM 检查清单',
+            humanRole: '核定关键防错红线、确认工时定额与治具方案',
+            aiRole: '视频分步拆解、截图坐标标注、排版生成初稿与版本差异比对',
+            feedback: '产线拉长按 WI 实操验证可读性，反馈遗漏动作回填模板库'
+          },
+          {
+            id: 'sc_pie_ecn', title: 'ECN 工程变更全层级影响穿透', verifyStatus: 'verified',
+            inputs: ['客户变更通知（ECN/PCN）', '新旧版本 BOM', '在制工单与库存台账'],
+            decisions: ['比对新旧料号/用量/替代料差异', '识别受影响的在制工单、在途 PO 与呆滞风险'],
+            outputs: ['BOM 差异对照表', 'ECN 切换执行通知单'],
+            downstream: '计划物控部 / 采购部 / 仓储报关部',
+            aiHook: '多层级 BOM 自动差异比对 + 一键穿透在途与库存影响清单',
+            humanRole: '审批变更切换点（自然切换/立即冻结）与责任签发',
+            aiRole: '全层级料号比对、生成差异清单并自动推送受控版本',
+            feedback: '切版首件确认后核验是否出现漏改辅料或包材'
+          }
+        ]
+      },
+      {
+        id: 'role_bom', dept: '工程部', role: 'BOM 与文控工程师', linkedNodes: ['o_eng', 'e_bom', 'c_eng3', 'a_ai3'],
+        scenarios: [
+          {
+            id: 'sc_bom_chk', title: 'BOM 料号合规与受控文件巡检', verifyStatus: 'demo',
+            inputs: ['研发原始 BOM', 'ERP 物料主数据', '受控文件台账'],
+            decisions: ['校验料号编码规则、封装规格与替代料冲突', '核查现场 WI/SOP 版本是否超期未受控'],
+            outputs: ['BOM 查错纠偏报告', '文控合规巡检清单'],
+            downstream: 'MRP 算料 / 采购下单 / 体系外审',
+            aiHook: 'BOM 规则引擎自动查错 + 二维码受控版本到期自动预警',
+            humanRole: '处理特例物料编码与工程主数据最终放行',
+            aiRole: '批量扫描格式/重复料号/规格缺失，自动生成修订建议',
+            feedback: '采购与计划反馈因 BOM 错误导致的退单次数变化'
+          }
+        ]
+      },
+      {
+        id: 'role_te', dept: '工程部', role: 'TE 测试 / NPI 工程师', linkedNodes: ['o_eng', 'e_te', 'e_npi', 'e_lab'],
+        scenarios: [
+          {
+            id: 'sc_te_log', title: '试产 Issue 闭环与测试日志良率漂移分析', verifyStatus: 'H',
+            inputs: ['机台原始测试日志（CSV/TXT）', 'EVT/DVT/PVT 试产问题表', '安规测试报告'],
+            decisions: ['识别测试参数漂移趋势与假不良（误测）', '评估试产遗留问题是否达到量产准入门槛'],
+            outputs: ['测试良率漂移预警单', 'NPI 转量产准入评审报告'],
+            downstream: '工程经理 / 品质部 QE / 生产部',
+            aiHook: '自动解析多机台测试日志识别参数漂移 + 自动汇总试产闭环率',
+            humanRole: '现场排查治具接触问题、拍板是否准予转量产',
+            aiRole: '日志清洗聚类、异常趋势预警、生成转产评审初稿',
+            feedback: '量产爬坡首周直通率验证预测准确性'
+          }
+        ]
+      },
+
+      // --- 品质部 / 体系 ---
+      {
+        id: 'role_qe', dept: '品质部', role: '质量工程师（QE / QC）', linkedNodes: ['o_qa', 'q_qe', 'f_fa', 'c_qa1', 'a_hy2'],
+        scenarios: [
+          {
+            id: 'sc_qe_8d', title: '客诉异常归类与 8D 改善报告生成', verifyStatus: 'demo',
+            inputs: ['客户投诉邮件与不良照片', '来料 IQC / 制程 IPQC 记录', '历史 8D / FMEA 案例库'],
+            decisions: ['锁定受影响出货批次与围堵范围', '归纳失效模式并匹配历史同类根因', '制定短期围堵与长期纠正预防措施'],
+            outputs: ['批次围堵清单', '中英文 8D 报告初稿', 'SCAR 供应商整改单'],
+            downstream: '市场客服部 / 采购部 / 生产返工',
+            aiHook: '异常记录结构化抽取 → 检索历史根因库 → 自动生成 8D 报告初稿',
+            humanRole: '现场复现验证根因、审定改善对策并向客户签发',
+            aiRole: '跨表关联批次档案、检索相似历史案例、生成中英文 8D 初稿',
+            feedback: '客户是否一次性接受 8D 报告、同类不良 90 天复发率'
+          }
+        ]
+      },
+      {
+        id: 'role_iqc_oqc', dept: '品质部', role: 'IQC / IPQC / OQC 检验员', linkedNodes: ['o_qa', 'q_iqc', 'q_ipqc', 'q_oqc', 'f_iqc', 'f_oqc'],
+        scenarios: [
+          {
+            id: 'sc_qc_rep', title: '检验记录结构化与多模板 OQC 出货报告生成', verifyStatus: 'verified',
+            inputs: ['抽检原始数据表', 'AQL 检验标准', '各客户定制 OQC/COA 模板'],
+            decisions: ['判定批次允收/拒收/触发 MRB 特采', '核对出货批次号、安规项与客户特殊要求'],
+            outputs: ['电子化检验台账', '客户定制格式 OQC/COA 报告', '供应商月度品质评分'],
+            downstream: '仓储发运 / 采购绩效评估 / 客户收货',
+            aiHook: '拍照/表单自动结构化入库 + 按客户模板一键导出 OQC 报告（注：实物测量动作按减法标准仍由人工完成）',
+            humanRole: '执行实物抽检测量、外观判定与不合格品放行审批',
+            aiRole: '记录自动录入、合规校验、按模板生成报告与红黑榜统计',
+            feedback: '出货单证退回率与检验员文书耗时缩减比例'
+          }
+        ]
+      },
+      {
+        id: 'role_sys', dept: '体系与审核', role: '质量体系审核员', linkedNodes: ['q_sys', 'c_qa3', 'c_fin2'],
+        scenarios: [
+          {
+            id: 'sc_sys_audit', title: 'ISO / AS9100 / 大客户审厂条款证据映射', verifyStatus: 'H',
+            inputs: ['ISO9001/AS9100 审核条款', '客户审厂检查表', '各部门程序文件与运行记录'],
+            decisions: ['逐条比对体系条款与现有记录的符合性', '识别缺失记录、过期校准证书等不符合项风险'],
+            outputs: ['条款 ↔ 证据映射自查表', '审厂迎检缺口整改清单'],
+            downstream: '品质经理 / 各受审部门负责人',
+            aiHook: '审核条款与内部文件自动语义映射比对 + 缺失表单提前 14 天预警',
+            humanRole: '组织内审访谈、判定严重不符合项整改方案',
+            aiRole: '条款拆解、批量检索佐证文件、生成迎检应答材料包初稿',
+            feedback: '外审实际开出的不符合项数量及备审准备天数'
+          }
+        ]
+      },
+
+      // --- 计划物控部 ---
+      {
+        id: 'role_pmc', dept: '计划物控部', role: 'PMC 主计划员', linkedNodes: ['o_pmc', 'f_review', 'f_mps', 's_pmc_mgr', 's_sop', 'c_pmc1', 'a_hy1'],
+        scenarios: [
+          {
+            id: 'sc_pmc_atp', title: '急单插单评估与产线动态排程模拟', verifyStatus: 'demo',
+            inputs: ['新客户订单/急单需求', 'BOM 与当前物料齐套表', '各产线未来 4 周产能负荷'],
+            decisions: ['评估急单能否承接及最早可承诺交期（ATP）', '测算插单引发的换线损耗与对其他订单的延误影响'],
+            outputs: ['带前置条件的接单评审结论', '动态排产调整方案', 'S&OP 产销缺口议题表'],
+            downstream: '市场客服部 / 生产车间主任 / 采购部',
+            aiHook: '订单 + 齐套 + 产能三源联动 → 秒级生成带前置条件的接单建议与重排方案',
+            humanRole: '跨部门优先级拍板、审批加班/外协方案与最终计划发布',
+            aiRole: '多约束排程推演、模拟插单连带影响、自动输出红绿灯缺口清单',
+            feedback: '排产日均变动次数与订单准交率（OTD）提升幅度'
+          }
+        ]
+      },
+      {
+        id: 'role_mc', dept: '计划物控部', role: 'MC 物控专员', linkedNodes: ['o_pmc', 'f_mrp', 'f_ecn_eval', 's_mc', 'c_pmc2', 'k_inv', 'a_ai2'],
+        scenarios: [
+          {
+            id: 'sc_mc_kit', title: '小时级滚动齐套分析与呆滞料预警', verifyStatus: 'demo',
+            inputs: ['ERP 工单需求表', '实时仓库存货账', '在途采购 PO 交期表'],
+            decisions: ['计算每张工单精确齐套率与关键短缺料号', '测算 ECN 自然切版点与超 90 天呆滞库存金额'],
+            outputs: ['工单缺料分级跟催清单', '呆滞料消化/替代推荐表'],
+            downstream: '采购跟单员 / 仓储发料 / 财务存货盘点',
+            aiHook: '自动拉通库存+在途+WIP 每小时刷新齐套率并精准推送责任人',
+            humanRole: '协调借料挪料规则、推动工程替代料审批',
+            aiRole: '滚动 MRP 齐套运算、异常短缺自动分级告警、呆滞金额核算',
+            feedback: '物控每日手工拉表耗时（目标从 3h 降至 10min）及停线待料次数'
+          }
+        ]
+      },
+
+      // --- 采购部 ---
+      {
+        id: 'role_pur', dept: '采购部', role: '采购员 / 采购跟单', linkedNodes: ['o_pur', 'f_po', 's_pur_mgr', 's_pur_sqe', 's_subcon', 'c_pur1', 'c_pur2', 'a_hy5'],
+        scenarios: [
+          {
+            id: 'sc_pur_rfq', title: '多供应商报价结构化比价与交期跟催', verifyStatus: 'verified',
+            inputs: ['BOM 采购需求清单', '多家供应商不同格式报价单（PDF/Excel）', '历史成交价与准交率记录'],
+            decisions: ['横向核价与异常涨价识别', '综合交期、起订量（MOQ）与品质评分选择供应商', '识别临期/跳票 PO 风险'],
+            outputs: ['结构化比价审批表', '标准采购订单（PO）', 'T-3 天供应商交期异常预警'],
+            downstream: '计划物控部 / 财务应付 / IQC 来料检验',
+            aiHook: '异构报价单自动解析比价 + T-3 天自动向供应商发送交期确认跟催',
+            humanRole: '商务议价、核心供应商份额分配与异常交期谈判',
+            aiRole: '自动生成询价单、解析报价单做同口径比价、自动跟催回执',
+            feedback: '比价制表耗时缩减与供应商准交率改善情况'
+          }
+        ]
+      },
+
+      // --- 生产部 ---
+      {
+        id: 'role_prod', dept: '生产部', role: '车间主任 / 拉长班组', linkedNodes: ['o_prod', 'f_prod', 'f_ecn_cut', 'f_rework', 's_prod_mgr', 's_line', 's_kpi', 'c_prod1', 'c_prod2', 'c_prod3', 'k_eff', 'a_hu4'],
+        scenarios: [
+          {
+            id: 'sc_prod_oee', title: '产线报工异常归集与换线/返工损耗统计', verifyStatus: 'H',
+            inputs: ['产线小时报工记录', '设备停机/缺料待工登记', '返工工单记录'],
+            decisions: ['区分有效产出工时与缺料/返工/换线损耗工时', '定位瓶颈工位与异常停机根因'],
+            outputs: ['车间日度 OEE/UPPH 简报', '返工成本归集表', '换线准备检查清单'],
+            downstream: '制造基地负责人 / 财务成本核算 / 人事计件薪酬',
+            aiHook: '自动汇总报工与停机记录生成日度效率异常告警（注：现场装配与带教按减法标准保留人工主导）',
+            humanRole: '现场指挥排拉、设备抢修、首件装配与员工带教',
+            aiRole: '多班组报工自动汇总、无效工时拆解与异常趋势提醒',
+            feedback: '班组长每日填表耗时及 OEE 数据可信度'
+          }
+        ]
+      },
+
+      // --- 仓储报关部 & 船务 ---
+      {
+        id: 'role_wh', dept: '仓储报关部', role: '仓管员 / 报关单证员', linkedNodes: ['o_wh', 'o_ship', 'f_kitting', 'f_ship', 'f_rma', 's_wh_mat', 's_wh_fg', 's_customs', 'c_wh1', 'c_wh2', 'a_ai1'],
+        scenarios: [
+          {
+            id: 'sc_wh_customs', title: '进出口报关单证自动核验与账实差异巡检', verifyStatus: 'demo',
+            inputs: ['ERP 发货通知单', '商业发票/装箱单', 'HS 税则编码库与出入库流水'],
+            decisions: ['交叉校验箱单、发票、报关单件重体金额一致性', '识别新品 HS 归类风险及库存账实差异'],
+            outputs: ['零差错报关单证包', '库存账实差异抽盘清单', '船期异常客户通知'],
+            downstream: '船务订舱 / 海关申报 / 财务出口退税',
+            aiHook: '箱单/发票/提单三单自动交叉核验 + 报关要素智能校验',
+            humanRole: '处理海关查验异常、实物收发与监装放行',
+            aiRole: '单证自动生成比对、HS 归类辅助推荐、账实异常每日巡检',
+            feedback: '报关单证差错率与退税单证一次通过率'
+          }
+        ]
+      },
+
+      // --- 市场客服部 ---
+      {
+        id: 'role_mkt', dept: '市场客服部', role: '销售工程师 / 报价与跟单员', linkedNodes: ['o_mkt', 'f_order', 'f_claim', 's_mkt_lead', 's_cs', 'c_mkt1', 'c_mkt2', 'a_hy4'],
+        scenarios: [
+          {
+            id: 'sc_mkt_rfq', title: '客户 RFQ 解读与历史相似 BOM 快速报价', verifyStatus: 'demo',
+            inputs: ['客户 RFQ 询价包/图纸/PO PDF', '历史相似产品 BOM 与成本库', '最新大宗物料行情'],
+            decisions: ['识别非标定制条款与毛利底线风险', '基于相似历史成本做敏感性测算与报价口径确定'],
+            outputs: ['RFQ 关键要素拆解表', '成本核算底价表与报价单初稿', '客户订单周度进度简报'],
+            downstream: '订单评审会签 / 总经理特批 / 客户签单',
+            aiHook: 'RFQ/PO 自动解析抽取条款 → 匹配历史相似 BOM 生成成本底价与报价初稿',
+            humanRole: '客户关系维护、最终报价策略拍板与商务谈判',
+            aiRole: 'PDF 条款比对、历史成本检索、自动生成客户订单进度周报',
+            feedback: '报价平均响应时长（目标从 3 天压缩至 2 小时）与低毛利误接率'
+          }
+        ]
+      },
+
+      // --- 财务部 ---
+      {
+        id: 'role_fin', dept: '财务部', role: '成本会计 / 应收应付会计', linkedNodes: ['o_fin', 'f_ar', 'f_debit', 'c_fin1', 'k_ar', 'k_ap', 'k_cost', 'k_tax', 'a_ai4'],
+        scenarios: [
+          {
+            id: 'sc_fin_3way', title: '应付三单自动匹配与单笔订单真实毛利穿透', verifyStatus: 'verified',
+            inputs: ['采购订单 PO', '仓库入库单', '供应商发票', '返工与加急运费台账'],
+            decisions: ['自动勾稽三单数量/单价/税额差异', '按单精准分摊料工费与质量返工损耗，预警亏损订单'],
+            outputs: ['应付差异标红对账单', '单笔订单真实毛利透视表', '逾期应收 T-7 预警清单'],
+            downstream: '月度经营盘 / 总经理决策 / 供应商索赔扣款',
+            aiHook: '85% 常规单据三单自动匹配 + 返工/空运隐性成本自动穿透至订单毛利',
+            humanRole: '差异调账审批、税务筹划与大额付款签批',
+            aiRole: '海量单据自动勾稽、质量损失归集（COQ）与现金流滚动预测',
+            feedback: '月底结账周期缩短天数与对账加班工时减少量'
+          }
+        ]
+      },
+
+      // --- 人事行政 & 管理层 ---
+      {
+        id: 'role_hr_gm', dept: '治理决策', role: '总经理 / 人事行政部', linkedNodes: ['o_board', 'o_gm', 'o_hq', 'o_mfg', 'o_trade', 'o_hr', 'k_center', 'k_hc', 'k_pay', 'k_train', 'a_ai5', 'a_hu1', 'a_hu2', 'a_hu3', 'a_hu5'],
+        scenarios: [
+          {
+            id: 'sc_gm_cockpit', title: '跨部门月度经营盘汇总与计件薪资自动初算', verifyStatus: 'H',
+            inputs: ['财务损益/现金流表', '产线考勤与计件报工表', '各中心交付/品质周报'],
+            decisions: ['拉通财务、生产与人事三套口径核对异常波动', '识别跨中心 Top5 经营卡点与人力编制缺口'],
+            outputs: ['一页纸月度经营诊断快报', '考勤异常与计件薪资初算表'],
+            downstream: '董事会战略决策 / 跨中心资源仲裁',
+            aiHook: '跨岗位数据自动汇总看板 + 考勤计件自动核算初稿',
+            humanRole: '战略拍板、跨中心仲裁、激励与组织文化建设',
+            aiRole: '多源数据口径对齐、经营异常 Top5 自动预警、薪资初算核验',
+            feedback: '月度经营会核数耗时与管理层异常发现提前量'
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_WF_DATA = {
+      meta: {
+        title: '某制造业企业 · 组织与业务运行态',
+        subtitle: 'FDE 业务诊断快照 · 截至 2026-11-15 · 同色即同部门，点击节点或标牌看责权、瓶颈与 AI 分工',
+        theme: 'light',
+        version: 'v2.0 FDE 演示版'
+      },
+      views: [
+        // ---------------- VIEW 1: 组织架构 (15 nodes, 15 edges) ----------------
+        {
+          id: 'org',
+          label: '① 组织架构',
+          layout: 'org_hierarchy',
+          desc: '集团治理层 → 三大业务中心 → 十大职能部门责权映射，展示组织分工与数字化成熟度。',
+          zones: [
+            { label: '总部职能中心', x: -12.0, z: 5.6, w: 9.4, d: 7.6, color: '#3b82f6' },
+            { label: '制造基地中心', x: 0.4, z: 5.6, w: 12.6, d: 7.6, color: '#0d9488' },
+            { label: '船务与贸易中心', x: 12.2, z: 5.6, w: 8.2, d: 7.6, color: '#6366f1' }
+          ],
+          nodes: [
+            { id: 'o_board', label: '董事会', sub: '战略与资本决策', dept: '治理决策', shape: 'octa', x: 0, z: -7.8, value: 88, status: 'normal', aiMode: 'human', desc: '负责年度战略方向、重大资本开支及经营红线审批。', pain: '月度经营数据汇总滞后 7-10 天，难以及时洞察异常波动。', aiDesc: '必须人做：战略拍板；AI 辅助生成多维度经营异常预警摘要。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'o_gm', label: '总经理', sub: '经营统筹与跨中心协调', dept: '治理决策', shape: 'cylinder', x: 0, z: -3.6, value: 82, status: 'normal', aiMode: 'human', desc: '统筹总部、制造基地、船务贸易三大中心日常运营与 KPI 达成。', pain: '跨部门异常（客诉、急单插单、呆滞料）大量升级至总经理手动协调。', aiDesc: '必须人做：跨中心资源仲裁；AI 提供每日异常 Top5 驾驶舱。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 'o_hq', label: '总部中心', sub: '人财物与市场中枢', dept: '总部中心', shape: 'box', x: -12.0, z: 0.4, value: 76, status: 'normal', aiMode: 'hybrid', desc: '统管财务、人事行政与市场客服，承担对客接口与资金结算。', pain: '订单评审与信用额度核查仍依赖微信群和手工表格。', aiDesc: '人机共做：AI 自动预审客户信用与毛利底线，人工审批特批单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'o_mfg', label: '制造基地', sub: '产供销研一体化基地', dept: '制造基地', shape: 'box', x: 0.4, z: 0.4, value: 64, status: 'alert', aiMode: 'hybrid', desc: '覆盖工程、品质、计划物控、生产及采购，是交付与成本核心。', pain: 'BOM 变更同步慢、排产与物料齐套脱节，返工成本偏高。', aiDesc: '人机共做：引入 AI 齐套校验与异常工单自动分派。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'o_trade', label: '船务与贸易中心', sub: '外贸接单与跨境履约', dept: '船务贸易', shape: 'box', x: 12.2, z: 0.4, value: 72, status: 'normal', aiMode: 'hybrid', desc: '负责外贸单证、订舱报关、仓储发运及海外客户对账。', pain: '装箱单、报关单与 ERP 发货单三套口径偶发不一致。', aiDesc: '人机共做：AI 自动交叉核对箱单/发票/提单，人工处理海关异常。', toBeValue: 91, toBeStatus: 'normal' },
+
+            { id: 'o_fin', label: '财务部', sub: '核算/资金/成本控制', dept: '财务部', shape: 'box', x: -14.8, z: 4.0, value: 78, status: 'normal', aiMode: 'hybrid', desc: '负责应收应付、月结核算、订单毛利复盘与税务合规。', pain: '月底对账依赖人工核对几十张 Excel，结账周期长。', aiDesc: '人机共做：AI 自动完成 85% 发票三单匹配与对账差异标红。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'o_hr', label: '人事行政部', sub: '招聘/考勤/绩效薪酬', dept: '人事行政', shape: 'box', x: -9.2, z: 4.0, value: 80, status: 'normal', aiMode: 'ai', desc: '管理产线排班考勤、计件工资核算及人员培训。', pain: '产线多班倒计件数据需人工二次录入核对。', aiDesc: 'AI 独立完成：考勤异常自动归集与计件薪资初算。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'o_mkt', label: '市场客服部', sub: '报价/接单/客诉对接', dept: '市场客服部', shape: 'box', x: -12.0, z: 7.4, value: 68, status: 'alert', aiMode: 'hybrid', desc: '承接客户询盘、报价评审、订单录入与售后客诉受理。', pain: '历史报价与工艺变更分散在个人电脑，报价响应慢。', aiDesc: '人机共做：AI 检索历史相似 BOM 秒级生成参考报价单。', toBeValue: 88, toBeStatus: 'normal' },
+
+            { id: 'o_eng', label: '工程部', sub: 'PIE/BOM/治具与变更', dept: '工程部', shape: 'box', x: -3.6, z: 4.0, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '负责产品工艺设计、BOM 维护、WI 作业指导书及 ECN 变更。', pain: 'ECN 工程变更通知靠邮件/纸质签核，产线常误用旧版 WI。', aiDesc: '人机共做：AI 自动比对新旧 BOM 差异并推送产线受控版本。', toBeValue: 85, toBeStatus: 'normal' },
+            { id: 'o_qa', label: '品质部', sub: 'IQC/IPQC/OQC/体系', dept: '品质部', shape: 'box', x: 0.4, z: 4.0, value: 62, status: 'alert', aiMode: 'hybrid', desc: '负责来料检验、制程巡检、出货检验及客诉 8D 闭环。', pain: '8D 报告编写耗时长，同类不良根因未能沉淀为知识库。', aiDesc: '人机共做：AI 自动抓取批次不良数据生成 8D 报告初稿。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'o_pmc', label: '计划物控部', sub: '主排产/MRP/齐套追踪', dept: '计划物控部', shape: 'box', x: 4.4, z: 4.0, value: 52, status: 'blocked', aiMode: 'hybrid', desc: '统筹主生产计划、物料需求运算与缺料预警跟催。', pain: '插单频繁且缺料信息滞后，排产计划日均变动超 3 次。', aiDesc: '人机共做：AI 实时扫描齐套率并模拟插单对交期的影响。', toBeValue: 84, toBeStatus: 'normal' },
+            { id: 'o_pur', label: '采购部', sub: '寻源/下单/交期跟催', dept: '采购部', shape: 'box', x: -1.6, z: 7.4, value: 66, status: 'alert', aiMode: 'hybrid', desc: '负责供应商开发、比价下单、交期追踪及异常退换料。', pain: '供应商交期回复靠人工逐一微信催单，延误风险难预判。', aiDesc: '人机共做：AI 自动汇总交期异常并触发供应商协同提醒。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 'o_prod', label: '生产部', sub: '装配/测试/包装交付', dept: '生产部', shape: 'box', x: 2.8, z: 7.4, value: 70, status: 'normal', aiMode: 'human', desc: '执行日生产计划、产线平衡、设备点检与一次良率达成。', pain: '换线停机与缺料待工记录不完整，OEE 统计偏差大。', aiDesc: '必须人做：现场产线管控；AI 自动归集工位节拍与异常停机。', toBeValue: 86, toBeStatus: 'normal' },
+
+            { id: 'o_wh', label: '仓储报关部', sub: '收发存/备货/报关单证', dept: '仓储报关部', shape: 'box', x: 10.2, z: 5.2, value: 65, status: 'alert', aiMode: 'ai', desc: '负责原材料入库、发料备料、成品出库及进出口报关制单。', pain: '呆滞料预警缺失，报关单证手工制单易出错。', aiDesc: 'AI 独立完成：单证自动生成校验 + 账实差异每日巡检。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'o_ship', label: '船务单证组', sub: '订舱/提单/客户发运', dept: '船务贸易', shape: 'box', x: 14.2, z: 5.2, value: 75, status: 'normal', aiMode: 'ai', desc: '负责海空运订舱、货代协调、提单核对与发运追踪。', pain: '船期延误通知需人工逐单转发客服与客户。', aiDesc: 'AI 独立完成：自动抓取船期节点异常并推送客户预警。', toBeValue: 94, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'o_board', to: 'o_gm', layer: 'business', label: '战略授权' },
+            { from: 'o_gm', to: 'o_hq', layer: 'business' },
+            { from: 'o_gm', to: 'o_mfg', layer: 'business' },
+            { from: 'o_gm', to: 'o_trade', layer: 'business' },
+            { from: 'o_hq', to: 'o_fin', layer: 'finance' },
+            { from: 'o_hq', to: 'o_hr', layer: 'business' },
+            { from: 'o_hq', to: 'o_mkt', layer: 'business' },
+            { from: 'o_mfg', to: 'o_eng', layer: 'data' },
+            { from: 'o_mfg', to: 'o_qa', layer: 'data' },
+            { from: 'o_mfg', to: 'o_pmc', layer: 'business' },
+            { from: 'o_mfg', to: 'o_pur', layer: 'business' },
+            { from: 'o_mfg', to: 'o_prod', layer: 'business' },
+            { from: 'o_trade', to: 'o_wh', layer: 'business' },
+            { from: 'o_trade', to: 'o_ship', layer: 'data' },
+            { from: 'o_mkt', to: 'o_pmc', layer: 'data', label: '订单需求传递' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 2: 业务主链 (21 nodes, 23 edges, 3 flows) ----------------
+        {
+          id: 'flow',
+          label: '② 业务主链',
+          layout: 'pipeline',
+          desc: '端到端 OTC（订单到回款）业务主链，含上方 ECN 工程变更支线与下方退货/返工异常闭环。',
+          zones: [
+            { label: '上方支线：ECN 工程变更流', x: 0, z: -5.2, w: 22.0, d: 3.0, color: '#f59e0b' },
+            { label: '核心主干：客户订单 → 生产交付 → 报关回款', x: 0, z: 0.0, w: 26.5, d: 5.4, color: '#2563eb' },
+            { label: '下方支线：客诉 / 退货 / 返工异常流', x: 0, z: 5.4, w: 22.0, d: 3.0, color: '#e11d48' }
+          ],
+          nodes: [
+            // Row 1 Main (left to right)
+            { id: 'f_order', label: '客户订单', sub: 'PO 接收与合同评审', dept: '市场客服部', shape: 'cylinder', x: -11.0, z: -1.3, value: 84, status: 'normal', aiMode: 'hybrid', desc: '接收客户 PO，校验价格、交期与特殊包装要求。', pain: '非标定制条款易漏审，后期引发工程返工。', aiDesc: '人机共做：AI 自动解析 PO PDF 并与报价单逐项比对。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'f_review', label: '订单评审', sub: '技术/交期/产能会签', dept: '计划物控部', shape: 'box', x: -6.6, z: -1.3, value: 62, status: 'alert', aiMode: 'hybrid', desc: '组织工程、采购、计划联合评审交付可行性。', pain: '线下会签平均耗时 2.5 天，急单易卡顿。', aiDesc: '人机共做：AI 秒级输出历史良率、产能负荷与长交期料预警。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'f_bom', label: 'BOM 与工艺', sub: '料单/WI/治具确认', dept: '工程部', shape: 'box', x: -2.2, z: -1.3, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '冻结生产 BOM、作业指导书及测试治具清单。', pain: '版本混乱导致采购下错料、产线装错件。', aiDesc: '人机共做：AI 自动校验 BOM 替代料与版本一致性。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'f_mrp', label: 'MRP 算料', sub: '净需求与齐套分析', dept: '计划物控部', shape: 'box', x: 2.2, z: -1.3, value: 54, status: 'blocked', aiMode: 'ai', desc: '结合库存与在途订单计算物料净需求。', pain: '库存账实差异导致算料不准，频繁手工补单。', aiDesc: 'AI 独立完成：滚动 MRP 运算与缺料风险分级预警。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_po', label: '采购下单', sub: '供应商发单与跟催', dept: '采购部', shape: 'box', x: 6.6, z: -1.3, value: 68, status: 'alert', aiMode: 'hybrid', desc: '向合格供应商下达 PO 并追踪承诺交期。', pain: '关键 IC/结构件交期跳票未及时回传计划。', aiDesc: '人机共做：AI 自动跟催供应商回执并更新预计到料日。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 'f_iqc', label: '来料 IQC', sub: '抽检/特采/入库', dept: '品质部', shape: 'box', x: 11.0, z: -1.3, value: 74, status: 'normal', aiMode: 'hybrid', desc: '按 AQL 标准抽检来料，合格入库，不合格触发 MRB。', pain: '检验记录纸质流转，供应商月度品质评分统计慢。', aiDesc: '人机共做：AI 自动归集 IQC 批次良率并生成供应商红黑榜。', toBeValue: 91, toBeStatus: 'normal' },
+
+            // Row 2 Main (right to left serpentine -> clean flow)
+            { id: 'f_kitting', label: '仓储齐套发料', sub: '按工单配料备齐', dept: '仓储报关部', shape: 'box', x: 11.0, z: 1.5, value: 65, status: 'alert', aiMode: 'ai', desc: '依据生产工单拣选齐套物料并配送至产线。', pain: '欠料发料导致产线半成品堆积（WIP 过高）。', aiDesc: 'AI 独立完成：齐套率低于 95% 自动拦截并推送缺料清单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_mps', label: '产线排产', sub: '日排程与线体平衡', dept: '计划物控部', shape: 'box', x: 6.6, z: 1.5, value: 56, status: 'blocked', aiMode: 'hybrid', desc: '排定各产线日工单顺序及换线窗口。', pain: '手工 Excel 排程难以应对插单与设备故障扰动。', aiDesc: '人机共做：AI 一键重排并给出最优换线方案。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'f_prod', label: '生产装配', sub: 'SMT/组装/老化测试', dept: '生产部', shape: 'box', x: 2.2, z: 1.5, value: 73, status: 'normal', aiMode: 'human', desc: '按标准 WI 执行装配、功能测试与条码追溯。', pain: '新员工上手慢，工位节拍不均导致瓶颈工位堆积。', aiDesc: '必须人做：现场执行与治具调试；AI 辅助生成可视化 WI 与节拍监控。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'f_oqc', label: '成品 OQC', sub: '出货检验与报告', dept: '品质部', shape: 'box', x: -2.2, z: 1.5, value: 78, status: 'normal', aiMode: 'hybrid', desc: '对成品执行抽检、安规复核并出具出货检验报告。', pain: '出货报告手工套模板，容易漏填批次号。', aiDesc: '人机共做：AI 自动汇总测试数据生成中英文 OQC 报告。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'f_ship', label: '报关发运', sub: '装箱/订舱/出运', dept: '仓储报关部', shape: 'box', x: -6.6, z: 1.5, value: 76, status: 'normal', aiMode: 'ai', desc: '完成成品装箱、报关单证制作及海空运出库。', pain: '旺季报关单证高峰易出错导致查验延误。', aiDesc: 'AI 独立完成：箱单/发票/报关要素自动核验生成。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'f_ar', label: '对账回款', sub: '开票/应收核销', dept: '财务部', shape: 'cylinder', x: -11.0, z: 1.5, value: 71, status: 'alert', aiMode: 'hybrid', desc: '依据签收提单与客户对账开票，跟进回款核销。', pain: '逾期账款预警滞后，客诉扣款与财务核销脱节。', aiDesc: '人机共做：AI 自动匹配回款流水并提前 7 天预警逾期风险。', toBeValue: 92, toBeStatus: 'normal' },
+
+            // Upper Branch: ECN (4 nodes)
+            { id: 'f_ecn_req', label: 'ECN 变更申请', sub: '客户/工程发起变更', dept: '工程部', shape: 'octa', x: -6.6, z: -5.2, value: 55, status: 'alert', aiMode: 'hybrid', desc: '客户改规格或物料停产时发起工程变更申请。', pain: '影响范围评估不全，常漏算在途库存呆滞风险。', aiDesc: '人机共做：AI 自动穿透受影响的在制工单与在途 PO。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'f_ecn_eval', label: '呆滞与成本评估', sub: '库存/在制损失核算', dept: '计划物控部', shape: 'box', x: -2.2, z: -5.2, value: 50, status: 'blocked', aiMode: 'ai', desc: '盘点旧料库存、在途采购与切版节点成本。', pain: '跨系统拉数耗时长达 3 天，审批严重卡顿。', aiDesc: 'AI 独立完成：一键汇总库存+在途+WIP 呆滞金额清单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'f_ecn_app', label: 'ECN 会签发布', sub: '多部门受控签发', dept: '工程部', shape: 'box', x: 2.2, z: -5.2, value: 64, status: 'normal', aiMode: 'human', desc: '工程、品质、计划与客户确认切换批次与生效时间。', pain: '邮件抄送漏人，现场未及时收到切换指令。', aiDesc: '必须人做：责任签批；AI 自动分发受控文件并追踪签收。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'f_ecn_cut', label: '产线切版执行', sub: '首件确认与旧版回收', dept: '生产部', shape: 'box', x: 6.6, z: -5.2, value: 68, status: 'normal', aiMode: 'human', desc: '切换新版 BOM/WI 并执行首件检验。', pain: '旧版纸质 WI 回收不彻底易引发混料。', aiDesc: '必须人做：首件验证；AI 推送电子看板自动刷新版本。', toBeValue: 88, toBeStatus: 'normal' },
+
+            // Lower Branch: Return / Rework (5 nodes)
+            { id: 'f_claim', label: '客诉受理', sub: '不良反馈与批次锁定', dept: '市场客服部', shape: 'octa', x: -8.8, z: 5.4, value: 66, status: 'alert', aiMode: 'hybrid', desc: '受理客户退货/不良投诉，锁定受影响出货批次。', pain: '客户邮件/图片信息零散，批次追溯慢。', aiDesc: '人机共做：AI 自动提取客诉故障码并反查生产批次档案。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'f_rma', label: '退货入库 RMA', sub: '退货清点与隔离区', dept: '仓储报关部', shape: 'box', x: -4.4, z: 5.4, value: 70, status: 'normal', aiMode: 'ai', desc: '办理退货清关/收货并入不良隔离仓。', pain: '退货账务挂账周期长，与原订单关联弱。', aiDesc: 'AI 独立完成：自动关联原出货单生成 RMA 追踪台账。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'f_fa', label: '失效分析 8D', sub: '根因定位与改善对策', dept: '品质部', shape: 'box', x: 0.0, z: 5.4, value: 56, status: 'blocked', aiMode: 'hybrid', desc: '组织工程与品质做失效分析并输出 8D 报告。', pain: '根因分析依赖资深工程师经验，同类问题反复发生。', aiDesc: '人机共做：AI 检索历史 FMEA 与客诉库推荐根因方向。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 'f_rework', label: '返工重测', sub: '拆解返修与全检复测', dept: '生产部', shape: 'box', x: 4.4, z: 5.4, value: 64, status: 'alert', aiMode: 'human', desc: '按返工工艺完成维修、复测与重新包装。', pain: '返工工时与物料损耗未单独核算，侵蚀订单毛利。', aiDesc: '必须人做：返修实操；AI 自动归集返工成本并计入质量损失。', toBeValue: 85, toBeStatus: 'normal' },
+            { id: 'f_debit', label: '索赔与扣款闭环', sub: '供应商追偿/财务调账', dept: '财务部', shape: 'box', x: 8.8, z: 5.4, value: 60, status: 'alert', aiMode: 'hybrid', desc: '对来料原因向供应商索赔，并完成客户补发或信用票据结算。', pain: '质量扣款证据链不全，供应商追偿率低。', aiDesc: '人机共做：AI 自动打包 IQC/8D/返工成本证据生成索赔单。', toBeValue: 89, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'f_order', to: 'f_review', layer: 'business' },
+            { from: 'f_review', to: 'f_bom', layer: 'data' },
+            { from: 'f_bom', to: 'f_mrp', layer: 'data' },
+            { from: 'f_mrp', to: 'f_po', layer: 'business' },
+            { from: 'f_po', to: 'f_iqc', layer: 'business' },
+            { from: 'f_iqc', to: 'f_kitting', layer: 'business' },
+            { from: 'f_kitting', to: 'f_mps', layer: 'data' },
+            { from: 'f_mps', to: 'f_prod', layer: 'business' },
+            { from: 'f_prod', to: 'f_oqc', layer: 'business' },
+            { from: 'f_oqc', to: 'f_ship', layer: 'business' },
+            { from: 'f_ship', to: 'f_ar', layer: 'finance' },
+            { from: 'f_order', to: 'f_ar', layer: 'finance', label: '合同应收基准' },
+            { from: 'f_po', to: 'f_ar', layer: 'finance', label: '应付成本映射' },
+
+            // Upper ECN
+            { from: 'f_bom', to: 'f_ecn_req', layer: 'exception' },
+            { from: 'f_ecn_req', to: 'f_ecn_eval', layer: 'exception' },
+            { from: 'f_ecn_eval', to: 'f_ecn_app', layer: 'exception' },
+            { from: 'f_ecn_app', to: 'f_ecn_cut', layer: 'exception' },
+            { from: 'f_ecn_cut', to: 'f_prod', layer: 'exception' },
+
+            // Lower RMA/Rework
+            { from: 'f_ship', to: 'f_claim', layer: 'exception' },
+            { from: 'f_claim', to: 'f_rma', layer: 'exception' },
+            { from: 'f_rma', to: 'f_fa', layer: 'exception' },
+            { from: 'f_fa', to: 'f_rework', layer: 'exception' },
+            { from: 'f_rework', to: 'f_debit', layer: 'finance' }
+          ],
+          flows: [
+            { id: 'fl_main', name: '主业务流：订单 → 生产 → 交付', layer: 'business', path: ['f_order', 'f_review', 'f_bom', 'f_mrp', 'f_po', 'f_iqc', 'f_kitting', 'f_mps', 'f_prod', 'f_oqc', 'f_ship', 'f_ar'] },
+            { id: 'fl_money', name: '资金流：合同 → 采购成本 → 回款核销', layer: 'finance', path: ['f_order', 'f_po', 'f_ship', 'f_ar', 'f_debit'] },
+            { id: 'fl_exc', name: '异常流：ECN 变更 & 客诉返工闭环', layer: 'exception', path: ['f_bom', 'f_ecn_req', 'f_ecn_eval', 'f_ecn_app', 'f_ecn_cut', 'f_prod', 'f_oqc', 'f_ship', 'f_claim', 'f_rma', 'f_fa', 'f_rework', 'f_debit'] }
+          ]
+        },
+
+        // ---------------- VIEW 3: 跨部门协同 (19 nodes, 8 swimlanes, 20 edges, 3 flows) ----------------
+        {
+          id: 'collab',
+          label: '③ 跨部门协同',
+          layout: 'swimlane',
+          desc: '8 条部门泳道清晰拆解客诉处理、ECN 变更与体系外审三大跨部门协同场景的卡点。',
+          lanes: ['客户与市场', '品质', '工程', '采购', '计划', '生产', '仓储报关', '财务'],
+          nodes: [
+            { id: 'c_mkt1', label: '客诉接收升级', sub: '24h 初复客户', dept: '客户与市场', lane: 0, col: 0, value: 74, status: 'normal', aiMode: 'hybrid', desc: '接收客户投诉并录入客诉编号，协调交期补货承诺。', pain: '缺乏实时处理进度，客服需反复电话追问品质与生产。', aiDesc: '人机共做：AI 自动同步 8D 节点进度并生成英文客户回复稿。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'c_mkt2', label: '客户变更确认', sub: 'ECN 报价/交期签回', dept: '客户与市场', lane: 0, col: 2, value: 66, status: 'alert', aiMode: 'human', desc: '就工程变更引发的呆滞费用与交期调整与客户达成书面一致。', pain: '呆滞料评估慢导致客户确认一拖再拖。', aiDesc: '必须人做：商务谈判；AI 自动生成费用明细清单。', toBeValue: 86, toBeStatus: 'normal' },
+
+            { id: 'c_qa1', label: '不良围堵与 8D', sub: '批次隔离/根因主导', dept: '品质', lane: 1, col: 0, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '主导不良品围堵、实验室复现及 8D 改善报告闭环。', pain: '跨部门数据收集占 60% 时间，改善验证常超期。', aiDesc: '人机共做：AI 自动关联批次生产/来料记录，缩短 8D 周期 50%。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'c_qa2', label: 'ECN 品质验证', sub: '可靠性/试产评估', dept: '品质', lane: 1, col: 2, value: 72, status: 'normal', aiMode: 'hybrid', desc: '评估工程变更对产品可靠性与安规认证的影响。', pain: '测试标准分散，历史同类变更经验难复用。', aiDesc: '人机共做：AI 自动推荐必测项目清单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'c_qa3', label: '外审体系迎检', sub: 'ISO/客户审厂统筹', dept: '品质', lane: 1, col: 4, value: 78, status: 'normal', aiMode: 'hybrid', desc: '统筹 ISO9001 与大客户审厂资料准备及不符合项关闭。', pain: '审厂前临时突击补齐各部门记录，耗时耗力。', aiDesc: '人机共做：AI 日常自动巡检缺失表单并提前 14 天预警。', toBeValue: 93, toBeStatus: 'normal' },
+
+            { id: 'c_eng1', label: '失效技术分析', sub: '设计/工艺根因定位', dept: '工程', lane: 2, col: 1, value: 64, status: 'alert', aiMode: 'hybrid', desc: '配合品质进行原理图、结构件或工艺参数根因剖析。', pain: '实验数据与客诉工单未打通，分析结论难沉淀。', aiDesc: '人机共做：AI 沉淀故障树知识库，辅助快速定位。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 'c_eng2', label: 'ECN 方案发布', sub: 'BOM/WI/治具更新', dept: '工程', lane: 2, col: 2, value: 55, status: 'blocked', aiMode: 'hybrid', desc: '编制新版本 BOM、工艺指导书并组织会签。', pain: '多版本并行时容易遗漏辅料或包装 BOM 更新。', aiDesc: '人机共做：AI 自动执行全层级 BOM 差异比对与检查。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'c_eng3', label: '工艺文件受控', sub: 'SOP/WI 审厂合规', dept: '工程', lane: 2, col: 4, value: 70, status: 'normal', aiMode: 'ai', desc: '确保产线现场 WI 版本与体系受控台账 100% 一致。', pain: '人工巡检耗时，偶发产线悬挂过期指导书。', aiDesc: 'AI 独立完成：版本到期自动提醒与二维码扫码核验。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'c_pur1', label: '供应商追责改善', sub: 'SCAR 与换料索赔', dept: '采购', lane: 3, col: 1, value: 60, status: 'alert', aiMode: 'hybrid', desc: '向责任供应商签发 SCAR 整改单并跟进补料与扣款。', pain: '供应商整改报告敷衍，复发率缺乏量化约束。', aiDesc: '人机共做：AI 评分供应商 SCAR 质量并联动下单份额。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'c_pur2', label: '变更物料采购', sub: '旧单取消/新料导入', dept: '采购', lane: 3, col: 3, value: 65, status: 'alert', aiMode: 'hybrid', desc: '冻结旧料在途 PO，导入新料供应商打样与下单。', pain: '在途 PO 冻结不及时造成额外呆滞料损失。', aiDesc: '人机共做：ECN 立项即自动冻结关联在途 PO 审批。', toBeValue: 88, toBeStatus: 'normal' },
+
+            { id: 'c_pmc1', label: '补产/返工排程', sub: '急单插单与交期重算', dept: '计划', lane: 4, col: 1, value: 52, status: 'blocked', aiMode: 'hybrid', desc: '安排客诉补货或返工工单，平衡正常订单交期。', pain: '返工插单导致常规订单连环延误，缺乏模拟工具。', aiDesc: '人机共做：AI 一键模拟插单影响并推荐最优排产窗口。', toBeValue: 85, toBeStatus: 'normal' },
+            { id: 'c_pmc2', label: '切版库存核算', sub: '旧料耗尽点测算', dept: '计划', lane: 4, col: 3, value: 58, status: 'alert', aiMode: 'ai', desc: '精确计算旧版物料可用至哪一工单批次，决定切版点。', pain: '手工核对多仓数据极易算错切版批次。', aiDesc: 'AI 独立完成：自动计算最优自然切换点与呆滞成本。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 'c_prod1', label: '产线围堵返工', sub: '在制品隔离与重测', dept: '生产', lane: 5, col: 1, value: 68, status: 'normal', aiMode: 'human', desc: '第一时间隔离产线在制品，按返工 WI 完成修复。', pain: '返工工时统计不全，影响班组绩效核算。', aiDesc: '必须人做：现场返修；AI 自动汇总返工良率与工时。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'c_prod2', label: '首件切版验证', sub: '新版试产与防错确认', dept: '生产', lane: 5, col: 3, value: 74, status: 'normal', aiMode: 'human', desc: '按新版 BOM/WI 开展首件装配并交品质确认。', pain: '首件记录纸质存档，后续追溯检索困难。', aiDesc: '必须人做：首件装配；AI 辅助视觉核对关键物料标签。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'c_prod3', label: '现场 6S 与记录', sub: '审厂现场合规维持', dept: '生产', lane: 5, col: 4, value: 76, status: 'normal', aiMode: 'human', desc: '保持设备点检表、温湿度及 6S 巡检记录完整规范。', pain: '巡检靠人工纸面打勾，偶有漏签。', aiDesc: '必须人做：现场执行；AI 定时提醒漏检项。', toBeValue: 90, toBeStatus: 'normal' },
+
+            { id: 'c_wh1', label: '不良品隔离发运', sub: 'RMA 退货/补货出运', dept: '仓储报关', lane: 6, col: 2, value: 70, status: 'normal', aiMode: 'ai', desc: '隔离不良批次库存，办理退换货报关与补发发运。', pain: '退货复进口单证要求严，手工准备易出错。', aiDesc: 'AI 独立完成：退运单证模板自动填充与合规校验。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'c_wh2', label: '呆滞料清理封存', sub: '旧料下架与防误发', dept: '仓储报关', lane: 6, col: 3, value: 64, status: 'alert', aiMode: 'ai', desc: 'ECN 切版后及时锁定旧料库位，防止误发至产线。', pain: '库位锁定延迟曾导致产线领错旧版料。', aiDesc: 'AI 独立完成：切版生效自动触发旧料扫码防错拦截。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 'c_fin1', label: '质量损失与扣款', sub: '客诉成本归集/索赔', dept: '财务', lane: 7, col: 2, value: 62, status: 'alert', aiMode: 'hybrid', desc: '归集返工、空运补货及客户扣款，执行供应商应付款抵扣。', pain: '隐性质量成本分散在各科目，管理层看不到真实损耗。', aiDesc: '人机共做：AI 自动生成月度质量损失全景报表（COQ）。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'c_fin2', label: '审厂合规台账', sub: '财务与内控证据链', dept: '财务', lane: 7, col: 4, value: 82, status: 'normal', aiMode: 'ai', desc: '提供采购/成本/存货内控审计所需完整电子证据。', pain: '凭证抽查调阅耗时较长。', aiDesc: 'AI 独立完成：按审计项自动一键打包关联单据。', toBeValue: 95, toBeStatus: 'normal' }
+          ],
+          edges: [
+            // Claim flow
+            { from: 'c_mkt1', to: 'c_qa1', layer: 'exception' },
+            { from: 'c_qa1', to: 'c_eng1', layer: 'exception' },
+            { from: 'c_qa1', to: 'c_pur1', layer: 'exception' },
+            { from: 'c_eng1', to: 'c_pmc1', layer: 'business' },
+            { from: 'c_pmc1', to: 'c_prod1', layer: 'business' },
+            { from: 'c_prod1', to: 'c_wh1', layer: 'business' },
+            { from: 'c_pur1', to: 'c_fin1', layer: 'finance' },
+            { from: 'c_wh1', to: 'c_fin1', layer: 'finance' },
+            // ECN flow
+            { from: 'c_mkt2', to: 'c_eng2', layer: 'data' },
+            { from: 'c_eng2', to: 'c_qa2', layer: 'data' },
+            { from: 'c_eng2', to: 'c_pmc2', layer: 'data' },
+            { from: 'c_pmc2', to: 'c_pur2', layer: 'business' },
+            { from: 'c_pmc2', to: 'c_wh2', layer: 'business' },
+            { from: 'c_pur2', to: 'c_prod2', layer: 'business' },
+            { from: 'c_wh2', to: 'c_prod2', layer: 'business' },
+            { from: 'c_qa2', to: 'c_prod2', layer: 'data' },
+            // Audit flow
+            { from: 'c_qa3', to: 'c_eng3', layer: 'data' },
+            { from: 'c_eng3', to: 'c_prod3', layer: 'data' },
+            { from: 'c_prod3', to: 'c_fin2', layer: 'data' },
+            { from: 'c_qa3', to: 'c_fin2', layer: 'data' }
+          ],
+          flows: [
+            { id: 'cl_claim', name: '协同链1：客诉围堵 → 8D → 补产 → 索赔', layer: 'exception', path: ['c_mkt1', 'c_qa1', 'c_eng1', 'c_pmc1', 'c_prod1', 'c_wh1', 'c_fin1'] },
+            { id: 'cl_ecn', name: '协同链2：ECN 变更 → 切版核算 → 物料防错', layer: 'data', path: ['c_mkt2', 'c_eng2', 'c_qa2', 'c_pmc2', 'c_pur2', 'c_wh2', 'c_prod2'] },
+            { id: 'cl_audit', name: '协同链3：体系外审 → 工艺受控 → 合规闭环', layer: 'business', path: ['c_qa3', 'c_eng3', 'c_prod3', 'c_fin2'] }
+          ]
+        },
+
+        // ---------------- VIEW 4: 品质工程 (13 nodes, 10 edges) ----------------
+        {
+          id: 'duty_qa',
+          label: '④ 品质工程',
+          layout: 'org_hierarchy',
+          desc: '深入拆解品质部（4 岗位）、工程部（5 岗位）及体系审核岗的岗位责权与 AI 赋能切入点。',
+          zones: [
+            { label: '品质部（4 核心岗）', x: -7.2, z: 2.0, w: 9.2, d: 8.6, color: '#e11d48' },
+            { label: '工程部（5 核心岗）', x: 4.4, z: 2.0, w: 10.6, d: 8.6, color: '#7c3aed' },
+            { label: '体系与审核', x: -7.2, z: -4.8, w: 6.2, d: 2.8, color: '#9333ea' }
+          ],
+          nodes: [
+            { id: 'q_mgr', label: '品质经理', sub: '品质战略/MRB 终审', dept: '品质部', shape: 'cylinder', x: -7.2, z: -0.8, value: 78, status: 'normal', aiMode: 'human', desc: '统筹全厂质量目标、重大特采审批及大客户质量高层沟通。', pain: '周/月品质例会 PPT 与数据分析耗费大量精力。', aiDesc: '必须人做：质量红线决策；AI 自动生成品质周报与帕累托图。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'q_iqc', label: 'IQC 来料检验', sub: '抽检/供应商来料把关', dept: '品质部', shape: 'box', x: -9.8, z: 2.2, value: 72, status: 'normal', aiMode: 'hybrid', desc: '执行来料尺寸、外观与电性能抽检，判定合格与否。', pain: '纸质检验单二次录入耗时且易错。', aiDesc: '人机共做：AI 语音/拍照自动结构化生成 IQC 检验记录。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'q_ipqc', label: 'IPQC 制程巡检', sub: '首件/巡检/异常停线', dept: '品质部', shape: 'box', x: -4.6, z: 2.2, value: 64, status: 'alert', aiMode: 'hybrid', desc: '负责产线首件确认、定时巡检及制程良率异常预警。', pain: '巡检异常通知工程与生产靠口头或微信，响应超时。', aiDesc: '人机共做：AI 实时监控工位不良率并自动升级超时异常。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'q_oqc', label: 'OQC 出货检验', sub: '成品抽检/安规/报告', dept: '品质部', shape: 'box', x: -9.8, z: 5.2, value: 76, status: 'normal', aiMode: 'hybrid', desc: '出货前按客户标准抽检并签发 COA/OQC 报告。', pain: '不同客户报告格式多达十余种，人工排版易错。', aiDesc: '人机共做：AI 一键按客户模板自动导出检验报告。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'q_qe', label: 'QE 客诉与改善', sub: '8D/FMEA/CPK 分析', dept: '品质部', shape: 'box', x: -4.6, z: 5.2, value: 56, status: 'blocked', aiMode: 'hybrid', desc: '主导客诉 8D 闭环、制程能力分析与持续改善项目。', pain: '历史案例未结构化，新工程师接手难复用经验。', aiDesc: '人机共做：AI 知识库检索历史 8D，辅助 10 分钟生成初稿。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 'q_sys', label: '体系审核专员', sub: 'ISO/ESG/审厂文控', dept: '体系与审核', shape: 'octa', x: -7.2, z: -4.8, value: 74, status: 'normal', aiMode: 'ai', desc: '维护体系程序文件、内审计划及客户审厂合规证据链。', pain: '跨部门催收审厂资料沟通成本极高。', aiDesc: 'AI 独立完成：审厂条款差距自动比对与资料齐套巡检。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'e_mgr', label: '工程经理', sub: '工艺路线/技术评审', dept: '工程部', shape: 'cylinder', x: 4.4, z: -0.8, value: 74, status: 'normal', aiMode: 'human', desc: '负责新产品导入（NPI）评审、重大工艺改进与自动化规划。', pain: 'NPI 转量产阶段遗留问题多，试产总结流于形式。', aiDesc: '必须人做：技术路线决策；AI 自动归集试产问题闭环率。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'e_pie', label: 'PIE 工艺工程师', sub: 'WI 制作/产线平衡', dept: '工程部', shape: 'box', x: 1.0, z: 2.2, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '编写作业指导书（WI）、测算标准工时（ST）与线平衡优化。', pain: '拍视频、截图标注、排 A4 作业指导书极耗时，变更难同步。', aiDesc: '人机共做：AI 从装机视频自动抽帧标注生成标准 A4 WI 与工时表。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'e_bom', label: 'BOM 与文控岗', sub: 'ECN/料号/图纸受控', dept: '工程部', shape: 'box', x: 4.4, z: 2.2, value: 54, status: 'blocked', aiMode: 'ai', desc: '维护 ERP BOM 架构、替代料关系及工程图纸版本发放。', pain: '手工录 BOM 易出错，ECN 变更遗漏关联料号。', aiDesc: 'AI 独立完成：BOM 自动查错、版本差异高亮与受控分发。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'e_te', label: 'TE 测试工程师', sub: '测试治具/程序开发', dept: '工程部', shape: 'box', x: 7.8, z: 2.2, value: 68, status: 'alert', aiMode: 'hybrid', desc: '设计功能测试治具、自动化测试脚本及测试日志采集。', pain: '测试日志散落各机台本地，无法实时汇总直通率。', aiDesc: '人机共做：AI 自动解析测试日志识别漂移趋势与误测。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'e_me', label: 'ME 设备治具岗', sub: '工装夹具/设备保养', dept: '工程部', shape: 'box', x: 2.2, z: 5.2, value: 70, status: 'normal', aiMode: 'human', desc: '负责非标夹具制作、产线设备预防性保养（PM）与抢修。', pain: '备件库存预警不足，关键设备故障停机时间长。', aiDesc: '必须人做：现场拆修；AI 预测易损件寿命并自动申购备件。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'e_npi', label: 'NPI 新产品导入', sub: '打样/试产/量产移交', dept: '工程部', shape: 'box', x: 6.6, z: 5.2, value: 62, status: 'alert', aiMode: 'hybrid', desc: '统筹 EVT/DVT/PVT 试产与量产移交评审。', pain: '试产问题清单跟踪靠 Excel，常带病转量产。', aiDesc: '人机共做：AI 自动追踪试产 Issue 闭环并生成转产准入评分。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'e_lab', label: '可靠性实验室', sub: '环境/老化/安规测试', dept: '工程部', shape: 'box', x: 4.4, z: -4.8, value: 76, status: 'normal', aiMode: 'hybrid', desc: '执行高低温、跌落、盐雾及安规认证前置测试。', pain: '实验排期不透明，业务与工程频繁催进度。', aiDesc: '人机共做：AI 自动排程实验设备并推送报告完成通知。', toBeValue: 91, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'q_sys', to: 'q_mgr', layer: 'data' },
+            { from: 'q_mgr', to: 'q_iqc', layer: 'business' },
+            { from: 'q_mgr', to: 'q_ipqc', layer: 'business' },
+            { from: 'q_mgr', to: 'q_oqc', layer: 'business' },
+            { from: 'q_mgr', to: 'q_qe', layer: 'business' },
+            { from: 'e_lab', to: 'e_mgr', layer: 'data' },
+            { from: 'e_mgr', to: 'e_pie', layer: 'business' },
+            { from: 'e_mgr', to: 'e_bom', layer: 'data' },
+            { from: 'e_mgr', to: 'e_te', layer: 'business' },
+            { from: 'e_mgr', to: 'e_me', layer: 'business' },
+            { from: 'e_mgr', to: 'e_npi', layer: 'business' },
+            { from: 'q_qe', to: 'e_pie', layer: 'exception', label: '改善反馈工艺' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 5: 产销供应 (14 nodes, 13 edges) ----------------
+        {
+          id: 'duty_sc',
+          label: '⑤ 产销供应',
+          layout: 'org_hierarchy',
+          desc: '覆盖市场客服、计划物控、采购、生产与仓储报关 5 大产销供应链核心岗位运转关系。',
+          zones: [
+            { label: '市场客服部', x: -10.0, z: 0.5, w: 5.4, d: 7.4, color: '#0284c7' },
+            { label: '计划物控 & 采购', x: -2.0, z: 0.5, w: 9.0, d: 7.4, color: '#ea580c' },
+            { label: '生产部', x: 5.8, z: 0.5, w: 5.4, d: 7.4, color: '#059669' },
+            { label: '仓储报关部', x: 11.8, z: 0.5, w: 5.4, d: 7.4, color: '#0891b2' }
+          ],
+          nodes: [
+            { id: 's_mkt_lead', label: '市场客服主管', sub: '大客户/报价/合同', dept: '市场客服部', shape: 'cylinder', x: -10.0, z: -1.6, value: 76, status: 'normal', aiMode: 'human', desc: '负责重点客户维护、年度框架谈判与毛利把关。', pain: '急单交期评估依赖反复拉群沟通。', aiDesc: '必须人做：客户关系；AI 秒级查询产线负荷与相似订单毛利。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 's_cs', label: '订单跟单员', sub: '录单/交期反馈/对账', dept: '市场客服部', shape: 'box', x: -10.0, z: 2.2, value: 64, status: 'alert', aiMode: 'ai', desc: '处理日常订单录入、出货排期同步与客户进度回复。', pain: '80% 时间耗在跨部门查进度与手工更新表格。', aiDesc: 'AI 独立完成：自动汇总工单进度并生成客户周报。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 's_pmc_mgr', label: 'PMC 主管', sub: '主生产计划/产销协同', dept: '计划物控部', shape: 'cylinder', x: -3.6, z: -1.6, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '主导 S&OP 产销平衡会，审批重大插单与外协方案。', pain: '销售预测与实际订单偏差大，产能与物料频繁错配。', aiDesc: '人机共做：AI 滚动预测负荷缺口并给出外协建议。', toBeValue: 87, toBeStatus: 'normal' },
+            { id: 's_mc', label: 'MC 物控专员', sub: '齐套跟催/呆滞管控', dept: '计划物控部', shape: 'box', x: -3.6, z: 2.2, value: 52, status: 'blocked', aiMode: 'ai', desc: '追踪每张工单欠料明细，控制安全库存与呆滞水位。', pain: '每天手工拉 ERP 齐套表耗时 3 小时。', aiDesc: 'AI 独立完成：每小时自动刷新齐套看板并精准推送缺料负责人。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 's_pur_mgr', label: '采购开发与执行', sub: '比价/下单/交期管理', dept: '采购部', shape: 'box', x: 0.4, z: -1.6, value: 66, status: 'alert', aiMode: 'hybrid', desc: '负责供应商核价、采购下单及异常交期协调。', pain: '价格波动与供应商准交率缺乏自动化对标。', aiDesc: '人机共做：AI 自动比对历史成交价与供应商准交评分。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 's_pur_sqe', label: '采购跟单员', sub: '送货排程/对账单核对', dept: '采购部', shape: 'box', x: 0.4, z: 2.2, value: 68, status: 'normal', aiMode: 'ai', desc: '跟进供应商送货预约、异常退换料及月底对账。', pain: '微信群催料碎片化，易遗漏临期物料。', aiDesc: 'AI 独立完成：自动向供应商发送 T-3 天交货确认提醒。', toBeValue: 92, toBeStatus: 'normal' },
+
+            { id: 's_prod_mgr', label: '生产车间主任', sub: '日达成/效率/现场管理', dept: '生产部', shape: 'cylinder', x: 5.8, z: -1.6, value: 72, status: 'normal', aiMode: 'human', desc: '统筹各车间日计划达成率、人员调配与安全生产。', pain: '异常停机与返工工时难以实时量化。', aiDesc: '必须人做：现场指挥；AI 提供产线实时直通率与异常告警。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 's_line', label: '拉长与产线班组', sub: '装配/测试/包装执行', dept: '生产部', shape: 'box', x: 5.8, z: 2.2, value: 74, status: 'normal', aiMode: 'human', desc: '负责产线排拉、新员工辅导、首件确认与日产量上报。', pain: '换线频繁导致前 30 分钟效率偏低。', aiDesc: '必须人做：实操带教；AI 自动推送换线准备清单。', toBeValue: 87, toBeStatus: 'normal' },
+
+            { id: 's_wh_mat', label: '原料仓管', sub: '收料/上架/按单发料', dept: '仓储报关部', shape: 'box', x: 11.8, z: -1.6, value: 66, status: 'alert', aiMode: 'hybrid', desc: '管理来料入库、先进先出（FIFO）及工单发料。', pain: '散料退仓与补料账务易延迟导致账实不符。', aiDesc: '人机共做：扫码入出库 + AI 每日自动抽盘高风险料号。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 's_wh_fg', label: '成品仓与报关员', sub: '成品入库/装箱/报关', dept: '仓储报关部', shape: 'box', x: 11.8, z: 2.2, value: 75, status: 'normal', aiMode: 'ai', desc: '负责成品出货备货、集装箱监装及报关单证申报。', pain: '单证人工核对工作量大。', aiDesc: 'AI 独立完成：自动核验报关要素与箱单一致性。', toBeValue: 94, toBeStatus: 'normal' },
+
+            // Cross-role coordination hubs (4 more nodes to reach 14)
+            { id: 's_sop', label: '周度产销会 S&OP', sub: '需求与产能对齐机制', dept: '计划物控部', shape: 'octa', x: -2.0, z: -5.2, value: 60, status: 'alert', aiMode: 'hybrid', desc: '市场、计划、采购、生产每周对齐未来 4 周滚动交付计划。', pain: '会前准备数据耗时 1 天，会议常沦为互相推诿。', aiDesc: '人机共做：AI 自动生成红绿灯产销缺口议题清单。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 's_subcon', label: '外协加工协同', sub: '委外发料/回货核销', dept: '采购部', shape: 'box', x: 2.8, z: -5.2, value: 58, status: 'alert', aiMode: 'hybrid', desc: '产能波峰时协调外协厂承接部分半成品加工。', pain: '委外库存账目不清，损耗率难精准核销。', aiDesc: '人机共做：AI 自动按 BOM 标准损耗比对委外回货差异。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 's_kpi', label: '交付准时率看板', sub: 'OTD/齐套率/OEE 监控', dept: '生产部', shape: 'octa', x: 8.6, z: -5.2, value: 62, status: 'alert', aiMode: 'ai', desc: '实时汇总全厂订单准交率、物料齐套率与产线效率。', pain: '目前仅靠月底手工拼表，无法用于日度纠偏。', aiDesc: 'AI 独立完成：实时数据驾驶舱与延误风险提前 48h 预警。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 's_customs', label: '关务合规复核', sub: 'HS 编码/原产地证', dept: '仓储报关部', shape: 'box', x: 11.8, z: -5.2, value: 80, status: 'normal', aiMode: 'ai', desc: '确保进出口商品归类、原产地证及退税单证合规。', pain: '新品 HS 编码归类需人工反复查阅税则。', aiDesc: 'AI 独立完成：智能推荐 HS 归类与单证异常拦截。', toBeValue: 94, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 's_mkt_lead', to: 's_cs', layer: 'business' },
+            { from: 's_mkt_lead', to: 's_sop', layer: 'data' },
+            { from: 's_cs', to: 's_pmc_mgr', layer: 'business' },
+            { from: 's_sop', to: 's_pmc_mgr', layer: 'data' },
+            { from: 's_pmc_mgr', to: 's_mc', layer: 'business' },
+            { from: 's_mc', to: 's_pur_mgr', layer: 'business' },
+            { from: 's_pur_mgr', to: 's_pur_sqe', layer: 'business' },
+            { from: 's_pur_mgr', to: 's_subcon', layer: 'business' },
+            { from: 's_pmc_mgr', to: 's_prod_mgr', layer: 'business' },
+            { from: 's_prod_mgr', to: 's_line', layer: 'business' },
+            { from: 's_line', to: 's_wh_fg', layer: 'business' },
+            { from: 's_wh_mat', to: 's_line', layer: 'business' },
+            { from: 's_wh_fg', to: 's_customs', layer: 'data' }
+          ],
+          flows: []
+        },
+
+        // ---------------- VIEW 6: 资金人事 (10 nodes, radial around 月度经营盘, 9 edges, 2 flows) ----------------
+        {
+          id: 'capital',
+          label: '⑥ 资金人事',
+          layout: 'radial',
+          desc: '以「月度经营盘」为中枢的放射状经营闭环，同步洞察现金流（应收/应付/库存）与人效薪酬。',
+          nodes: [
+            { id: 'k_center', label: '月度经营盘', sub: '利润/现金流/人效中枢', dept: '治理决策', shape: 'octa', isCenter: true, value: 74, status: 'alert', aiMode: 'hybrid', desc: '每月 10 日前汇总结算损益表、现金流预测与各中心人效达成。', pain: '财务、生产与人事三套口径难对齐，经营会常花半天核数。', aiDesc: '人机共做：AI 自动拉通三源数据生成一页纸经营诊断报告。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'k_ar', label: '应收账款回笼', sub: '信用额度/逾期催收', dept: '财务部', shape: 'cylinder', value: 68, status: 'alert', aiMode: 'hybrid', desc: '监控客户账期、信用额度占用及逾期账款回款。', pain: '大客户账期拉长，资金周转压力大。', aiDesc: '人机共做：AI 滚动预测未来 30 天现金回笼曲线。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'k_ap', label: '应付账款排期', sub: '供应商对账与付款', dept: '财务部', shape: 'box', value: 76, status: 'normal', aiMode: 'ai', desc: '核对采购入库与发票，统筹月度供应商付款排期。', pain: '三单匹配手工核对工作量繁重。', aiDesc: 'AI 独立完成：自动完成 90% 应付三单匹配与异常标红。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'k_inv', label: '存货资金占用', sub: '原材料/WIP/呆滞水位', dept: '计划物控部', shape: 'box', value: 54, status: 'blocked', aiMode: 'ai', desc: '追踪库龄超 90 天呆滞料及产线在制品资金占用。', pain: '呆滞库存高企吞噬现金流，缺乏自动消化机制。', aiDesc: 'AI 独立完成：库龄红黄灯预警与替代料优先消化推荐。', toBeValue: 86, toBeStatus: 'normal' },
+            { id: 'k_cost', label: '订单成本核算', sub: '料工费与真实毛利', dept: '财务部', shape: 'box', value: 60, status: 'alert', aiMode: 'hybrid', desc: '按单归集 BOM 成本、工时、返工损耗与海运费用。', pain: '返工与加急空运费未精准分摊至具体订单。', aiDesc: '人机共做：AI 自动穿透单笔订单真实净利润并预警亏损单。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'k_tax', label: '出口退税与合规', sub: '单证备案/税务筹划', dept: '财务部', shape: 'box', value: 82, status: 'normal', aiMode: 'ai', desc: '按月办理出口退税申报、外汇核销与关务合规留档。', pain: '报关单与发票信息偶有偏差导致退税延后。', aiDesc: 'AI 独立完成：自动校验退税单证一致性，缩短退税周期。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'k_hc', label: '产线人力编制', sub: '旺季招工/灵活用工', dept: '人事行政', shape: 'box', value: 66, status: 'alert', aiMode: 'hybrid', desc: '结合订单负荷动态规划普工、技工招聘与外包人力。', pain: '旺季临时招工难、淡季人员闲置。', aiDesc: '人机共做：AI 结合 60 天订单预测提前输出人力缺口计划。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'k_pay', label: '考勤与计件薪酬', sub: '加班工时/绩效核算', dept: '人事行政', shape: 'box', value: 78, status: 'normal', aiMode: 'ai', desc: '核算产线计时/计件工资、加班费及职能绩效奖金。', pain: '手工核对产线产量单与考勤卡耗时长。', aiDesc: 'AI 独立完成：自动对接报工与考勤数据，一键算薪核验。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'k_eff', label: '人均产值与人效', sub: 'UPPH/加班率分析', dept: '生产部', shape: 'box', value: 64, status: 'alert', aiMode: 'hybrid', desc: '衡量各车间人均小时产出（UPPH）与无效工时占比。', pain: '等待缺料与返工工时混在总工时内，掩盖真实效率。', aiDesc: '人机共做：AI 自动拆解有效工时与异常损耗工时。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'k_train', label: '技能矩阵与培训', sub: '多能工培养/上岗认证', dept: '人事行政', shape: 'box', value: 70, status: 'normal', aiMode: 'hybrid', desc: '建立关键工位多能工技能矩阵，降低人员流失风险。', pain: '核心测试/质检岗位人员替代率低。', aiDesc: '人机共做：AI 基于 WI 自动生成岗位闯关测验与技能雷达图。', toBeValue: 90, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'k_ar', to: 'k_center', layer: 'finance' },
+            { from: 'k_center', to: 'k_ap', layer: 'finance' },
+            { from: 'k_inv', to: 'k_center', layer: 'finance' },
+            { from: 'k_cost', to: 'k_center', layer: 'finance' },
+            { from: 'k_tax', to: 'k_center', layer: 'finance' },
+            { from: 'k_hc', to: 'k_center', layer: 'business' },
+            { from: 'k_pay', to: 'k_center', layer: 'finance' },
+            { from: 'k_eff', to: 'k_center', layer: 'data' },
+            { from: 'k_train', to: 'k_center', layer: 'data' }
+          ],
+          flows: [
+            { id: 'ca_money', name: '资金闭环：应收回笼 → 经营盘 → 存货/成本/应付', layer: 'finance', path: ['k_ar', 'k_center', 'k_cost', 'k_inv', 'k_ap', 'k_tax'] },
+            { id: 'ca_people', name: '人效闭环：人力编制 → 技能培训 → 人效 → 薪酬经营盘', layer: 'business', path: ['k_hc', 'k_train', 'k_eff', 'k_pay', 'k_center'] }
+          ]
+        },
+
+        // ---------------- VIEW 7: 人机分工 (15 nodes in 3 columns, 7 edges, 3 flows) ----------------
+        {
+          id: 'aiduty',
+          label: '⑦ 人机分工',
+          layout: 'ai_columns',
+          desc: 'FDE 智能化落地蓝图：按「AI 可独立完成 / 人机共做 / 必须人做」三大阵地明确转型优先级。',
+          zones: [
+            { label: 'AI 可独立完成（自动化提效）', x: -10.5, z: 0, w: 7.4, d: 14.5, color: '#0d9488' },
+            { label: '人机共做（AI 辅助决策）', x: 0.0, z: 0, w: 7.4, d: 14.5, color: '#2563eb' },
+            { label: '必须人做（治理与现场担当）', x: 10.5, z: 0, w: 7.4, d: 14.5, color: '#b45309' }
+          ],
+          nodes: [
+            // Col 1: AI 可独立完成 (5 nodes)
+            { id: 'a_ai1', label: '报关与单证自动核验', sub: '箱单/发票/HS 校验', dept: 'AI 可独立完成', col: 0, row: 0, value: 78, status: 'normal', aiMode: 'ai', desc: '自动抽取 ERP 发货数据生成报关单证并交叉校验错误。', pain: '传统人工制单旺季易出错。', aiDesc: '一期优先上线：预计节省单证人工工时 75%。', toBeValue: 96, toBeStatus: 'normal' },
+            { id: 'a_ai2', label: 'MRP 齐套与缺料巡检', sub: '小时级滚动预警', dept: 'AI 可独立完成', col: 0, row: 1, value: 62, status: 'alert', aiMode: 'ai', desc: '自动比对工单需求与在途库存，精准推送欠料清单。', pain: '人工拉表滞后导致产线临期停线。', aiDesc: '一期核心抓手：将物控查料从 3 小时压缩至实时推送。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'a_ai3', label: 'BOM 差异与版本检查', sub: 'ECN 全层级穿透', dept: 'AI 可独立完成', col: 0, row: 2, value: 60, status: 'alert', aiMode: 'ai', desc: '自动比对新旧 BOM 料号、用量及替代料冲突。', pain: '人工肉眼核对极易遗漏次级物料。', aiDesc: '一期落地：实现 ECN 变更 0 漏项。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'a_ai4', label: '三单匹配与对账核销', sub: '入库/发票/PO 自动勾稽', dept: 'AI 可独立完成', col: 0, row: 3, value: 74, status: 'normal', aiMode: 'ai', desc: '自动核对供应商对账单与财务应付凭证，仅推送差异项。', pain: '月底财务加班核对海量单据。', aiDesc: '一期上线：自动化覆盖 85% 以上常规对账。', toBeValue: 95, toBeStatus: 'normal' },
+            { id: 'a_ai5', label: '考勤计件与周报汇总', sub: '报工归集/经营快报', dept: 'AI 可独立完成', col: 0, row: 4, value: 80, status: 'normal', aiMode: 'ai', desc: '自动汇总产线考勤、计件产量及跨部门周度交付进展。', pain: '文员耗费大量时间做表催数。', aiDesc: '快速见效项：释放统计人力转向异常处理。', toBeValue: 96, toBeStatus: 'normal' },
+
+            // Col 2: 人机共做 (5 nodes)
+            { id: 'a_hy1', label: '智能排产与插单模拟', sub: 'AI 算方案 + PMC 拍板', dept: '人机共做', col: 1, row: 0, value: 54, status: 'blocked', aiMode: 'hybrid', desc: 'AI 秒级测算插单对交期与换线成本影响，PMC 确认发布。', pain: '当前全凭经验硬排，计划频繁推翻。', aiDesc: '二期攻坚：排产变动率降低 50%，准交率提升至 95%。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'a_hy2', label: '8D 客诉根因与报告', sub: 'AI 查库起草 + QE 闭环', dept: '人机共做', col: 1, row: 1, value: 58, status: 'blocked', aiMode: 'hybrid', desc: 'AI 关联历史不良与批次参数生成 8D 初稿，QE 现场验证。', pain: '8D 响应慢，同类问题反复发生。', aiDesc: '一期共建：将 8D 平均闭环周期从 12 天缩短至 5 天。', toBeValue: 89, toBeStatus: 'normal' },
+            { id: 'a_hy3', label: 'PIE 工艺 WI 智能编制', sub: '视频抽帧标注 + 工程师审定', dept: '人机共做', col: 1, row: 2, value: 60, status: 'alert', aiMode: 'hybrid', desc: 'AI 从装机视频提取关键步序与标注图，PIE 核准工时发布。', pain: '手工制作一份标准 WI 耗时 1-2 天。', aiDesc: '一期亮点：WI 制作效率提升 4 倍，版本受控直达产线。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'a_hy4', label: '历史相似 BOM 智能报价', sub: 'AI 核算底价 + 业务定策略', dept: '人机共做', col: 1, row: 3, value: 66, status: 'alert', aiMode: 'hybrid', desc: 'AI 自动匹配历史相似机型成本并叠加最新物料行情。', pain: '报价周期长，偶发低毛利接单。', aiDesc: '二期推进：报价响应从 3 天缩短至 2 小时。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'a_hy5', label: '供应商绩效与追偿评估', sub: 'AI 评分取证 + 采购谈判', dept: '人机共做', col: 1, row: 4, value: 64, status: 'alert', aiMode: 'hybrid', desc: 'AI 综合准交率、IQC 良率与客诉成本动态评分。', pain: '供应商考核偏主观，质量索赔证据不全。', aiDesc: '二期推进：数据驱动供应商淘汰与份额分配。', toBeValue: 89, toBeStatus: 'normal' },
+
+            // Col 3: 必须人做 (5 nodes)
+            { id: 'a_hu1', label: '重大战略与资本决策', sub: '董事会/总经理终审', dept: '必须人做', col: 2, row: 0, value: 86, status: 'normal', aiMode: 'human', desc: '产线扩建、大客户战略合作及组织架构调整拍板。', pain: '需高质量、无延迟的经营数据支撑。', aiDesc: '人类核心主导：AI 仅作为高可信数据幕僚。', toBeValue: 94, toBeStatus: 'normal' },
+            { id: 'a_hu2', label: '大客户商务与危机公关', sub: '价格/账期/重大客诉', dept: '必须人做', col: 2, row: 1, value: 80, status: 'normal', aiMode: 'human', desc: '面对面商务谈判、重大质量危机安抚与长期信任建立。', pain: '内部信息不透明导致对外承诺被动。', aiDesc: '人类核心主导：AI 提供实时订单/品质底牌。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'a_hu3', label: '重大特采 MRB 与红线', sub: '质量放行责任担当', dept: '必须人做', col: 2, row: 2, value: 82, status: 'normal', aiMode: 'human', desc: '涉及安全、合规与批量风险的特采放行必须由人签责。', pain: '特采历史记录分散，缺乏风险复盘。', aiDesc: '人类核心主导：责任不可外包给 AI。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'a_hu4', label: '产线现场管控与带教', sub: '装配/治具调试/6S', dept: '必须人做', col: 2, row: 3, value: 76, status: 'normal', aiMode: 'human', desc: '一线员工激励、设备抢修与现场异常处理。', pain: '事务性报表占用班组长现场巡线时间。', aiDesc: '人类核心主导：用 AI 减负，让管理者回归现场。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'a_hu5', label: '组织文化与核心激励', sub: '人才培养/绩效面谈', dept: '必须人做', col: 2, row: 4, value: 78, status: 'normal', aiMode: 'human', desc: '骨干梯队建设、跨部门协同氛围与人性化激励。', pain: '绩效考核缺乏客观过程数据支撑。', aiDesc: '人类核心主导：AI 提供客观贡献度参考。', toBeValue: 90, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'a_ai2', to: 'a_hy1', layer: 'data', label: '齐套数据喂入排产' },
+            { from: 'a_ai3', to: 'a_hy3', layer: 'data', label: 'BOM 同步工艺 WI' },
+            { from: 'a_ai4', to: 'a_hy4', layer: 'finance', label: '真实成本反哺报价' },
+            { from: 'a_ai5', to: 'a_hu1', layer: 'data', label: '经营快报支撑决策' },
+            { from: 'a_hy1', to: 'a_hu4', layer: 'business', label: '计划下达产线执行' },
+            { from: 'a_hy2', to: 'a_hu3', layer: 'exception', label: '质量风险呈报终审' },
+            { from: 'a_hy4', to: 'a_hu2', layer: 'business', label: '底价支撑商务谈判' }
+          ],
+          flows: [
+            { id: 'ai_chain', name: '人机链路1：AI 齐套巡检 → 智能排产 → 现场执行', layer: 'business', path: ['a_ai2', 'a_hy1', 'a_hu4'] },
+            { id: 'ai_bom', name: '人机链路2：AI 查 BOM → 智能 WI → 8D 闭环 → MRB 终审', layer: 'data', path: ['a_ai3', 'a_hy3', 'a_hy2', 'a_hu3'] },
+            { id: 'ai_hr', name: '人机链路3：AI 对账快报 → 智能报价 → 高层与商务决策', layer: 'finance', path: ['a_ai4', 'a_hy4', 'a_hu2', 'a_ai5', 'a_hu1'] }
+          ]
+        },
+
+        // ---------------- VIEW 8: 岗位AI诊断 (部门→岗位→输入/决策/输出 全景图) ----------------
+        {
+          id: 'role_diag',
+          label: '⑧ 岗位AI诊断',
+          layout: 'org_hierarchy',
+          desc: 'FDE 岗位优先诊断全景：按五大部门阵列展示 13 个核心岗位，点击任意岗位查看「输入材料 → 关键判断 → 输出交付物 → 下游去向」与 AI 切入点。',
+          zones: [
+            { label: '工程技术类（3 岗位）', x: -12.0, z: -4.2, w: 11.4, d: 5.2, color: '#7c3aed' },
+            { label: '品质与体系类（3 岗位）', x: 1.5, z: -4.2, w: 11.4, d: 5.2, color: '#e11d48' },
+            { label: '计划与供应链类（4 岗位）', x: -8.5, z: 3.4, w: 15.2, d: 5.4, color: '#ea580c' },
+            { label: '商务、财务与治理类（3 岗位）', x: 7.5, z: 3.4, w: 11.8, d: 5.4, color: '#0284c7' }
+          ],
+          nodes: [
+            { id: 'rd_pie', label: 'PIE 工艺工程师', sub: 'WI编制/ECN穿透', dept: '工程部', roleRef: 'role_pie', shape: 'box', x: -15.4, z: -4.4, value: 58, status: 'blocked', aiMode: 'hybrid', desc: '负责工艺路线、作业指导书（WI）、产线工时平衡及 ECN 工程变更。', pain: '手工截图标注 WI 耗时 1-2 天，ECN 变更常漏算关联料号。', aiDesc: '★ Demo候选：视频抽帧自动生成 A4 WI + 多层级 BOM 差异穿透。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'rd_bom', label: 'BOM 文控岗', sub: '料号合规/文件受控', dept: '工程部', roleRef: 'role_bom', shape: 'box', x: -11.8, z: -4.4, value: 54, status: 'blocked', aiMode: 'ai', desc: '维护 ERP BOM 架构与产线受控文件版本台账。', pain: '手工录 BOM 易出错，现场偶发使用过期 WI。', aiDesc: '★ Demo候选：BOM 规则自动查错 + 受控版本到期预警。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'rd_te', label: 'TE / NPI 工程师', sub: '测试日志/试产转量产', dept: '工程部', roleRef: 'role_te', shape: 'box', x: -8.2, z: -4.4, value: 66, status: 'alert', aiMode: 'hybrid', desc: '负责测试治具、机台日志分析及 EVT/DVT/PVT 试产移交。', pain: '测试日志散落机台，试产问题带病转量产。', aiDesc: '〔H〕待核实：自动解析测试日志识别良率漂移与试产闭环率。', toBeValue: 89, toBeStatus: 'normal' },
+
+            { id: 'rd_qe', label: '质量工程师 QE', sub: '客诉围堵/8D改善', dept: '品质部', roleRef: 'role_qe', shape: 'box', x: -2.0, z: -4.4, value: 56, status: 'blocked', aiMode: 'hybrid', desc: '主导客诉不良围堵、失效分析与 8D 纠正预防闭环。', pain: '跨部门拉数占 60% 时间，历史案例难复用。', aiDesc: '★ Demo候选：异常结构化抽取 + 历史库匹配自动生成 8D 初稿。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'rd_qc', label: 'IQC/IPQC/OQC', sub: '检验记录/出货报告', dept: '品质部', roleRef: 'role_iqc_oqc', shape: 'box', x: 1.6, z: -4.4, value: 72, status: 'normal', aiMode: 'hybrid', desc: '执行来料、制程与出货抽检，出具客户定制格式 OQC 报告。', pain: '纸质单据二次录入耗时，多套客户报告模板排版易错。', aiDesc: '✓ 已核实：检验记录自动结构化 + 一键导出客户定制 OQC 报告。', toBeValue: 92, toBeStatus: 'normal' },
+            { id: 'rd_sys', label: '质量体系审核员', sub: 'ISO/AS9100审厂', dept: '体系与审核', roleRef: 'role_sys', shape: 'octa', x: 5.2, z: -4.4, value: 74, status: 'normal', aiMode: 'ai', desc: '统筹体系条款自查与大客户审厂迎检证据链准备。', pain: '审厂前临时跨部门催收补齐记录。', aiDesc: '〔H〕待核实：审核条款 ↔ 文件证据自动映射比对。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'rd_pmc', label: 'PMC 主计划员', sub: '急单评估/动态排产', dept: '计划物控部', roleRef: 'role_pmc', shape: 'cylinder', x: -13.8, z: 3.2, value: 56, status: 'blocked', aiMode: 'hybrid', desc: '主导 S&OP 产销协同、急单接单可行性评估与产线排程。', pain: '插单频繁且缺乏模拟工具，计划日均变动超 3 次。', aiDesc: '★ Demo候选：订单+齐套+产能联动输出带前置条件的接单建议。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'rd_mc', label: 'MC 物控专员', sub: '齐套跟催/呆滞核算', dept: '计划物控部', roleRef: 'role_mc', shape: 'box', x: -10.2, z: 3.2, value: 52, status: 'blocked', aiMode: 'ai', desc: '计算工单齐套率、跟催关键短缺料及管控呆滞库存水位。', pain: '每日手工拉齐套表耗时 3 小时，缺料预警滞后。', aiDesc: '★ Demo候选：小时级滚动齐套运算与呆滞料替代推荐。', toBeValue: 91, toBeStatus: 'normal' },
+            { id: 'rd_pur', label: '采购员/跟单', sub: '结构化比价/交期跟催', dept: '采购部', roleRef: 'role_pur', shape: 'box', x: -6.6, z: 3.2, value: 66, status: 'alert', aiMode: 'hybrid', desc: '负责多供应商询比价、PO 下达与交期异常追踪。', pain: '异构报价单手工比价慢，微信群催料易漏单。', aiDesc: '✓ 已核实：异构报价单自动解析比价 + T-3 天自动催交。', toBeValue: 88, toBeStatus: 'normal' },
+            { id: 'rd_wh', label: '仓管与报关单证', sub: '三单核验/账实巡检', dept: '仓储报关部', roleRef: 'role_wh', shape: 'box', x: -3.0, z: 3.2, value: 68, status: 'alert', aiMode: 'ai', desc: '负责原料发料、成品出运及进出口报关单证制作核验。', pain: '旺季报关单证易出错，退换料账实延迟。', aiDesc: '★ Demo候选：箱单/发票/提单自动交叉核验与账实日巡检。', toBeValue: 94, toBeStatus: 'normal' },
+
+            { id: 'rd_mkt', label: '销售与报价员', sub: 'RFQ解读/相似BOM报价', dept: '市场客服部', roleRef: 'role_mkt', shape: 'cylinder', x: 3.6, z: 3.2, value: 66, status: 'alert', aiMode: 'hybrid', desc: '承接客户 RFQ 询价包解读、快速成本底价测算与订单跟进。', pain: '非标条款易漏审，历史报价分散导致响应慢。', aiDesc: '★ Demo候选：RFQ 条款抽取 + 历史相似 BOM 秒级报价初稿。', toBeValue: 90, toBeStatus: 'normal' },
+            { id: 'rd_fin', label: '财务核算会计', sub: '三单匹配/订单毛利', dept: '财务部', roleRef: 'role_fin', shape: 'box', x: 7.4, z: 3.2, value: 70, status: 'alert', aiMode: 'hybrid', desc: '执行应付三单对账、应收预警与单笔订单真实毛利核算。', pain: '返工/空运损耗未分摊，月底对账加班严重。', aiDesc: '✓ 已核实：85% 三单自动匹配 + 订单真实净利润穿透看板。', toBeValue: 93, toBeStatus: 'normal' },
+            { id: 'rd_gm', label: '管理层与人事', sub: '经营盘汇总/计件算薪', dept: '治理决策', roleRef: 'role_hr_gm', shape: 'octa', x: 11.2, z: 3.2, value: 78, status: 'normal', aiMode: 'human', desc: '统筹月度经营盘决策、跨中心仲裁及产线计件薪酬审核。', pain: '三源数据口径难对齐，经营会耗费半天核数。', aiDesc: '〔H〕待核实：跨岗位经营快报自动汇总 + 计件薪资初算。', toBeValue: 93, toBeStatus: 'normal' }
+          ],
+          edges: [
+            { from: 'rd_mkt', to: 'rd_pmc', layer: 'business', label: 'RFQ/订单→评审' },
+            { from: 'rd_mkt', to: 'rd_pie', layer: 'data', label: '图纸→DFM评估' },
+            { from: 'rd_pie', to: 'rd_bom', layer: 'data', label: '工艺→BOM冻结' },
+            { from: 'rd_bom', to: 'rd_mc', layer: 'data', label: 'BOM→齐套算料' },
+            { from: 'rd_pmc', to: 'rd_mc', layer: 'business', label: '排产→物料需求' },
+            { from: 'rd_mc', to: 'rd_pur', layer: 'business', label: '缺料→采购比价' },
+            { from: 'rd_pur', to: 'rd_qc', layer: 'business', label: '来料→IQC检验' },
+            { from: 'rd_qc', to: 'rd_wh', layer: 'business', label: '合格→入库报关' },
+            { from: 'rd_qe', to: 'rd_pie', layer: 'exception', label: '8D根因→改工艺' },
+            { from: 'rd_wh', to: 'rd_fin', layer: 'finance', label: '单证→对账退税' },
+            { from: 'rd_fin', to: 'rd_gm', layer: 'finance', label: '毛利→经营盘' },
+            { from: 'rd_sys', to: 'rd_gm', layer: 'data', label: '合规→体系评审' }
+          ],
+          flows: [
+            { id: 'rd_fl_otc', name: '岗位AI主链：报价员 → PMC → PIE/BOM → 物控 → 采购 → 报关 → 财务', layer: 'business', path: ['rd_mkt', 'rd_pie', 'rd_bom', 'rd_pmc', 'rd_mc', 'rd_pur', 'rd_qc', 'rd_wh', 'rd_fin', 'rd_gm'] },
+            { id: 'rd_fl_qa', name: '品质改善链：QE 8D初稿 → PIE 工艺更新 → BOM 校验 → 体系留档', layer: 'exception', path: ['rd_qe', 'rd_pie', 'rd_bom', 'rd_sys'] }
+          ]
+        }
+      ]
+    };
+
+    // Curated Storyboard Script for Presentation Mode
+    const STORYBOARD = [
+      { viewId: 'org', mode: 'asis', flowIdx: 0, focusNode: 'o_mfg', title: '一、组织全景：制造基地是当前数字化断点核心', narration: '全厂由董事会与总经理统筹三大中心、十大职能部门。从健康度看，总部与船务运行较稳健，但制造基地内部的「工程部」与「计划物控部」处于明显阻塞状态，直接拖累整体交付节拍。' },
+      { viewId: 'flow', mode: 'asis', flowIdx: 0, focusNode: 'f_mrp', title: '二、业务主链：订单到回款卡在 BOM、MRP 与排产三关', narration: '沿着核心主干道（蓝线）追踪订单流转：需求进入后，在 BOM 冻结、MRP 算料与产线排产连续出现三个红色阻塞点，导致下游齐套发料被动，进而拖慢对账回款。' },
+      { viewId: 'flow', mode: 'asis', flowIdx: 2, focusNode: 'f_ecn_eval', title: '三、异常支线：ECN 工程变更与客诉返工吞噬隐性毛利', narration: '看上方琥珀色 ECN 支线与下方红色退货返工支线：变更呆滞核算靠手工拉数耗时 3 天，客诉 8D 根因分析缺少知识沉淀，大量隐性返工成本未闭环回财务核算。' },
+      { viewId: 'collab', mode: 'asis', flowIdx: 0, focusNode: 'c_qa1', title: '四、跨部门协同：8 条部门泳道暴露「信息孤岛」', narration: '通过 8 条立体泳道可以直观看到，一次客诉或 ECN 变更需要横跨 6-7 个部门。品质部 8D、工程部 BOM 发布、计划部补产排程是三大跨部门拥堵枢纽。' },
+      { viewId: 'duty_qa', mode: 'asis', flowIdx: 0, focusNode: 'e_pie', title: '五、品质与工程岗位下钻：高频重复文档消耗资深工程师', narration: '下钻到岗位级：PIE 工程师编制作业指导书、文控手工核对 BOM、QE 编写 8D 报告占用了大量高价值工时，这正是 AI 赋能投入产出比最高的切入点。' },
+      { viewId: 'capital', mode: 'asis', flowIdx: 0, focusNode: 'k_inv', title: '六、资金与人事经营盘：存货资金占用与订单毛利失真', narration: '以「月度经营盘」为圆心：前端排产与变更不畅最终体现为呆滞存货高企（红点），且返工损耗未精准分摊，导致管理层月底难以及时看清真实单笔毛利。' },
+      { viewId: 'aiduty', mode: 'asis', flowIdx: 0, focusNode: 'a_hy1', title: '七、FDE 人机分工蓝图：先自动化底座，再人机协同决策', narration: '将全厂任务清晰切分为三大阵地：左侧 5 项单证/齐套/对账由 AI 独立完成；中间 5 项排产/8D/WI/报价人机共做；右侧 5 项战略/商务/现场由人专注担当。' },
+      { viewId: 'role_diag', mode: 'asis', flowIdx: 0, focusNode: 'rd_pie', openDrawer: true, title: '八、岗位级 AI 诊断下钻：从部门拆解到「输入 → 决策 → 输出」', narration: '切换到「⑧ 岗位AI诊断」视图并展开右侧诊断卡：以 PIE 工艺工程师为例，清楚锁定真实输入（装机视频/BOM）、关键判断（步序拆解/工时平衡）与标准输出（A4 WI/DFM报告），严守“先岗位、再问题、最后谈 AI”的 FDE 纪律。' },
+      { viewId: 'role_diag', mode: 'tobe', flowIdx: 0, focusNode: 'rd_pmc', openDrawer: true, title: '九、AI 升级目标态（To-Be）：一期 Demo 候选落地与全链跃升', narration: '切换至「AI 升级 To-Be」：优先落地 7 个 ★ Demo 候选岗位场景（WI编制、BOM查错、8D初稿、急单排产、滚动齐套、报关核验、相似BOM报价），全厂阻塞清零，成熟度跃升至 90%+。' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+    let currentViewIdx = 0;
+    let simMode = 'asis'; // 'asis' | 'tobe'
+    let activeLayer = 'all'; // 'all' | 'business' | 'data' | 'finance' | 'exception'
+    let onlyBottleneck = false;
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+    let isDark = false;
+    let isPresenting = false;
+    let presStep = 0;
+
+    // Flow animation state
+    let isPlayingFlow = false;
+    let activeFlowIdx = 0;
+    let flowAnimProgress = 0;
+    let currentFlowsList = [];
+
+    // =========================================================================
+    // 3. THREE.JS 2.5D ENGINE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const labelLayer = document.getElementById('label-layer');
+
+    const scene = new THREE.Scene();
+    let frustumSize = 24;
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      (-frustumSize * aspect) / 2,
+      (frustumSize * aspect) / 2,
+      frustumSize / 2,
+      -frustumSize / 2,
+      -100,
+      200
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(18, 32, 20);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 90;
+    const dShadow = 24;
+    dirLight.shadow.camera.left = -dShadow;
+    dirLight.shadow.camera.right = dShadow;
+    dirLight.shadow.camera.top = dShadow;
+    dirLight.shadow.camera.bottom = -dShadow;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.28);
+    fillLight.position.set(-16, 14, -18);
+    scene.add(fillLight);
+
+    // Subtle ground grid
+    let gridHelper = null;
+    function rebuildGrid() {
+      if (gridHelper) scene.remove(gridHelper);
+      const c1 = isDark ? 0x1e293b : 0xcbd5e1;
+      const c2 = isDark ? 0x0f172a : 0xe2e8f0;
+      gridHelper = new THREE.GridHelper(64, 32, c1, c2);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+      scene.background = new THREE.Color(isDark ? 0x0b1120 : 0xf1f5f9);
+    }
+    rebuildGrid();
+
+    // Camera orbit/pan/zoom state (with camera-relative panning fix!)
+    const camState = {
+      yaw: 0.32,             // Crisp 2.5D front-3/4 angle
+      pitch: 0.72,           // ~41° elevated axonometric
+      dist: 42,
+      zoom: 1.0,
+      target: new THREE.Vector3(0, 0, 0),
+      // Smooth transition targets
+      goalYaw: 0.32,
+      goalPitch: 0.72,
+      goalZoom: 1.0,
+      goalTarget: new THREE.Vector3(0, 0, 0)
+    };
+
+    function updateCameraImmediate() {
+      const cosP = Math.cos(camState.pitch);
+      const x = camState.target.x + camState.dist * cosP * Math.sin(camState.yaw);
+      const y = camState.target.y + camState.dist * Math.sin(camState.pitch);
+      const z = camState.target.z + camState.dist * cosP * Math.cos(camState.yaw);
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.target);
+      camera.zoom = camState.zoom;
+      camera.updateProjectionMatrix();
+    }
+
+    function setCameraGoal(yaw, pitch, zoom, targetVec) {
+      if (yaw !== null) camState.goalYaw = yaw;
+      if (pitch !== null) camState.goalPitch = pitch;
+      if (zoom !== null) camState.goalZoom = Math.max(0.45, Math.min(2.6, zoom));
+      if (targetVec) camState.goalTarget.copy(targetVec);
+    }
+
+    // Scene root for current view
+    const viewGroup = new THREE.Group();
+    scene.add(viewGroup);
+
+    // Runtime registries for current view
+    let nodeMap = new Map(); // id -> { data, group, mesh, ring, beacon, stemTop, labelEl, pos }
+    let edgeList = [];       // { data, tube, arrow, curve, layer }
+    let zoneLabels = [];     // { el, pos }
+    let pickables = [];      // 3D meshes for raycasting
+    let flowParticle = null;
+    let flowTrailMesh = null;
+
+    // =========================================================================
+    // 4. LAYOUT COMPUTATION & VIEW BUILDER
+    // =========================================================================
+    function getEffectiveStatus(n) {
+      if (simMode === 'tobe') return n.toBeStatus || 'normal';
+      return n.status || 'normal';
+    }
+
+    function getEffectiveValue(n) {
+      if (simMode === 'tobe') return typeof n.toBeValue === 'number' ? n.toBeValue : Math.min(96, (n.value || 70) + 18);
+      return typeof n.value === 'number' ? n.value : 75;
+    }
+
+    function getDeptColor(dept) {
+      return DEPT_COLORS[dept] || '#3b82f6';
+    }
+
+    function computeNodePosition(view, n, idx) {
+      if (typeof n.x === 'number' && typeof n.z === 'number') {
+        return new THREE.Vector3(n.x, 0, n.z);
+      }
+      if (view.layout === 'swimlane') {
+        const lanes = view.lanes || [];
+        const laneIdx = typeof n.lane === 'number' ? n.lane : Math.max(0, lanes.indexOf(n.dept));
+        const col = typeof n.col === 'number' ? n.col : (idx % 5);
+        const gapX = 5.4;
+        const gapZ = 3.1;
+        const x = (col - 2) * gapX;
+        const z = (laneIdx - (lanes.length - 1) / 2) * gapZ;
+        return new THREE.Vector3(x, 0, z);
+      }
+      if (view.layout === 'radial') {
+        if (n.isCenter || idx === 0) return new THREE.Vector3(0, 0, 0);
+        const outerNodes = view.nodes.filter((item, i) => !(item.isCenter || i === 0));
+        const oIdx = outerNodes.indexOf(n);
+        const angle = (oIdx / outerNodes.length) * Math.PI * 2 - Math.PI / 2;
+        const r = 9.2;
+        return new THREE.Vector3(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+      }
+      if (view.layout === 'ai_columns') {
+        const colX = [-10.5, 0, 10.5];
+        const col = typeof n.col === 'number' ? n.col : (idx % 3);
+        const row = typeof n.row === 'number' ? n.row : Math.floor(idx / 3);
+        return new THREE.Vector3(colX[col] || 0, 0, (row - 2) * 2.85);
+      }
+      // Fallback grid (compatible with imported original WF_DATA)
+      const cols = 5;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      return new THREE.Vector3((col - 2) * 4.8, 0, (row - 1.5) * 4.2);
+    }
+
+    function createZonePad(label, x, z, w, d, colorHex) {
+      const color = new THREE.Color(colorHex || '#3b82f6');
+      const padGeo = new THREE.BoxGeometry(w, 0.14, d);
+      const padMat = new THREE.MeshStandardMaterial({
+        color: isDark ? color.clone().multiplyScalar(0.28) : color.clone().lerp(new THREE.Color(0xffffff), 0.84),
+        roughness: 0.85,
+        metalness: 0.05,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.78
+      });
+      const pad = new THREE.Mesh(padGeo, padMat);
+      pad.position.set(x, 0.07, z);
+      pad.receiveShadow = true;
+      viewGroup.add(pad);
+
+      // Subtle border frame
+      const edgesGeo = new THREE.EdgesGeometry(padGeo);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: color,
+        transparent: true,
+        opacity: isDark ? 0.55 : 0.45
+      });
+      const border = new THREE.LineSegments(edgesGeo, lineMat);
+      border.position.copy(pad.position);
+      viewGroup.add(border);
+
+      // Projected zone label at top-left or top-center edge
+      const el = document.createElement('div');
+      el.className = 'zone-label';
+      el.textContent = label;
+      el.style.borderColor = colorHex + '66';
+      labelLayer.appendChild(el);
+      el.style.zIndex = '2';
+      zoneLabels.push({ el, pos: new THREE.Vector3(x, 0.20, z + d / 2 - 0.35) });
+    }
+
+    function buildSpatialContainers(view) {
+      if (view.zones && view.zones.length) {
+        view.zones.forEach(z => createZonePad(z.label, z.x, z.z, z.w, z.d, z.color));
+      }
+      if (view.layout === 'swimlane' && view.lanes && view.lanes.length) {
+        const gapZ = 3.1;
+        const laneW = 28.5;
+        view.lanes.forEach((laneName, i) => {
+          const z = (i - (view.lanes.length - 1) / 2) * gapZ;
+          const colorHex = getDeptColor(laneName);
+          const padGeo = new THREE.BoxGeometry(laneW, 0.12, gapZ - 0.34);
+          const c = new THREE.Color(colorHex);
+          const padMat = new THREE.MeshStandardMaterial({
+            color: isDark ? c.clone().multiplyScalar(0.22) : c.clone().lerp(new THREE.Color(0xffffff), 0.88),
+            roughness: 0.9,
+            transparent: true,
+            opacity: isDark ? 0.52 : 0.78
+          });
+          const pad = new THREE.Mesh(padGeo, padMat);
+          pad.position.set(0, 0.06, z);
+          pad.receiveShadow = true;
+          viewGroup.add(pad);
+
+          // Left accent bar
+          const barGeo = new THREE.BoxGeometry(0.32, 0.22, gapZ - 0.45);
+          const barMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 });
+          const bar = new THREE.Mesh(barGeo, barMat);
+          bar.position.set(-laneW / 2 + 0.2, 0.14, z);
+          viewGroup.add(bar);
+
+          const el = document.createElement('div');
+          el.className = 'zone-label';
+          el.textContent = laneName;
+          el.style.borderLeft = `4px solid ${colorHex}`;
+          labelLayer.appendChild(el);
+          zoneLabels.push({ el, pos: new THREE.Vector3(-laneW / 2 + 1.8, 0.35, z) });
+        });
+      }
+      if (view.layout === 'radial') {
+        [4.5, 9.2].forEach((r, idx) => {
+          const ringGeo = new THREE.RingGeometry(r - 0.08, r + 0.08, 72);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: idx === 0 ? 0xd97706 : 0x3b82f6,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: isDark ? 0.35 : 0.28
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.04;
+          viewGroup.add(ring);
+        });
+      }
+    }
+
+    function createNode3D(n, pos) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const deptColorHex = n.color || getDeptColor(n.dept);
+      const baseColor = new THREE.Color(deptColorHex);
+      const status = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+
+      // 1. Ground pedestal base
+      const pedGeo = new THREE.CylinderGeometry(1.18, 1.30, 0.22, 24);
+      const pedMat = new THREE.MeshStandardMaterial({
+        color: isDark ? 0x1e293b : 0xffffff,
+        roughness: 0.5,
+        metalness: 0.08
+      });
+      const ped = new THREE.Mesh(pedGeo, pedMat);
+      ped.position.y = 0.22;
+      ped.castShadow = true;
+      ped.receiveShadow = true;
+      ped.userData = { nodeId: n.id };
+      group.add(ped);
+      pickables.push(ped);
+
+      // 2. Main 2.5D sculptural body
+      let bodyGeo;
+      const bodyH = 0.55 + (val / 100) * 0.85;
+      if (n.shape === 'cylinder') {
+        bodyGeo = new THREE.CylinderGeometry(0.76, 0.84, bodyH, 24);
+      } else if (n.shape === 'octa') {
+        bodyGeo = new THREE.CylinderGeometry(0.84, 0.84, bodyH, 6);
+      } else {
+        bodyGeo = new THREE.BoxGeometry(1.38, bodyH, 1.38);
+      }
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: baseColor,
+        roughness: 0.36,
+        metalness: 0.14,
+        emissive: baseColor.clone().multiplyScalar(0.12)
+      });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.33 + bodyH / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.userData = { nodeId: n.id };
+      group.add(body);
+      pickables.push(body);
+
+      // 3. Status halo ring on base
+      const ringColor = status === 'blocked' ? 0xef4444 : (status === 'alert' ? 0xf59e0b : 0x10b981);
+      const ringGeo = new THREE.RingGeometry(1.28, 1.48, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: ringColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: status === 'normal' ? 0.45 : 0.92
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.16;
+      group.add(ring);
+
+      // 4. Elevated status beacon for alert/blocked
+      let beacon = null;
+      if (status === 'blocked' || status === 'alert') {
+        const bGeo = new THREE.OctahedronGeometry(0.24, 0);
+        const bMat = new THREE.MeshStandardMaterial({
+          color: ringColor,
+          emissive: ringColor,
+          emissiveIntensity: 0.55,
+          roughness: 0.2
+        });
+        beacon = new THREE.Mesh(bGeo, bMat);
+        beacon.position.set(0.85, 0.55 + bodyH, 0.85);
+        group.add(beacon);
+      }
+
+      // 5. Vertical leader stem anchoring the HTML label card to the 3D node
+      const stemH = 0.95;
+      const stemGeo = new THREE.CylinderGeometry(0.025, 0.025, stemH, 8);
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: status === 'blocked' ? 0xef4444 : (isDark ? 0x64748b : 0x94a3b8),
+        transparent: true,
+        opacity: 0.72
+      });
+      const stem = new THREE.Mesh(stemGeo, stemMat);
+      stem.position.y = 0.33 + bodyH + stemH / 2;
+      group.add(stem);
+
+      const stemTopY = 0.33 + bodyH + stemH;
+
+      // 6. Crisp Projected HTML Label Card (100% clickable!)
+      const card = document.createElement('div');
+      card.className = `node-label-card ${status === 'blocked' ? 'status-blocked pulse-blocked' : (status === 'alert' ? 'status-alert' : '')}`;
+      card.dataset.nodeId = n.id;
+
+      const aiBadgeText = n.aiMode === 'ai' ? 'AI独立' : (n.aiMode === 'hybrid' ? '人机共做' : '人工主导');
+      const aiBadgeStyle = n.aiMode === 'ai'
+        ? 'background:rgba(13,148,136,0.16);color:#0f766e;'
+        : (n.aiMode === 'hybrid' ? 'background:rgba(37,99,235,0.14);color:#1d4ed8;' : 'background:rgba(180,83,9,0.15);color:#b45309;');
+      const barColor = status === 'blocked' ? '#ef4444' : (status === 'alert' ? '#f59e0b' : '#10b981');
+
+      card.innerHTML = `
+        <div class="nl-head">
+          <span class="nl-dot" style="background:${deptColorHex}"></span>
+          <span title="${n.label}">${n.label}</span>
+        </div>
+        <div class="nl-meta">
+          <span class="nl-badge" style="${aiBadgeStyle}">${aiBadgeText}</span>
+          <span style="font-weight:700;color:${barColor}">${val}%</span>
+        </div>
+        <div class="nl-bar-wrap">
+          <div class="nl-bar-fill" style="width:${val}%;background:${barColor}"></div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectNode(n.id, true);
+      });
+      card.addEventListener('mouseenter', () => {
+        hoveredNodeId = n.id;
+        applyHighlightState();
+      });
+      card.addEventListener('mouseleave', () => {
+        hoveredNodeId = null;
+        applyHighlightState();
+      });
+
+      labelLayer.appendChild(card);
+      viewGroup.add(group);
+
+      return {
+        data: n,
+        group,
+        body,
+        ped,
+        ring,
+        beacon,
+        stem,
+        labelEl: card,
+        pos: pos.clone(),
+        stemTop: new THREE.Vector3(pos.x, stemTopY, pos.z),
+        baseColor
+      };
+    }
+
+    function createDirectedEdge(e) {
+      const fromNode = nodeMap.get(e.from);
+      const toNode = nodeMap.get(e.to);
+      if (!fromNode || !toNode) return null;
+
+      const p1 = fromNode.pos.clone();
+      const p2 = toNode.pos.clone();
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.1) return null;
+      dir.normalize();
+
+      // Start & end outside node pedestals
+      const start = p1.clone().addScaledVector(dir, 1.28);
+      const end = p2.clone().addScaledVector(dir, -1.42);
+      start.y = 0.32;
+      end.y = 0.32;
+
+      // Elevated gentle arc to avoid cutting through intermediate nodes
+      const mid = start.clone().lerp(end, 0.5);
+      const lift = Math.min(1.6, 0.35 + len * 0.06);
+      mid.y = 0.32 + lift;
+
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const layer = e.layer || 'business';
+      const colorHex = FLOW_LAYER_COLORS[layer] || FLOW_LAYER_COLORS.business;
+
+      const radius = layer === 'finance' ? 0.085 : (layer === 'exception' ? 0.075 : 0.065);
+      const tubeGeo = new THREE.TubeGeometry(curve, 24, radius, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.4,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.78
+      });
+      const tube = new THREE.Mesh(tubeGeo, tubeMat);
+      viewGroup.add(tube);
+
+      // 3D Directional Cone Arrowhead at end
+      const tangent = curve.getTangent(0.96).normalize();
+      const coneGeo = new THREE.ConeGeometry(0.22, 0.56, 12);
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.92
+      });
+      const arrow = new THREE.Mesh(coneGeo, coneMat);
+      arrow.position.copy(end);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      viewGroup.add(arrow);
+
+      return { data: e, tube, arrow, curve, layer, colorHex };
+    }
+
+    function clearView() {
+      stopFlowAnimation();
+      while (viewGroup.children.length > 0) {
+        const obj = viewGroup.children[0];
+        viewGroup.remove(obj);
+      }
+      labelLayer.innerHTML = '';
+      nodeMap.clear();
+      edgeList = [];
+      zoneLabels = [];
+      pickables = [];
+    }
+
+    function buildView(idx, keepSelection = false) {
+      currentViewIdx = idx;
+      const view = WF_DATA.views[idx];
+      if (!view) return;
+
+      clearView();
+      if (!keepSelection) {
+        selectedNodeId = null;
+        closeDrawer();
+      }
+
+      // 1. Spatial containers
+      buildSpatialContainers(view);
+
+      // 2. Nodes
+      const bounds = new THREE.Box3();
+      view.nodes.forEach((n, i) => {
+        const pos = computeNodePosition(view, n, i);
+        const rec = createNode3D(n, pos);
+        nodeMap.set(n.id, rec);
+        bounds.expandByPoint(pos);
+      });
+
+      // 3. Edges
+      (view.edges || []).forEach(e => {
+        const rec = createDirectedEdge(e);
+        if (rec) edgeList.push(rec);
+      });
+
+      // 4. Prepare Flows (auto-synthesize walkthrough flow if view has none!)
+      if (view.flows && view.flows.length > 0) {
+        currentFlowsList = view.flows;
+      } else {
+        const autoPath = view.nodes.map(n => n.id);
+        currentFlowsList = [{
+          id: 'auto_tour',
+          name: `全景巡检链（${view.nodes.length} 节点）`,
+          layer: 'business',
+          path: autoPath
+        }];
+      }
+      activeFlowIdx = 0;
+      renderFlowSelector();
+
+      // 5. Auto-fit camera center & zoom
+      const center = new THREE.Vector3();
+      bounds.getCenter(center);
+      const size = new THREE.Vector3();
+      bounds.getSize(size);
+      const maxSpan = Math.max(size.x, size.z, 12);
+      const fitZoom = Math.max(0.58, Math.min(1.18, 22 / (maxSpan + 7)));
+      setCameraGoal(0.32, 0.72, fitZoom, new THREE.Vector3(center.x, 0, center.z));
+
+      // 6. Update UI tabs, KPIs, Legend
+      renderViewTabs();
+      updateKPIBar(view);
+      renderLegend(view);
+      applyHighlightState();
+
+      if (keepSelection && selectedNodeId && nodeMap.has(selectedNodeId)) {
+        openDrawer(selectedNodeId);
+      }
+    }
+
+    // =========================================================================
+    // 5. HIGHLIGHTING, FILTERING & LINEAGE
+    // =========================================================================
+    function getNeighbors(nodeId) {
+      const upstream = new Set();
+      const downstream = new Set();
+      edgeList.forEach(e => {
+        if (e.data.to === nodeId) upstream.add(e.data.from);
+        if (e.data.from === nodeId) downstream.add(e.data.to);
+      });
+      return { upstream, downstream };
+    }
+
+    function applyHighlightState() {
+      const focusId = hoveredNodeId || selectedNodeId;
+      const neighbors = focusId ? getNeighbors(focusId) : null;
+
+      nodeMap.forEach((rec, id) => {
+        const st = getEffectiveStatus(rec.data);
+        let visibleByFilter = true;
+        if (onlyBottleneck && st === 'normal') visibleByFilter = false;
+
+        let isFocused = true;
+        if (focusId) {
+          isFocused = (id === focusId) || neighbors.upstream.has(id) || neighbors.downstream.has(id);
+        }
+
+        const dimmed = !visibleByFilter || !isFocused;
+        rec.body.material.opacity = dimmed ? 0.22 : 1.0;
+        rec.body.material.transparent = dimmed;
+        rec.ped.material.opacity = dimmed ? 0.25 : 1.0;
+        rec.ped.material.transparent = dimmed;
+        rec.ring.material.opacity = dimmed ? 0.12 : (st === 'normal' ? 0.48 : 0.92);
+
+        rec.labelEl.classList.toggle('dimmed', dimmed);
+        rec.labelEl.classList.toggle('selected', id === selectedNodeId);
+      });
+
+      edgeList.forEach(e => {
+        const layerMatch = (activeLayer === 'all') || (e.layer === activeLayer);
+        let focusMatch = true;
+        if (focusId) {
+          focusMatch = (e.data.from === focusId || e.data.to === focusId);
+        }
+        if (onlyBottleneck) {
+          const s1 = getEffectiveStatus(nodeMap.get(e.data.from).data);
+          const s2 = getEffectiveStatus(nodeMap.get(e.data.to).data);
+          if (s1 === 'normal' && s2 === 'normal') focusMatch = false;
+        }
+        const show = layerMatch && focusMatch;
+        e.tube.visible = layerMatch;
+        e.arrow.visible = layerMatch;
+        e.tube.material.opacity = show ? 0.85 : 0.12;
+        e.arrow.material.opacity = show ? 0.95 : 0.15;
+      });
+    }
+
+    // =========================================================================
+    // 6. FLOW ANIMATION ENGINE (Fixed reset & works on all 7 views)
+    // =========================================================================
+    function startFlowAnimation() {
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || !flow.path || flow.path.length < 2) return;
+
+      stopFlowAnimation();
+      isPlayingFlow = true;
+      flowAnimProgress = 0;
+
+      document.getElementById('play-icon').textContent = '■';
+      document.getElementById('play-text').textContent = '停止演示';
+
+      // Build glowing 3D particle
+      const pGeo = new THREE.SphereGeometry(0.36, 16, 16);
+      const colorHex = FLOW_LAYER_COLORS[flow.layer] || 0x38bdf8;
+      const pMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: colorHex,
+        emissiveIntensity: 1.2,
+        roughness: 0.1
+      });
+      flowParticle = new THREE.Mesh(pGeo, pMat);
+      viewGroup.add(flowParticle);
+      showToast(`正在演示：${flow.name}`);
+    }
+
+    function stopFlowAnimation() {
+      isPlayingFlow = false;
+      if (flowParticle) {
+        viewGroup.remove(flowParticle);
+        flowParticle = null;
+      }
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '演示数据链';
+    }
+
+    function tickFlowAnimation(dt) {
+      if (!isPlayingFlow || !flowParticle) return;
+      const flow = currentFlowsList[activeFlowIdx];
+      if (!flow || flow.path.length < 2) return;
+
+      const segments = flow.path.length - 1;
+      flowAnimProgress += dt * 0.58; // smooth steady pace
+      if (flowAnimProgress >= segments) flowAnimProgress = 0;
+
+      const segIdx = Math.floor(flowAnimProgress);
+      const t = flowAnimProgress - segIdx;
+      const nA = nodeMap.get(flow.path[segIdx]);
+      const nB = nodeMap.get(flow.path[segIdx + 1]);
+      if (!nA || !nB) return;
+
+      const p1 = nA.pos.clone().setY(0.55);
+      const p2 = nB.pos.clone().setY(0.55);
+      const mid = p1.clone().lerp(p2, 0.5);
+      mid.y = 1.65;
+      const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      const pt = curve.getPoint(t);
+      flowParticle.position.copy(pt);
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING (Tabs, KPIs, Drawer, Legend, Presentation)
+    // =========================================================================
+    function renderViewTabs() {
+      const nav = document.getElementById('view-tabs');
+      nav.innerHTML = '';
+      WF_DATA.views.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.className = `view-tab px-3 py-1.5 rounded-lg text-xs font-bold ${i === currentViewIdx ? 'active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`;
+        btn.textContent = v.label || v.id;
+        btn.addEventListener('click', () => buildView(i));
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderFlowSelector() {
+      const sel = document.getElementById('flow-selector');
+      sel.innerHTML = '';
+      currentFlowsList.forEach((fl, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = fl.name;
+        sel.appendChild(opt);
+      });
+      sel.value = activeFlowIdx;
+    }
+
+    function updateKPIBar(view) {
+      const nodes = view.nodes || [];
+      const total = nodes.length;
+      let alerts = 0;
+      let sumVal = 0;
+      let aiCount = 0;
+      nodes.forEach(n => {
+        const st = getEffectiveStatus(n);
+        if (st === 'blocked' || st === 'alert') alerts++;
+        sumVal += getEffectiveValue(n);
+        if (n.aiMode === 'ai' || n.aiMode === 'hybrid') aiCount++;
+      });
+      const avgVal = total ? Math.round(sumVal / total) : 0;
+      const aiPct = total ? Math.round((aiCount / total) * 100) : 0;
+
+      document.getElementById('kpi-nodes').textContent = total;
+      document.getElementById('kpi-alerts').textContent = alerts;
+      document.getElementById('kpi-progress').textContent = `${avgVal}%`;
+      document.getElementById('kpi-ai').textContent = `${aiPct}%`;
+      updateDemoKpi();
+    }
+
+    function renderLegend(view) {
+      const wrap = document.getElementById('legend-depts');
+      wrap.innerHTML = '';
+      const depts = [...new Set((view.nodes || []).map(n => n.dept).filter(Boolean))];
+      depts.forEach(d => {
+        const span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10.5px] font-medium';
+        span.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${getDeptColor(d)}"></span>${d}`;
+        wrap.appendChild(span);
+      });
+    }
+
+    function selectNode(nodeId, focusCamera = false) {
+      if (!nodeMap.has(nodeId)) return;
+      selectedNodeId = nodeId;
+      applyHighlightState();
+      openDrawer(nodeId);
+      if (focusCamera) {
+        const rec = nodeMap.get(nodeId);
+        setCameraGoal(null, null, Math.max(camState.goalZoom, 1.05), rec.pos);
+      }
+    }
+
+    function openDrawer(nodeId) {
+      const rec = nodeMap.get(nodeId);
+      if (!rec) return;
+      const n = rec.data;
+      const st = getEffectiveStatus(n);
+      const val = getEffectiveValue(n);
+      const deptColor = n.color || getDeptColor(n.dept);
+
+      const dDept = document.getElementById('d-dept');
+      dDept.textContent = n.dept || '通用';
+      dDept.style.background = deptColor;
+
+      const dStatus = document.getElementById('d-status');
+      if (st === 'blocked') {
+        dStatus.textContent = '🔴 关键阻塞';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
+      } else if (st === 'alert') {
+        dStatus.textContent = '🟠 效率预警';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+      } else {
+        dStatus.textContent = '🟢 运行健康';
+        dStatus.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+      }
+
+      const dAiTag = document.getElementById('d-ai-tag');
+      dAiTag.textContent = n.aiMode === 'ai' ? 'AI 可独立完成' : (n.aiMode === 'hybrid' ? '人机共做' : '必须人做');
+
+      document.getElementById('d-title').textContent = n.label;
+      document.getElementById('d-sub').textContent = n.sub || '';
+      document.getElementById('d-progress-val').textContent = `${val}%`;
+      const bar = document.getElementById('d-progress-bar');
+      bar.style.width = `${val}%`;
+      bar.style.background = st === 'blocked' ? '#ef4444' : (st === 'alert' ? '#f59e0b' : '#10b981');
+
+      const delta = (typeof n.toBeValue === 'number' && typeof n.value === 'number') ? (n.toBeValue - n.value) : 18;
+      document.getElementById('d-kpi-note').textContent = simMode === 'tobe'
+        ? `较现状提升 +${delta}%，已解除原流程卡点`
+        : `引入 AI 协同后预计可提升至 ${Math.min(98, val + delta)}%`;
+
+      document.getElementById('d-desc').textContent = n.desc || '该业务节点承担对应部门的标准职责与数据流转。';
+      document.getElementById('d-pain').textContent = n.pain || '当前运行平稳，建议保持数字化巡检。';
+      document.getElementById('d-ai-desc').textContent = n.aiDesc || '结合 FDE 诊断结论推进人机协同。';
+
+      const { upstream, downstream } = getNeighbors(nodeId);
+      const renderChips = (elId, idSet) => {
+        const box = document.getElementById(elId);
+        box.innerHTML = '';
+        if (idSet.size === 0) {
+          box.innerHTML = '<span class="text-xs text-slate-400">无直接关联节点</span>';
+          return;
+        }
+        idSet.forEach(nid => {
+          const target = nodeMap.get(nid);
+          if (!target) return;
+          const b = document.createElement('button');
+          b.className = 'px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-sky-900/50 text-xs font-semibold transition border border-slate-200 dark:border-slate-700';
+          b.textContent = target.data.label;
+          b.addEventListener('click', () => selectNode(nid, true));
+          box.appendChild(b);
+        });
+      };
+      renderChips('d-upstream', upstream);
+      renderChips('d-downstream', downstream);
+
+      renderDrawerFdeRoles(n);
+
+      document.getElementById('detail-drawer').classList.remove('translate-x-[120%]');
+    }
+
+    function getMatchingRolesForNode(node) {
+      if (node.roleRef) {
+        const exact = FDE_ROLES_DB.filter(r => r.id === node.roleRef);
+        if (exact.length) return exact;
+      }
+      const byLink = FDE_ROLES_DB.filter(r => (r.linkedNodes || []).includes(node.id));
+      if (byLink.length) return byLink;
+      const byDept = FDE_ROLES_DB.filter(r => r.dept === node.dept || (node.dept && r.dept.includes(node.dept.replace('部', ''))));
+      return byDept.length ? byDept : [FDE_ROLES_DB[0]];
+    }
+
+    function renderDrawerFdeRoles(node, activeRoleIdx = 0) {
+      const roles = getMatchingRolesForNode(node);
+      const countEl = document.getElementById('d-role-count');
+      const tabsEl = document.getElementById('d-role-tabs');
+      const cardsEl = document.getElementById('d-role-cards');
+
+      countEl.textContent = `${roles.length} 个关联岗位`;
+      tabsEl.innerHTML = '';
+      const safeIdx = Math.min(activeRoleIdx, roles.length - 1);
+
+      roles.forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition border ${
+          idx === safeIdx
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        btn.textContent = r.role;
+        btn.addEventListener('click', () => renderDrawerFdeRoles(node, idx));
+        tabsEl.appendChild(btn);
+      });
+
+      const activeRole = roles[safeIdx];
+      cardsEl.innerHTML = '';
+      if (!activeRole) return;
+
+      activeRole.scenarios.forEach((sc) => {
+        const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white/90 dark:bg-slate-800/70 p-3.5 space-y-2.5 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold text-[13px] leading-snug text-slate-900 dark:text-white">${sc.title}</div>
+            <button data-sc-id="${sc.id}" class="btn-cycle-verify shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold cursor-pointer transition hover:opacity-80 ${vst.cls}" title="点击切换现场调研核实状态">
+              ${vst.label}
+            </button>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60">
+              <div class="font-bold text-slate-500 dark:text-slate-400 text-[11px] mb-1">📥 输入材料（真实文件/单据）</div>
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">${x}</span>`).join('')}</div>
+            </div>
+
+            <div class="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300 text-[11px] mb-1">⚙️ 关键判断与决策分析</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">
+                ${sc.decisions.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60">
+              <div class="font-bold text-emerald-700 dark:text-emerald-300 text-[11px] mb-1">📤 输出交付物 → 下游去向</div>
+              <div class="flex flex-wrap gap-1 mb-1">${sc.outputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium">${x}</span>`).join('')}</div>
+              <div class="text-[11px] text-emerald-800 dark:text-emerald-300"><strong>流向：</strong>${sc.downstream}</div>
+            </div>
+
+            <div class="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60">
+              <div class="font-bold text-amber-800 dark:text-amber-300 text-[11px] mb-0.5">✨ 潜在 AI 切入点</div>
+              <div class="text-[11.5px] text-slate-800 dark:text-slate-100 leading-relaxed">${sc.aiHook}</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1 pt-1 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-700/70">
+              <div><strong class="text-slate-800 dark:text-slate-100">👤 人负责：</strong>${sc.humanRole}</div>
+              <div><strong class="text-blue-700 dark:text-sky-300">🤖 AI负责：</strong>${sc.aiRole}</div>
+              <div><strong class="text-emerald-700 dark:text-emerald-300">🔄 一线反馈：</strong>${sc.feedback}</div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.btn-cycle-verify').addEventListener('click', () => {
+          sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+          renderDrawerFdeRoles(node, safeIdx);
+          updateDemoKpi();
+          showToast(`已更新「${sc.title}」状态为：${VERIFY_STATES[sc.verifyStatus].label}`);
+        });
+        cardsEl.appendChild(card);
+      });
+    }
+
+    function updateDemoKpi() {
+      let demoCount = 0;
+      FDE_ROLES_DB.forEach(r => r.scenarios.forEach(s => { if (s.verifyStatus === 'demo') demoCount++; }));
+      const el = document.getElementById('kpi-demo');
+      if (el) el.textContent = demoCount;
+    }
+
+    function closeDrawer() {
+      document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      selectedNodeId = null;
+      applyHighlightState();
+    }
+
+    // =========================================================================
+    // 8. PRESENTATION / STORYBOARD MODE
+    // =========================================================================
+    function enterPresentation(stepIdx = 0) {
+      isPresenting = true;
+      document.body.classList.add('presentation-mode');
+      document.getElementById('presentation-bar').classList.remove('hidden');
+      document.getElementById('present-text').textContent = '演示中';
+      closeDrawer();
+      goToPresStep(stepIdx);
+    }
+
+    function exitPresentation() {
+      isPresenting = false;
+      document.body.classList.remove('presentation-mode');
+      document.getElementById('presentation-bar').classList.add('hidden');
+      document.getElementById('present-text').textContent = '演示模式';
+      stopFlowAnimation();
+    }
+
+    function goToPresStep(idx) {
+      presStep = (idx + STORYBOARD.length) % STORYBOARD.length;
+      const step = STORYBOARD[presStep];
+
+      // Switch mode if needed
+      if (step.mode && step.mode !== simMode) {
+        setSimMode(step.mode, false);
+      }
+      // Switch view
+      const vIdx = WF_DATA.views.findIndex(v => v.id === step.viewId);
+      if (vIdx >= 0) {
+        buildView(vIdx, false);
+      }
+
+      // Focus node & start flow
+      if (step.focusNode && nodeMap.has(step.focusNode)) {
+        const rec = nodeMap.get(step.focusNode);
+        selectedNodeId = step.focusNode;
+        applyHighlightState();
+        setCameraGoal(0.32, 0.72, 1.05, rec.pos);
+        if (step.openDrawer) openDrawer(step.focusNode);
+        else document.getElementById('detail-drawer').classList.add('translate-x-[120%]');
+      }
+      if (typeof step.flowIdx === 'number' && currentFlowsList[step.flowIdx]) {
+        activeFlowIdx = step.flowIdx;
+        document.getElementById('flow-selector').value = activeFlowIdx;
+        startFlowAnimation();
+      }
+
+      // Update storyboard card
+      const viewObj = WF_DATA.views[currentViewIdx];
+      document.getElementById('pres-step-badge').textContent = `第 ${presStep + 1} / ${STORYBOARD.length} 讲`;
+      document.getElementById('pres-view-tag').textContent = viewObj ? viewObj.label : '';
+      document.getElementById('pres-title').textContent = step.title;
+      document.getElementById('pres-narration').textContent = step.narration;
+
+      const dots = document.getElementById('pres-dots');
+      dots.innerHTML = '';
+      STORYBOARD.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = `h-2 rounded-full transition-all ${i === presStep ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300 dark:bg-slate-600 hover:bg-blue-400'}`;
+        d.title = `第 ${i + 1} 讲`;
+        d.addEventListener('click', () => goToPresStep(i));
+        dots.appendChild(d);
+      });
+    }
+
+    // =========================================================================
+    // 9. POINTER CONTROLS (FIXED CAMERA-RELATIVE PANNING + RAYCASTING)
+    // =========================================================================
+    let pointerMode = null; // 'orbit' | 'pan'
+    let prevX = 0, prevY = 0;
+    let downX = 0, downY = 0;
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = prevX = e.clientX;
+      downY = prevY = e.clientY;
+      if (e.button === 2 || e.button === 1 || e.shiftKey) {
+        pointerMode = 'pan';
+      } else {
+        pointerMode = 'orbit';
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerMode) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      if (pointerMode === 'orbit') {
+        camState.goalYaw -= dx * 0.0065;
+        camState.goalPitch = Math.max(0.24, Math.min(1.48, camState.goalPitch + dy * 0.0065));
+      } else if (pointerMode === 'pan') {
+        // Camera-relative ground-plane panning (fixes original hardcoded vector bug!)
+        const right = new THREE.Vector3();
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 0.0001) {
+          forward.set(-Math.sin(camState.yaw), 0, -Math.cos(camState.yaw));
+        }
+        forward.normalize();
+        right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+        const panSpeed = (frustumSize / camState.zoom) / window.innerHeight * 1.15;
+        camState.goalTarget.addScaledVector(right, -dx * panSpeed);
+        camState.goalTarget.addScaledVector(forward, dy * panSpeed);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerMode) return;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      pointerMode = null;
+      if (moved < 5 && e.target === renderer.domElement) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(pickables, false);
+        if (hits.length > 0 && hits[0].object.userData.nodeId) {
+          selectNode(hits[0].object.userData.nodeId, false);
+        } else if (!isPresenting) {
+          closeDrawer();
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.91 : 1.10;
+      setCameraGoal(null, null, camState.goalZoom * factor, null);
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. PROJECTION & ANIMATION LOOP (Zero-Truncation Crisp Labels)
+    // =========================================================================
+    const tmpVec = new THREE.Vector3();
+    let lastTime = performance.now();
+
+    const leaderSvg = document.getElementById('leader-svg');
+    function projectLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isCompact = camState.zoom < 0.62;
+      const items = [];
+
+      nodeMap.forEach((rec) => {
+        tmpVec.copy(rec.stemTop).project(camera);
+        const ax = (tmpVec.x * 0.5 + 0.5) * w;
+        const ay = (-tmpVec.y * 0.5 + 0.5) * h;
+
+        if (tmpVec.z > 1 || ax < -140 || ax > w + 140 || ay < -90 || ay > h + 90) {
+          rec.labelEl.style.display = 'none';
+          return;
+        }
+        rec.labelEl.style.display = 'block';
+        rec.labelEl.classList.toggle('compact', isCompact);
+        const cw = rec.labelEl.offsetWidth || 108;
+        const ch = rec.labelEl.offsetHeight || 44;
+        items.push({
+          rec,
+          ax,
+          ay,
+          x: ax,
+          y: ay - 6,
+          w: cw + 8,
+          h: ch + 6,
+          z: tmpVec.z
+        });
+      });
+
+      // Fast iterative screen-space collision avoidance (guarantees zero card overlap!)
+      for (let iter = 0; iter < 5; iter++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minX = (a.w + b.w) * 0.5;
+            const minY = (a.h + b.h) * 0.5;
+            if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
+              const overlapX = minX - Math.abs(dx);
+              const overlapY = minY - Math.abs(dy);
+              if (overlapY <= overlapX) {
+                const push = overlapY * 0.52;
+                if (dy >= 0) { a.y -= push; b.y += push; }
+                else { a.y += push; b.y -= push; }
+              } else {
+                const push = overlapX * 0.52;
+                if (dx >= 0) { a.x -= push; b.x += push; }
+                else { a.x += push; b.x -= push; }
+              }
+            }
+          }
+        }
+      }
+
+      // Render cards + crisp SVG leader connectors from card bottom to 3D stem top
+      let svgLines = '';
+      const strokeCol = isDark ? 'rgba(148,163,184,0.48)' : 'rgba(100,116,139,0.45)';
+      items.forEach((it) => {
+        // Keep cards below top header bar
+        it.y = Math.max(145, Math.min(h - 24, it.y));
+        it.rec.labelEl.style.left = `${it.x}px`;
+        it.rec.labelEl.style.top = `${it.y}px`;
+        it.rec.labelEl.style.zIndex = Math.round((1 - it.z) * 40) + 6;
+        const dist = Math.hypot(it.x - it.ax, it.y - it.ay);
+        if (dist > 4 && !it.rec.labelEl.classList.contains('dimmed')) {
+          svgLines += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${it.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.6" fill="${strokeCol}"/>`;
+        }
+      });
+      leaderSvg.innerHTML = svgLines;
+
+      zoneLabels.forEach((zl) => {
+        tmpVec.copy(zl.pos).project(camera);
+        const sx = (tmpVec.x * 0.5 + 0.5) * w;
+        const sy = (-tmpVec.y * 0.5 + 0.5) * h;
+        if (tmpVec.z > 1) {
+          zl.el.style.display = 'none';
+        } else {
+          zl.el.style.display = 'block';
+          zl.el.style.left = `${sx}px`;
+          zl.el.style.top = `${sy}px`;
+        }
+      });
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth camera interpolation
+      const lerpFactor = 1 - Math.exp(-dt * 9);
+      camState.yaw += (camState.goalYaw - camState.yaw) * lerpFactor;
+      camState.pitch += (camState.goalPitch - camState.pitch) * lerpFactor;
+      camState.zoom += (camState.goalZoom - camState.zoom) * lerpFactor;
+      camState.target.lerp(camState.goalTarget, lerpFactor);
+      updateCameraImmediate();
+
+      // Pulse beacons for blocked/alert nodes
+      const tSec = now * 0.003;
+      nodeMap.forEach((rec) => {
+        if (rec.beacon) {
+          rec.beacon.rotation.y += dt * 2.2;
+          rec.beacon.position.y = rec.stemTop.y - 0.85 + Math.sin(tSec * 1.4) * 0.10;
+        }
+      });
+
+      tickFlowAnimation(dt);
+      renderer.render(scene, camera);
+      projectLabels();
+    }
+
+    window.addEventListener('resize', () => {
+      const asp = window.innerWidth / window.innerHeight;
+      camera.left = (-frustumSize * asp) / 2;
+      camera.right = (frustumSize * asp) / 2;
+      camera.top = frustumSize / 2;
+      camera.bottom = -frustumSize / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. CONTROLS, THEME, IMPORT/EXPORT & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+    }
+
+    function setSimMode(mode, rebuild = true) {
+      simMode = mode;
+      const btnAsIs = document.getElementById('btn-asis');
+      const btnToBe = document.getElementById('btn-tobe');
+      const badge = document.getElementById('state-badge');
+
+      if (mode === 'asis') {
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+        btnToBe.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = '现状诊断 As-Is';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+      } else {
+        btnToBe.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
+        btnAsIs.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        badge.textContent = 'AI 升级目标态 To-Be';
+        badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+      }
+      if (rebuild) buildView(currentViewIdx, true);
+    }
+
+    document.getElementById('btn-asis').addEventListener('click', () => {
+      setSimMode('asis', true);
+      showToast('已切换至：现状诊断 As-Is');
+    });
+    document.getElementById('btn-tobe').addEventListener('click', () => {
+      setSimMode('tobe', true);
+      showToast('已切换至：AI 升级目标态 To-Be');
+    });
+
+    document.getElementById('btn-play-flow').addEventListener('click', () => {
+      if (isPlayingFlow) stopFlowAnimation();
+      else startFlowAnimation();
+    });
+
+    document.getElementById('flow-selector').addEventListener('change', (e) => {
+      activeFlowIdx = parseInt(e.target.value, 10) || 0;
+      if (isPlayingFlow) startFlowAnimation();
+    });
+
+    // Layer filters
+    document.querySelectorAll('#filter-bar button[data-layer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLayer = btn.dataset.layer;
+        document.querySelectorAll('#filter-bar button[data-layer]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyHighlightState();
+      });
+    });
+
+    function toggleOnlyBottleneck() {
+      onlyBottleneck = !onlyBottleneck;
+      document.getElementById('btn-only-bottleneck').classList.toggle('active', onlyBottleneck);
+      applyHighlightState();
+      showToast(onlyBottleneck ? '已聚焦：仅显示瓶颈与预警节点' : '已恢复显示全部节点');
+    }
+    document.getElementById('btn-only-bottleneck').addEventListener('click', toggleOnlyBottleneck);
+    document.getElementById('kpi-bottleneck-btn').addEventListener('click', toggleOnlyBottleneck);
+
+    // Theme toggle
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      isDark = !isDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('btn-theme').textContent = isDark ? '☀ 浅色' : '🌙 深色';
+      rebuildGrid();
+      buildView(currentViewIdx, true);
+    });
+
+    // Fullscreen
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => showToast('当前预览窗口不支持全屏'));
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Camera presets
+    document.getElementById('cam-iso').addEventListener('click', () => setCameraGoal(0.32, 0.72, null, null));
+    document.getElementById('cam-top').addEventListener('click', () => setCameraGoal(0, 1.46, null, null));
+    document.getElementById('cam-low').addEventListener('click', () => setCameraGoal(Math.PI / 4, 0.36, null, null));
+    document.getElementById('cam-zoom-in').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 1.18, null));
+    document.getElementById('cam-zoom-out').addEventListener('click', () => setCameraGoal(null, null, camState.goalZoom * 0.85, null));
+    document.getElementById('cam-reset').addEventListener('click', () => buildView(currentViewIdx, false));
+
+    // Drawer & Legend
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      const body = document.getElementById('legend-body');
+      const btn = document.getElementById('btn-toggle-legend');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? '展开' : '收起';
+    });
+
+    // Presentation controls
+    document.getElementById('btn-present').addEventListener('click', () => {
+      if (isPresenting) exitPresentation();
+      else enterPresentation(0);
+    });
+    document.getElementById('btn-exit-present').addEventListener('click', exitPresentation);
+    document.getElementById('pres-prev').addEventListener('click', () => goToPresStep(presStep - 1));
+    document.getElementById('pres-next').addEventListener('click', () => goToPresStep(presStep + 1));
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'p' || e.key === 'P') {
+        if (isPresenting) exitPresentation();
+        else enterPresentation(0);
+      } else if (e.key === 'Escape') {
+        if (isPresenting) exitPresentation();
+        else closeDrawer();
+      } else if (isPresenting && e.key === 'ArrowRight') {
+        goToPresStep(presStep + 1);
+      } else if (isPresenting && e.key === 'ArrowLeft') {
+        goToPresStep(presStep - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (isPlayingFlow) stopFlowAnimation();
+        else startFlowAnimation();
+      }
+    });
+
+    // Import / Export Modal (supports extracting WF_DATA from original HTML or JSON!)
+    const importModal = document.getElementById('import-modal');
+    document.getElementById('btn-import').addEventListener('click', () => {
+      importModal.classList.remove('hidden');
+      importModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-import').addEventListener('click', () => {
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          let parsed = null;
+          if (file.name.endsWith('.json')) {
+            parsed = JSON.parse(text);
+          } else {
+            // Extract WF_DATA JSON block from original HTML
+            const match = text.match(/WF_DATA\s*=\s*(\{[\s\S]*?\})\s*;\s*(?:const|let|var|WF_OPTS|\/\*|\n)/);
+            if (match && match[1]) {
+              parsed = JSON.parse(match[1]);
+            }
+          }
+          if (!parsed || !Array.isArray(parsed.views)) {
+            showToast('未识别到有效的 WF_DATA.views 数据结构');
+            return;
+          }
+          // Normalize imported nodes for v2.0 engine
+          parsed.views.forEach(v => {
+            v.nodes = (v.nodes || []).map(n => ({
+              ...n,
+              dept: n.dept || n.group || '业务节点',
+              status: n.status || (n.alert ? 'alert' : (n.blocked ? 'blocked' : 'normal')),
+              value: typeof n.value === 'number' ? Math.round(n.value <= 1 ? n.value * 100 : n.value) : 75,
+              aiMode: n.aiMode || 'hybrid'
+            }));
+          });
+          WF_DATA = parsed;
+          document.getElementById('app-title').textContent = parsed.meta?.title || '导入的企业运行态视图';
+          importModal.classList.add('hidden');
+          importModal.classList.remove('flex');
+          buildView(0, false);
+          showToast(`成功导入 ${parsed.views.length} 个视图数据！`);
+        } catch (err) {
+          showToast('解析失败：请确认文件包含合法的 WF_DATA JSON');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(WF_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'WF_DATA_v2_baseline.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出当前 7 视图 JSON 基准');
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      WF_DATA = JSON.parse(JSON.stringify(DEFAULT_WF_DATA));
+      document.getElementById('app-title').textContent = WF_DATA.meta.title;
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+      buildView(0, false);
+      showToast('已恢复内置 7 视图基准数据');
+    });
+
+    // =========================================================================
+    // 11B. FULL-FACTORY ROLE DIAGNOSTIC MATRIX MODAL
+    // =========================================================================
+    let matrixDeptFilter = 'all';
+    let matrixStatusFilter = 'all';
+    const matrixModal = document.getElementById('matrix-modal');
+
+    function openMatrixModal(defaultStatus = 'all') {
+      matrixStatusFilter = defaultStatus;
+      document.getElementById('matrix-status-filter').value = defaultStatus;
+      renderMatrixFilters();
+      renderMatrixTable();
+      matrixModal.classList.remove('hidden');
+      matrixModal.classList.add('flex');
+    }
+
+    function closeMatrixModal() {
+      matrixModal.classList.add('hidden');
+      matrixModal.classList.remove('flex');
+    }
+
+    function renderMatrixFilters() {
+      const wrap = document.getElementById('matrix-dept-filters');
+      wrap.innerHTML = '';
+      const depts = ['all', ...new Set(FDE_ROLES_DB.map(r => r.dept))];
+      depts.forEach(d => {
+        const b = document.createElement('button');
+        b.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+          matrixDeptFilter === d
+            ? 'bg-indigo-600 text-white'
+            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        b.textContent = d === 'all' ? '全部部门' : d;
+        b.addEventListener('click', () => {
+          matrixDeptFilter = d;
+          renderMatrixFilters();
+          renderMatrixTable();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrix-tbody');
+      tbody.innerHTML = '';
+      let count = 0;
+
+      FDE_ROLES_DB.forEach(r => {
+        if (matrixDeptFilter !== 'all' && r.dept !== matrixDeptFilter) return;
+        r.scenarios.forEach(sc => {
+          if (matrixStatusFilter !== 'all' && sc.verifyStatus !== matrixStatusFilter) return;
+          count++;
+          const vst = VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition align-top';
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 min-w-[140px]">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white mb-1" style="background:${getDeptColor(r.dept)}">${r.dept}</span>
+              <div>
+                <button class="btn-jump-role font-extrabold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-sky-400 text-left underline-offset-2 hover:underline">${r.role}</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${sc.title}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[155px]">
+              <div class="flex flex-wrap gap-1">${sc.inputs.map(x => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">${x}</span>`).join('')}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <ul class="list-disc pl-3.5 space-y-0.5 text-[11.5px] text-slate-700 dark:text-slate-200">${sc.decisions.map(x => `<li>${x}</li>`).join('')}</ul>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[170px]">
+              <div class="font-semibold text-emerald-700 dark:text-emerald-300 text-[11.5px]">${sc.outputs.join(' / ')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">→ ${sc.downstream}</div>
+            </td>
+            <td class="py-2.5 px-2.5 min-w-[190px]">
+              <div class="text-[11.5px] font-medium text-indigo-700 dark:text-sky-300">${sc.aiHook}</div>
+              <div class="text-[10.5px] text-slate-500 mt-1">人审：${sc.humanRole}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+              <button class="btn-tbl-verify px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${vst.cls}" title="点击切换核实状态">${vst.label}</button>
+            </td>
+          `;
+          tr.querySelector('.btn-tbl-verify').addEventListener('click', () => {
+            sc.verifyStatus = (VERIFY_STATES[sc.verifyStatus] || VERIFY_STATES.H).next;
+            renderMatrixTable();
+            updateDemoKpi();
+          });
+          tr.querySelector('.btn-jump-role').addEventListener('click', () => {
+            closeMatrixModal();
+            const rdIdx = WF_DATA.views.findIndex(v => v.id === 'role_diag');
+            if (rdIdx >= 0) {
+              buildView(rdIdx, false);
+              const matchNode = WF_DATA.views[rdIdx].nodes.find(n => n.roleRef === r.id);
+              if (matchNode) selectNode(matchNode.id, true);
+            }
+          });
+          tbody.appendChild(tr);
+        });
+      });
+
+      document.getElementById('matrix-summary').textContent = `共 ${count} 项岗位 AI 场景`;
+    }
+
+    document.getElementById('btn-matrix').addEventListener('click', () => openMatrixModal('all'));
+    document.getElementById('kpi-demo-btn').addEventListener('click', () => openMatrixModal('demo'));
+    document.getElementById('btn-close-matrix').addEventListener('click', closeMatrixModal);
+    document.getElementById('matrix-status-filter').addEventListener('change', (e) => {
+      matrixStatusFilter = e.target.value;
+      renderMatrixTable();
+    });
+
+    // =========================================================================
+    // 12. INITIALIZE
+    // =========================================================================
+    buildView(0, false);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

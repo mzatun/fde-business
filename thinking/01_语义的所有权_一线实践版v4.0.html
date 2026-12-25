@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语义的所有权 · 一线实践版 v4.0 · 企业数智化与 AI 智能体建设</title>
+<style>
+:root{
+    --paper:#f4efe4; --paper2:#efe8d8; --card:#faf6ec; --ink:#26211b; --ink2:#4a4137;
+    --muted:#8a7f6d; --line:#d9cfb9; --accent:#2f5d62; --accent2:#b5502e; --gold:#a9842c; --green:#2e7d4f;
+    --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun","STSong",Georgia,serif;
+    --maxw:768px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.9;font-size:17px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .toc{position:fixed;top:0;left:0;width:272px;height:100vh;overflow-y:auto;background:var(--paper2);border-right:1px solid var(--line);padding:24px 16px 40px;z-index:40}
+  .main{max-width:calc(var(--maxw) + 272px);margin:0 auto;padding:0 20px}
+  article{max-width:var(--maxw);margin:0 auto;padding:0 6px 90px}
+  @media(min-width:1040px){.main{margin-left:272px}}
+  .toc h4{font-family:var(--serif);font-size:12.5px;letter-spacing:.26em;color:var(--muted);margin:0 0 4px;font-weight:600}
+  .toc .runhead{font-family:var(--serif);font-size:14.5px;color:var(--accent);font-weight:700;margin:0 0 16px;line-height:1.5;border-bottom:2px solid var(--accent);padding-bottom:10px}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc a{display:block;text-decoration:none;color:var(--ink2);padding:4px 9px;border-radius:5px;font-size:13px;line-height:1.42;border-left:2px solid transparent}
+  .toc a.l1{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:13.5px;margin-top:8px}
+  .toc a.l2{padding-left:20px;font-size:12.2px;color:var(--muted)}
+  .toc a:hover{background:#e7dfcc;color:var(--accent2)}
+  .toc a.active{background:#fff;color:var(--accent2);border-left-color:var(--accent2);font-weight:600}
+  .toc-toggle{display:none}
+  .mast{max-width:var(--maxw);margin:0 auto;padding:66px 6px 8px}
+  .kicker{font-size:12.5px;letter-spacing:.3em;color:var(--accent2);font-weight:700}
+  h1.title{font-family:var(--serif);font-size:clamp(29px,5vw,46px);line-height:1.22;margin:14px 0 6px;font-weight:800}
+  .subtitle{font-family:var(--serif);font-size:clamp(16px,2.3vw,21px);color:var(--accent);line-height:1.5;margin:0 0 24px;font-weight:500}
+  .byline{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;margin:0 0 10px;font-size:13.2px;color:var(--ink2);display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .byline b{color:var(--muted);font-weight:600}
+  .tags{margin:20px 0 4px;font-size:12.3px;color:var(--muted)}
+  .tags span{display:inline-block;background:#e9e0cc;color:var(--accent);border-radius:20px;padding:3px 11px;margin:4px 5px 4px 0}
+  h2{font-family:var(--serif);font-size:clamp(22px,3.3vw,29px);color:var(--ink);margin:68px 0 6px;line-height:1.3;font-weight:800;padding-top:8px}
+  h2 .no{display:block;font-family:var(--sans);font-size:12.2px;letter-spacing:.22em;color:var(--accent2);font-weight:700;margin-bottom:9px}
+  h2::after{content:"";display:block;width:54px;height:3px;background:var(--gold);margin-top:15px;border-radius:2px}
+  h3{font-family:var(--serif);font-size:clamp(17px,2.3vw,20px);color:var(--accent);margin:42px 0 10px;font-weight:700}
+  h3 .sn{color:var(--gold);font-family:var(--sans);font-size:.8em;margin-right:.5em;font-weight:700}
+  h4{font-family:var(--serif);font-size:16px;color:var(--ink);margin:26px 0 6px;font-weight:700}
+  p{margin:0 0 19px;color:var(--ink2);text-align:justify}
+  .lead::first-letter{font-family:var(--serif);font-size:64px;line-height:.72;float:left;padding:8px 12px 0 0;color:var(--accent2);font-weight:800}
+  strong{color:var(--ink);font-weight:700}
+  .cj{background:#efe7d4;border-left:4px solid var(--accent);padding:15px 19px;margin:6px 0 32px;font-family:var(--serif);font-size:16px;color:var(--ink);line-height:1.7;border-radius:0 8px 8px 0}
+  .cj b{color:var(--accent2)}
+  .pull{margin:40px 0;padding:6px 0 6px 24px;border-left:5px solid var(--gold);font-family:var(--serif);font-size:clamp(17px,2.4vw,21px);line-height:1.55;color:var(--ink);font-weight:600}
+  .pull small{display:block;font-family:var(--sans);font-size:12.3px;color:var(--muted);font-weight:400;margin-top:8px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:32px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 17px 15px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent2)}
+  .stat .num{font-family:var(--serif);font-size:clamp(24px,4.3vw,35px);font-weight:800;color:var(--accent);line-height:1}
+  .stat .num small{font-size:.42em;color:var(--muted);font-weight:600}
+  .stat .lab{font-size:12.8px;color:var(--ink2);margin-top:7px;line-height:1.5}
+  .stat .src{font-size:10.8px;color:var(--muted);margin-top:5px}
+  figure{margin:36px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}
+  figure svg{width:100%;height:auto;display:block}
+  figcaption{font-size:12.3px;color:var(--muted);margin-top:11px;text-align:center;line-height:1.6;font-family:var(--sans)}
+  figcaption b{color:var(--accent);font-family:var(--serif)}
+  .tblwrap{overflow-x:auto;margin:26px 0}
+  table{border-collapse:collapse;width:100%;font-size:12.8px;color:var(--ink2)}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper2);font-family:var(--serif);color:var(--ink);font-weight:700;font-size:12.8px}
+  td.ok{color:var(--green);font-weight:700}
+  td.warn{color:#b07519;font-weight:600}
+  td.no{color:var(--accent2);font-weight:600}
+  .caption{font-size:12.2px;color:var(--muted);margin:-16px 0 24px;font-style:italic}
+  .box{border:1px solid var(--line);border-radius:10px;padding:17px 19px;margin:28px 0;background:var(--card)}
+  .box.red{border-left:5px solid var(--accent2);background:#f7ece2}
+  .box.blue{border-left:5px solid var(--accent);background:#eaf1ee}
+  .box .h{font-family:var(--serif);font-weight:700;color:var(--accent2);margin-bottom:8px;font-size:15.5px}
+  .box.blue .h{color:var(--accent)}
+  .box ul{margin:0;padding-left:20px}
+  .box li{margin:6px 0;font-size:14.2px;color:var(--ink2)}
+  .qa{font-family:var(--serif);font-size:15.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 19px;margin:22px 0}
+  .qa .q{color:var(--accent2);font-weight:700}
+  .qa .a{display:block;margin-top:8px;color:var(--ink2);font-family:var(--sans);font-size:14.2px}
+  .outro{background:var(--accent);color:#f2ede1;border-radius:14px;padding:32px 28px;margin:52px 0 10px}
+  .outro h2{color:#fff;margin-top:0}.outro h2::after{background:var(--gold)}
+  .outro h2 .no{color:var(--gold)}
+  .outro p{color:#e7e0d1}
+  footer{max-width:var(--maxw);margin:40px auto 0;padding:24px 6px 60px;border-top:1px solid var(--line);font-size:12.8px;color:var(--muted);line-height:1.8}
+  footer .sig{font-family:var(--serif);color:var(--ink2);font-size:13.6px;margin-bottom:10px}
+  hr.sep{border:none;border-top:1px dashed var(--line);margin:46px 0}
+  .lvl{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#e9e0cc;color:var(--accent);margin-right:5px}
+  @media(max-width:1039px){
+    .toc{position:fixed;top:0;left:0;right:0;width:auto;height:auto;max-height:0;overflow:hidden;transition:max-height .3s;border-right:none;border-bottom:1px solid var(--line)}
+    .toc.open{max-height:80vh;overflow-y:auto}
+    .main{margin:0}
+    .toc-toggle{display:block;position:sticky;top:0;z-index:60;width:100%;text-align:left;background:var(--accent);color:#fff;border:none;padding:12px 18px;font-size:14px;font-family:var(--serif);cursor:pointer}
+    .byline,.stats{grid-template-columns:1fr}
+  }
+  @media print{.toc,.toc-toggle{display:none}.main{margin:0}body{background:#fff}}
+/* ===== v4.0 一线实践版新增组件 ===== */
+.toc a.l0{display:block;margin-top:18px;padding:6px 9px;font-family:var(--serif);font-size:12px;letter-spacing:.12em;color:var(--accent2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#e9e0cb;border-radius:4px;font-weight:700}
+.part{margin:70px 6px 0;padding:18px 20px;border:1px solid var(--line);border-top:3px solid var(--accent2);background:var(--card);border-radius:10px}
+.part .pno{font-size:12px;letter-spacing:.28em;color:var(--accent2);font-weight:700}
+.part .ptitle{font-family:var(--serif);font-size:clamp(20px,3vw,27px);font-weight:800;margin:6px 0;color:var(--ink)}
+.part .pdesc{font-size:14.5px;color:var(--ink2);line-height:1.8;margin:0}
+.bounds{border:1px dashed var(--gold);background:#f8f3e4;border-radius:10px;padding:15px 19px;margin:26px 0}
+.bounds .h{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:14.5px;margin-bottom:6px}
+.bounds ul{margin:6px 0 0;padding-left:20px}
+.bounds li{margin:5px 0;font-size:14.5px;line-height:1.75;color:var(--ink2)}
+.dual{border-left:4px solid var(--gold);background:#f7f1df;padding:13px 18px;margin:24px 0;border-radius:0 8px 8px 0}
+.dual .who{display:block;font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.08em;margin-bottom:5px}
+.dual p{margin:0 0 8px;font-size:15px;line-height:1.8;color:var(--ink2)}
+.dual p:last-child{margin-bottom:0}
+.field{border-left:4px solid var(--accent);background:#ebf0ec;padding:13px 18px;margin:24px 0;border-radius:0 8px 8px 0}
+.field .who{display:block;font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.08em;margin-bottom:5px}
+.field p{margin:0 0 8px;font-size:15px;line-height:1.8;color:var(--ink2)}
+.field p:last-child{margin-bottom:0}
+.tier{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.tier>div{border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:13.5px;line-height:1.72;color:var(--ink2);background:var(--card)}
+.tier .t{display:block;font-weight:700;font-size:12px;letter-spacing:.1em;margin-bottom:4px}
+.tier .ti .t{color:var(--green)}
+.tier .ta .t{color:var(--accent)}
+@media(max-width:760px){.tier{grid-template-columns:1fr}}
+.exp{border:1px solid var(--line);border-left:5px solid var(--accent2);background:var(--card);border-radius:0 10px 10px 0;padding:14px 18px;margin:22px 0}
+.exp .eh{margin-bottom:7px}
+.exp .eno{display:inline-block;font-family:var(--serif);font-size:12px;color:#fff;background:var(--accent2);font-weight:700;letter-spacing:.08em;padding:1px 8px;border-radius:4px;margin-right:8px;vertical-align:2px}
+.exp h3{display:inline;font-family:var(--serif);font-size:17.5px;margin:0;color:var(--ink);line-height:1.6;font-weight:800}
+.exp p{margin:0 0 7px;font-size:15px;line-height:1.8}
+.exp .lab{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:6px;background:var(--paper2);white-space:nowrap}
+.exp .edge{color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:11px;font-size:14px}
+.exp .src{font-size:12.3px;color:var(--muted);margin-top:5px}
+</style>
+</head>
+<body>
+<button class="toc-toggle" id="tocToggle">☰ 目录 · 语义的所有权 v4.0（一线实践版）</button>
+
+<nav class="toc" id="toc">
+  <h4>一线实践版 · v4.0</h4>
+  <div class="runhead">语义的所有权<br>企业数智化与AI智能体建设</div>
+  <ol>
+    <li><a class="l1" href="#c0">〇 缘起与读法</a></li>
+    <li><a class="l0" href="#p1">第一篇 · 我们的现场</a></li>
+    <li><a class="l1" href="#c1">一 七条业务线与五段闭环</a></li>
+    <li><a class="l2" href="#s1-1">1.1 七条业务线全景</a></li>
+    <li><a class="l2" href="#s1-2">1.2 五段闭环</a></li>
+    <li><a class="l2" href="#s1-3">1.3 人机协作四步</a></li>
+    <li><a class="l2" href="#s1-4">1.4 我们交付什么</a></li>
+    <li><a class="l0" href="#p2">第二篇 · 十二条经验</a></li>
+    <li><a class="l1" href="#c2">二 十二条经验卡</a></li>
+    <li><a class="l1" href="#c3">三 踩过的坑与六条底线</a></li>
+    <li><a class="l0" href="#p3">第三篇 · 用公开证据校准</a></li>
+    <li><a class="l1" href="#c4">四 四个分母</a></li>
+    <li><a class="l1" href="#c5">五 三处悬空</a></li>
+    <li><a class="l1" href="#c6">六 本体的窗口、边界与本体税</a></li>
+    <li><a class="l1" href="#c7">七 时长、工具与闸门</a></li>
+    <li><a class="l1" href="#c8">八 权责层与硬约束</a></li>
+    <li><a class="l1" href="#c9">九 四格、三档与六赛道</a></li>
+    <li><a class="l1" href="#c10">十 结论：六句我们自己信的话</a></li>
+    <li><a class="l1" href="#outro">结语 · 我们敢写进合同的话</a></li>
+    <li><a class="l1" href="#apxP">附录 P 我方实践证据台账（P 级）</a></li>
+    <li><a class="l1" href="#apxA">附录 A 公开底账（103 条）</a></li>
+    <li><a class="l2" href="#apxB">附录 B 信源十类矩阵</a></li>
+    <li><a class="l2" href="#apxC">附录 C 撤下·纠偏·被夸大数字</a></li>
+    <li><a class="l2" href="#apxD">附录 D 待核实清单</a></li>
+    <li><a class="l2" href="#apxE">附录 E 口径冲突对照（15 组）</a></li>
+    <li><a class="l2" href="#apxF">附录 F 术语与两版对照</a></li>
+    <li><a class="l2" href="#apxG">附录 G 借鉴与立场声明</a></li>
+  </ol>
+</nav>
+
+<header>
+  <div class="mast">
+    <div class="kicker">一线实践版 · v4.0（在 v3.0 双师讲读版基础上，以我方业务实践为主线重排）</div>
+    <h1 class="title">语义的所有权</h1>
+    <p class="subtitle">企业数智化与 AI 智能体建设——7 条业务线、11 个 FDE 交付包里的经验与判断</p>
+    <div class="byline">
+      <div><b>执笔人</b>　钟广锐（嘉应学院 · GIS/遥感副教授 · 软件架构师）</div>
+      <div><b>重写时点</b>　2026年12月21日</div>
+      <div><b>性质</b>　一线实践版 · 以我方交付与教学实践为行文主干，公开研究证据退居“校准”一篇</div>
+      <div><b>证据双轨</b>　P 级台账 24 项（目录实存）· N 级公开底账 103 条（沿用 v2.0）· 手写图 7 幅</div>
+      <div><b>文风基线</b>　双师文风宪法 V2.0（原理—逻辑—工程 · 五立五禁）</div>
+    </div>
+    <div class="tags">
+      <span>语义所有权</span><span>本体税</span><span>按件验收</span><span>人工闸口</span><span>轻契约</span><span>FDE</span><span>人机协作</span><span>成果即证据</span>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+<article>
+
+<h2 id="c0"><span class="no">〇 · 缘起</span>这一版为什么重写</h2>
+<div class="cj">上一版（v3.0 双师讲读版）是一份宏观研究：103 条公开底账、14 章、10 幅图，回答“行业处在什么位置、为什么、出路在哪”。这一版换了一副账本——先讲我们自己的 7 条业务线、11 个 FDE 交付包与几十份教学成果，再讲从中得出的十二条经验，最后才请公开证据回来给经验做压力测试。</div>
+
+<p>换账本的理由很具体：v3.0 写完，有读者只问了一句——<strong>“这些跟你们自己做的有什么关系？”</strong>问得对。一份以“语义的所有权”为题的报告，如果通篇只有别人的数据、没有自己的交付，那它自己就犯了这个病：<strong>判断停在了纸面，没有回到能够签字的现场。</strong>所以这一版把顺序倒过来：先亮现场，再谈经验，最后校准。</p>
+
+<div class="bounds">
+  <div class="h">这一版的三条规矩</div>
+  <ul>
+    <li><b>凡说“我们”，都能回到目录。</b>每一条经验都挂 P 编号，P 级台账见附录 P；引用前先核目录实存，不凭记忆（成果即证据）。</li>
+    <li><b>把经验当假设，用公开证据做压力测试。</b>我们的现场是小样本（24 单、5 个标签、5 个案例）；凡是与公开底账（N 编号）打架的地方，以能被第三方复核的为准。</li>
+    <li><b>踩坑与成绩同权。</b>第三篇把“反复返工后固化的底线”与“我们交付里出过的五处错判”原样列出来——不写失败的报告，不值得信。</li>
+  </ul>
+</div>
+
+<p><b>两条证据线，两个记号。</b>为了避免“自己夸自己”，全文把两类证据分开标：</p>
+<div class="tblwrap"><table>
+<thead><tr><th>证据线</th><th>记号</th><th>含义</th><th>怎么核</th></tr></thead>
+<tbody>
+<tr><td>我方实践</td><td><b>P-01 ～ P-24</b></td><td>P1＝带验收／测试报告／规则集／客户签字的可复核产物；P2＝方案、手册、指导书；P3＝一线复盘与口述判断</td><td>回目录实存；台账见附录 P（含“能证明什么／不能证明什么”两栏）</td></tr>
+<tr><td>公开研究</td><td><b>N1 ～ N103</b></td><td>沿用 v2.0 的底账：A＝一手或权威直引，B＝权威二手，C＝利益相关自述；四态标注</td><td>回原文；见附录 A（原样保留，未改一字）</td></tr>
+</tbody></table></div>
+
+<div class="tier">
+  <div class="ti"><span class="t">入门 · 30 分钟怎么读</span>先读「二 十二条经验卡」（每张卡五行：现场 → 当时怎么判 → 后来验证 → 可迁移规则 → 边界），再翻「三 踩过的坑与六条底线」。这两部分读完，等于听了一次我们的内部复盘；第三篇留到要引用数据时再翻。</div>
+  <div class="ta"><span class="t">科研与评审视角 · 怎么抽查</span>挑经验 02、04、05 三张卡，回附录 P 找对应 P 编号，再在附录 A 里找同一议题的公开底账（如 N34、N53、N73），看我们说的与公开数据是否打架。打架的那一条，比一致的那九条更有信息。</div>
+</div>
+
+<div class="field">
+  <span class="who">写在前面的实话</span>
+  <p>我们做的是小生意：梅州本地可驻场，全国可远程；客户多是几十人到几百人的制造、食品、餐饮、物流企业。我们的样本量很小，所以我们把“我们怎么做的”与“行业怎么样”严格分开写——前者是经验，后者是证据。</p>
+</div>
+
+<div class="part" id="p1">
+  <div class="pno">第 一 篇</div>
+  <div class="ptitle">我们的现场</div>
+  <p class="pdesc">这一篇讲三件事：手上有什么（七条业务线与五段闭环）、怎么干活（人机协作四步）、按什么规矩接活与验收（三种形态、三条边界）。不评价对错，先把“我们是谁”摆清楚——后面的经验，都长在这块地基上。</p>
+</div>
+
+<h2 id="c1"><span class="no">一 · Our ground</span>七条业务线与五段闭环</h2>
+<div class="cj">我们的七条线不是七个孤岛。它们共用一套认知骨架（原理—逻辑—工程），共享一批可复用资产（技能包、指导书、模板），构成“教学发现问题 → 科研验证边界 → 工程固化能力 → 企业交付产生案例 → 案例回流教学”的闭环。本章把这张全景图摊开。</div>
+
+<h3 id="s1-1"><span class="sn">1.1</span>七条业务线全景</h3>
+<p>七条线按“产—研—用—教”四类归位：<b>产</b>是 AI 工程与软件开发（可交付的工具化能力）；<b>研</b>是科研（方法论的验证与边界）；<b>用</b>是 FDE 业务与低空无人机模型训练业务（企业现场方法论的源头）；<b>教</b>是课程建设与教学产品（成果回流教学的转化层与生产车间）。</p>
+
+<div class="tblwrap"><table>
+<thead><tr><th>业务线</th><th>目录</th><th>目录单元</th><th>核心成果形态</th><th>在融合中的位置</th></tr></thead>
+<tbody>
+<tr><td>FDE 业务</td><td>个人OPC&amp;FDE/FDE业务</td><td>19</td><td>交付包、案例、指导书、诊断工具</td><td><b>用</b>：企业现场方法论的源头</td></tr>
+<tr><td>科研</td><td>research_projects</td><td>20</td><td>论文复现、可视摘要、课题、技能包</td><td><b>研</b>：方法论的验证与边界</td></tr>
+<tr><td>软件开发</td><td>脚本工具开发</td><td>20</td><td>工具、平台、商业化产品</td><td><b>产</b>：可交付的工具化能力</td></tr>
+<tr><td>低空无人机训练</td><td>个人身份标签/低空无人机模型训练业务</td><td>2</td><td>方法论报告、业务总图、能力包</td><td><b>用</b>：低空业务的对外名片</td></tr>
+<tr><td>课程教学与专业建设</td><td>教学相长/课程及专业建设</td><td>20</td><td>课程、教材、教程、技能包</td><td><b>教</b>：成果回流教学的转化层</td></tr>
+<tr><td>教学技能及应用</td><td>教学相长</td><td>20</td><td>动画、PPT、知识可视化、配图</td><td><b>教</b>：教学产品的生产车间</td></tr>
+<tr><td>AI 工程项目</td><td>AI项目</td><td>20</td><td>工程项目、平台、数据集、验收文档</td><td><b>产</b>：工程交付的主战场</td></tr>
+</tbody></table></div>
+
+<div class="bounds">
+  <div class="h">口径先说明，免得数字被误读</div>
+  <ul>
+    <li>目录单元＝主要成果单元；<b>成果以目录单元与交付物计，不以文件数计</b>。</li>
+    <li>个别目录的文件数含依赖库（node_modules 的 js/ts/map）与训练数据集（jpg/txt），只作规模参考，不作成果数。</li>
+    <li>“已交付”指真实发生过的交付；“方案”不写成“已上线系统”；不承诺未经实测的效果数字。</li>
+  </ul>
+</div>
+
+<h3 id="s1-2"><span class="sn">1.2</span>五段闭环：每一段都有真实产出支撑</h3>
+<p>这张闭环不是概念图。它之所以成立，是因为五段里每一段都能举出一个可核的实例：教学现场的学生卡点做成了 21 篇《AI 时代的大学生学习方法论》；科研的前沿复现（VLM-LU、3DGS、PLUS-InVEST）给出了方法的边界条件；验证过的方法固化成工具与技能包（LabelPaw、H5 评测、cv-model-solution）；企业的真实需求做成交付包（餐饮工作台、食品标签审核、跨境索赔判定）；交付中的判断与失败又回流成课堂案例与方法论章节。</p>
+
+<figure>
+<svg viewBox="0 0 760 205" role="img" aria-label="五段闭环：教学发现问题、科研验证边界、工程固化能力、企业交付产生案例、案例回流教学">
+<text x="380" y="22" text-anchor="middle" font-family="var(--serif)" font-size="15" font-weight="700" fill="#26211b">五段闭环：每一段都有真实产出支撑</text>
+<rect x="20" y="56" width="128" height="52" rx="8" fill="#faf6ec" stroke="#2f5d62" stroke-width="1.6"/>
+<text x="84" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26211b">① 教学发现</text>
+<text x="84" y="96" text-anchor="middle" font-size="10.5" fill="#8a7f6d">学生卡点·课程缺口</text>
+<rect x="168" y="56" width="128" height="52" rx="8" fill="#faf6ec" stroke="#d9cfb9" stroke-width="1.4"/>
+<text x="232" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26211b">② 科研验证</text>
+<text x="232" y="96" text-anchor="middle" font-size="10.5" fill="#8a7f6d">边界条件·复现</text>
+<rect x="316" y="56" width="128" height="52" rx="8" fill="#faf6ec" stroke="#d9cfb9" stroke-width="1.4"/>
+<text x="380" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26211b">③ 工程固化</text>
+<text x="380" y="96" text-anchor="middle" font-size="10.5" fill="#8a7f6d">工具·平台·技能包</text>
+<rect x="464" y="56" width="128" height="52" rx="8" fill="#faf6ec" stroke="#d9cfb9" stroke-width="1.4"/>
+<text x="528" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26211b">④ 企业交付</text>
+<text x="528" y="96" text-anchor="middle" font-size="10.5" fill="#8a7f6d">案例·规则·验收</text>
+<rect x="612" y="56" width="128" height="52" rx="8" fill="#faf6ec" stroke="#d9cfb9" stroke-width="1.4"/>
+<text x="676" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26211b">⑤ 回流教学</text>
+<text x="676" y="96" text-anchor="middle" font-size="10.5" fill="#8a7f6d">课堂案例·方法章节</text>
+<line x1="148" y1="82" x2="160" y2="82" stroke="#b5502e" stroke-width="1.8"/>
+<polygon points="168,82 158,77.5 158,86.5" fill="#b5502e"/>
+<line x1="296" y1="82" x2="308" y2="82" stroke="#b5502e" stroke-width="1.8"/>
+<polygon points="316,82 306,77.5 306,86.5" fill="#b5502e"/>
+<line x1="444" y1="82" x2="456" y2="82" stroke="#b5502e" stroke-width="1.8"/>
+<polygon points="464,82 454,77.5 454,86.5" fill="#b5502e"/>
+<line x1="592" y1="82" x2="604" y2="82" stroke="#b5502e" stroke-width="1.8"/>
+<polygon points="612,82 602,77.5 602,86.5" fill="#b5502e"/>
+<path d="M 676 110 L 676 158 L 84 158 L 84 114" fill="none" stroke="#b5502e" stroke-width="1.8"/>
+<polygon points="84,108 79,118 89,118" fill="#b5502e"/>
+<text x="380" y="178" text-anchor="middle" font-size="11.5" fill="#8a7f6d">方法论与技能包沉淀 → 回流教学，进入下一轮</text>
+</svg>
+<figcaption><b>图 1</b>　五段闭环：教学发现 → 科研验证 → 工程固化 → 企业交付 → 案例回流（据 2026-12-20 七条业务线目录实况扫描与《产教研用融合成果目录与业务分析》整理）。</figcaption>
+</figure>
+
+
+<div class="tblwrap"><table>
+<thead><tr><th>环节</th><th>输入</th><th>产出</th><th>实例</th></tr></thead>
+<tbody>
+<tr><td>教学发现</td><td>学生卡点、课程缺口</td><td>教程、实验体系</td><td>学习方法论 21 篇；空间数据库实验体系（444 文件）</td></tr>
+<tr><td>科研验证</td><td>前沿方法、真实数据</td><td>复现、论文、边界条件</td><td>VLM-LU、3DGS、PLUS-InVEST</td></tr>
+<tr><td>工程固化</td><td>验证过的方法</td><td>工具、平台、技能包</td><td>LabelPaw、H5 评测、cv-model-solution</td></tr>
+<tr><td>企业交付</td><td>真实业务需求</td><td>交付包、案例、规则</td><td>餐饮工作台、食品标签审核、跨境电商索赔</td></tr>
+<tr><td>回流教学</td><td>交付中的判断与失败</td><td>课堂案例、方法论章节</td><td>把 FDE 实践转为学习案例</td></tr>
+</tbody></table></div>
+
+<h3 id="s1-3"><span class="sn">1.3</span>一种生产方式：人机协作四步</h3>
+<p>七条线共用同一种生产方式，这也是我们所说的“人机交互协作业务”的实质：</p>
+<ol>
+  <li><b>人定边界与判断</b>：定义问题、适用条件、验收口径、什么是不能做的。</li>
+  <li><b>AI 做批量与结构</b>：生成结构、图、表格、初稿、代码骨架、多版本对照。</li>
+  <li><b>人做核验与修正</b>：用真实现场检验——异组接手、加一条数据看结论是否变、改变条件看方向是否反。</li>
+  <li><b>沉淀为可复用资产</b>：把这次的判断写成指导书、模板、技能包，下一次调用。</li>
+</ol>
+
+<p>这也解释了为什么我们的教程要走“认—知—行”（原理认、逻辑知、过程行）：它不是文案风格，而是这套生产方式的认知映射。</p>
+
+<div class="dual">
+  <span class="who">双师批注 · 第 3 步“人做核验”具体在做什么</span>
+  <p><b>GIS/遥感视角</b>：判断一条规则是否站得住，最省事的办法是“加一条数据看结论是否变，改变条件看方向是否反”。做遥感解译，加一张不同时相的影像、换一个阈值区间，结论的走向就自己说话。</p>
+  <p><b>系统架构视角</b>：AI 生成的规则集看起来都对，错常常错在“适用前提”上。核验最该盯的不是数字，是那条前提——它从哪来、什么版本、什么时候失效。这一条，在经验 04 里会展开。</p>
+</div>
+
+<h3 id="s1-4"><span class="sn">1.4</span>我们交付什么：三种形态、六条业务线、三条边界</h3>
+<p>三种交付形态，对应三类需求，验收方式都写进合同：</p>
+
+<div class="tblwrap"><table>
+<thead><tr><th>形态</th><th>周期</th><th>验收（写进合同）</th><th>我们做到的</th></tr></thead>
+<tbody>
+<tr><td>单点工具</td><td>1—2 周</td><td>拿你的真实数据亲手测</td><td>酒店订单核对工具、试卷批改脚本、食品标签审核工具</td></tr>
+<tr><td>自动化流水线</td><td>2—6 周</td><td>连续 3 个真实周期自动产出</td><td>周报汇总、多平台比价、账单对账</td></tr>
+<tr><td>业务工作台／系统</td><td>拆期交付，每期 ≤1 个月</td><td>原岗位的人独立走通全流程 + 30／60／90 天指标</td><td>中医问诊系统 v2（线上运行）、餐饮连锁 AI 工作台（脱敏样例）</td></tr>
+</tbody></table></div>
+
+<p>六条业务线按场景划分：<b>合规审核与判定</b>（食品标签、物流索赔、退货判定、模型训练质量放行）、<b>自动化流程与报表</b>、<b>业务系统与工作台</b>、<b>企业知识库与 AI 智能体</b>、<b>AI 应用培训</b>、<b>政务咨询与长期陪伴</b>。合作流程固定为“免费诊断（30 分钟）→ 一页初诊表 + 一句话结论 → 签约后出方案 → 共建验收题 → 验收交接 → 按年维护”。</p>
+
+<div class="tblwrap"><table>
+<thead><tr><th>业务问题</th><th>问的是什么</th><th>决定什么</th></tr></thead>
+<tbody>
+<tr><td>数据从哪来、有几个来源</td><td>一个 Excel 表，还是要对接多个系统、多个人通过微信／邮件发过来</td><td>数据整理的工作量</td></tr>
+<tr><td>谁用、几个人用</td><td>你一个人用，还是部门多人、还要分不同权限</td><td>要不要做界面、权限、并发</td></tr>
+<tr><td>多久跑一次、要不要自动</td><td>用的时候手动跑一次，还是每周／每天定时自动跑、跑完发提醒</td><td>要不要调度、告警、兜底</td></tr>
+<tr><td>要不要留痕、要不要审计</td><td>操作记录要不要保存、出问题能不能查是谁改的</td><td>要不要日志、审计、备份</td></tr>
+</tbody></table></div>
+
+<div class="box blue"><div class="h">三条对外边界，第一次见面就说</div><ul>
+<li><b>不承诺</b>裁员人数与未经实测的效果数字；交付结论仅以可核对的业务结果为据。</li>
+<li><b>不接</b>没有明确验收人的项目——验收必须有甲方指定人签字。</li>
+<li><b>不做</b>需求一直变动的项目——范围变更书面确认、另行报价。</li>
+</ul></div>
+
+<p><b>数据与成果归属</b>：数据不出客户环境；源码、文档、培训一并交付；项目上线后不依赖服务方持续在场；可按年签订维护服务（坏例修复、口径调整、季度复盘）。</p>
+
+<div class="field">
+  <span class="who">现场笔记 · 为什么“不接没有明确验收人的项目”</span>
+  <p>这句话在第一次见面讲，往往会被以为是不给面子。事实相反：没有验收人的项目，做到哪算完由谁的嗓门大决定，最后双方都不体面。先问一句“这个项目验收时谁签字”，比后面三个月的方案都值钱。</p>
+</div>
+
+<div class="part" id="p2">
+  <div class="pno">第 二 篇</div>
+  <div class="ptitle">十二条经验</div>
+  <p class="pdesc">这一篇是全报告的主干。十二条经验，每条都是一个“现场 → 当时怎么判 → 后来验证 → 可迁移规则 → 边界”的小结构。它们不是口号，是下一次开工时可以直接调用的动作；每一条后面都挂 P 编号，可回附录 P 对账。</p>
+</div>
+
+<h2 id="c2"><span class="no">二 · Twelve lessons</span>十二条经验卡</h2>
+<div class="cj">十二条经验按它们被验证的强度排序，不按漂亮程度排序。先看一张索引表；哪一条与你的现场像，再翻卡片看细节。</div>
+
+<div class="tblwrap"><table>
+<thead><tr><th>编号</th><th>经验句</th><th>主要出处</th></tr></thead>
+<tbody>
+<tr><td>01</td><td>先认清对象与业务行为，再谈算法与工具</td><td>P-03、P-14</td></tr>
+<tr><td>02</td><td>完整的窄，优于局部的宽</td><td>P-01</td></tr>
+<tr><td>03</td><td>判定规则是从“一看就不对劲”里长出来的</td><td>P-08、P-02</td></tr>
+<tr><td>04</td><td>规则要有版本、有快照、有停用</td><td>P-01、P-02</td></tr>
+<tr><td>05</td><td>人工闸口不是保守，是验收设计</td><td>P-01</td></tr>
+<tr><td>06</td><td>讲不清楚等于没学会；交给别人能用才算交付</td><td>P-01、P-09</td></tr>
+<tr><td>07</td><td>先确认语义再动手（“融合／重写”的含义可能相反）</td><td>P-09</td></tr>
+<tr><td>08</td><td>正文零制作痕迹；先读内容再定形式</td><td>P-09</td></tr>
+<tr><td>09</td><td>强烈否定即停工</td><td>P-09</td></tr>
+<tr><td>10</td><td>知识按“能否被检索和调用”组织，不按“何时收藏”</td><td>P-20、P-10</td></tr>
+<tr><td>11</td><td>边界与判断归人，批量与结构归 AI，验收归人</td><td>P-01、P-03</td></tr>
+<tr><td>12</td><td>同一套判断换场景仍成立，才叫能力</td><td>P-01、P-02、P-04</td></tr>
+</tbody></table></div>
+
+<div class="exp" id="e1">
+  <div class="eh"><span class="eno">经验 01</span><h3>先认清对象与业务行为，再谈算法与工具</h3></div>
+  <p><span class="lab">现场</span>餐饮连锁 AI 工作台第一版把功能做齐了，业主的第一反应是“不知道第一步点哪”；无人机违规搭建识别，检测模型先出来了，但“什么算违规搭建”这件事没人说清。</p>
+  <p><span class="lab">当时怎么判</span>停下来，先把“每个岗位做什么、产出什么、交给谁”写出来，再谈界面和模型。</p>
+  <p><span class="lab">后来验证</span>v2.0 重做为三认知入口（生意怎么流转／门店怎么归类／岗位怎么分工）＋六段流转图上标「你在这」＋四角色业务操作流，26 项浏览器实测与 145 项自检全过。</p>
+  <p><span class="lab">可迁移规则</span>先画业务流（对象、行为、交付物），再写提示词和界面。判断一个场景该不该上 AI，先看它有没有可枚举的判定口径。</p>
+  <p class="edge"><span class="lab">边界</span>业务本身是探索性的（创意、草稿、方案初期），硬画流程只会把探索变成填表——那时大模型＋提示词就够了，不加结构。</p>
+  <div class="src">出处：P-03、P-14、P-05</div>
+</div>
+
+<div class="exp" id="e2">
+  <div class="eh"><span class="eno">经验 02</span><h3>完整的窄，优于局部的宽</h3></div>
+  <p><span class="lab">现场</span>跨境物流异常索赔判定第一版，不追 15 种链路全齐，先把“两条尾程＋三条干线”这 11 条生效规则做到能签字的程度。</p>
+  <p><span class="lab">当时怎么判</span>选一段 15—30 分钟能判对错的完整工作，把闭环跑满，再谈扩面。</p>
+  <p><span class="lab">后来验证</span>24 单评测（21 单尾程＋3 单头程与仓内），修复后 0 错判、兜底率 25%；硬指标“0 单因工具原因错过索赔窗口”达成。</p>
+  <p><span class="lab">可迁移规则</span>一个能验收的窄流程，胜过十个演示级宽场景；多场景并行是返工之源。</p>
+  <p class="edge"><span class="lab">边界</span>窄不等于不写边界。6 单兜底是设计内的待定（其中 4 单源于客户系统缺字段），写进《交付边界》由客户签字，不能当缺陷捂住。</p>
+  <div class="src">出处：P-01</div>
+</div>
+
+<div class="exp" id="e3">
+  <div class="eh"><span class="eno">经验 03</span><h3>判定规则是从“一看就不对劲”里长出来的</h3></div>
+  <p><span class="lab">现场</span>老板看一眼日报说“这个店的成本不对劲”；工程师看一眼训练集说“这批数据不够格”——这些话以前只存在于人脑子里。</p>
+  <p><span class="lab">当时怎么判</span>追问三句：哪一项、多少算不对、依据哪条；直到能写成字段、阈值、依据条款与例外。</p>
+  <p><span class="lab">后来验证</span>模型训练质量管理长成 31 条数据质量与训练放行判定口径＋5 个操作案例＋“方案生成—执行—诊断”三件套；食品标签审核长成规则集（到过 23 条，其中 3 条因标准更新停用保留）。</p>
+  <p><span class="lab">可迁移规则</span>每条规则都带“依据／例外／谁签字”；写不出依据的，先别写进规则集。</p>
+  <p class="edge"><span class="lab">边界</span>经验规则只在其适用的业务版本内有效；标准一更新，旧条目要停用留档，不能直接删。</p>
+  <div class="src">出处：P-08、P-02、P-04</div>
+</div>
+
+<div class="exp" id="e4">
+  <div class="eh"><span class="eno">经验 04</span><h3>规则要有版本、有快照、有停用</h3></div>
+  <p><span class="lab">现场</span>索赔判定第一次评测，24 单里错了 5 单（20.8%）。逐单复盘，根因是两类：窗口取旧值（版本过期）与例外条款抽自不实来源（假源）。</p>
+  <p><span class="lab">当时怎么判</span>把版本与来源当规则的一部分来管——每条规则带 basis 与外部规则快照号，快照必须含域名类型、抓取日期、生效日期，90 天超期直接阻断；变更走 change_log。</p>
+  <p><span class="lab">后来验证</span>修复后评测集内 0 错判；食品标签规则集里 3 条因标准更新停用（不删）；已按 GB 28050-2025 新国标补规并回归复测 26 个案例。</p>
+  <p><span class="lab">可迁移规则</span>已固化的两条核验纪律：<b>核数字必须核生效日期</b>——版本过期的数值在二手来源中仍被广泛引用；<b>跨源互校覆盖全部引用</b>，包括模型自行给出的 URL。</p>
+  <p class="edge"><span class="lab">边界</span>快照只能证明“当时是这样”，不能证明“现在还是这样”；对变化快的规则，必须写巡检周期。</p>
+  <div class="src">出处：P-01、P-02</div>
+</div>
+
+<div class="exp" id="e5">
+  <div class="eh"><span class="eno">经验 05</span><h3>人工闸口不是保守，是验收设计</h3></div>
+  <p><span class="lab">现场</span>索赔判定设了 4 个人工闸口、8 条禁止事项、6 条已知限制；丢件认定并列三套结论，给不出唯一结论就走兜底转人工。校验器提醒“4 条 high 级规则未设闸口”，我们逐条复核后决定保留不设——理由写进台账。</p>
+  <p><span class="lab">当时怎么判</span>闸口设在“写操作”与“最终签字”上，不设在每一步；每个不设闸口的决定都要有理由和风险出口。</p>
+  <p><span class="lab">后来验证</span>八条交付边界经客户逐条书面确认，验收单四岗签字。</p>
+  <p><span class="lab">可迁移规则</span>写操作与判定结论都要有签字闸口；来源可靠性风险以标注与边界声明处理，不用加闸口的形式掩盖。</p>
+  <p class="edge"><span class="lab">边界</span>闸口挡不住“根本没人来审”——必须同时上“人工复核率”这类常规指标。</p>
+  <div class="src">出处：P-01</div>
+</div>
+
+<div class="exp" id="e6">
+  <div class="eh"><span class="eno">经验 06</span><h3>讲不清楚等于没学会；交给别人能用才算交付</h3></div>
+  <p><span class="lab">现场</span>车间布局图生成器、需求采集模板、FDE 实战指导书——这些交付里最花时间的不是做，而是写到“换一个人照着能跑”。</p>
+  <p><span class="lab">当时怎么判</span>验收标准不写“系统可用”，写“原岗位的人独立走通完整流程”。</p>
+  <p><span class="lab">后来验证</span>索赔判定交付了交付说明一页＋双手册（HTML＋A4 PDF）＋图文操作案例 5 则；数据不出客户环境，源码、文档、培训一并交付，项目结束后不依赖服务方持续在场。</p>
+  <p><span class="lab">可迁移规则</span>最后一次验收由接手的人来做，不由交付人演示。</p>
+  <div class="src">出处：P-01、P-09、P-12</div>
+</div>
+
+<div class="exp" id="e7">
+  <div class="eh"><span class="eno">经验 07</span><h3>先确认语义再动手（“融合／重写”的含义可能相反）</h3></div>
+  <p><span class="lab">现场</span>多次返工后固化成的第一条底线——同一个词，甲乙双方的理解可能相反；“大纲不变”也不等于“原文不动”。</p>
+  <p><span class="lab">当时怎么判</span>动手前把要改什么、不动什么用一句话说清，请发起人回一句“对”。</p>
+  <p><span class="lab">后来验证</span>这条底线与整份报告的主题（语义所有权）正好同构——我们的返工，多半也是“口径没确认就开干”。</p>
+  <p><span class="lab">可迁移规则</span>把“语义确认”做成开工单的第一项，并且留字。</p>
+  <div class="src">出处：P-09（FDE 实战指导书与写作技能中固化的底线）</div>
+</div>
+
+<div class="exp" id="e8">
+  <div class="eh"><span class="eno">经验 08</span><h3>正文零制作痕迹；先读内容再定形式</h3></div>
+  <p><span class="lab">现场</span>图与样式由该篇独有的机制决定；模板批量套壳会让每篇东西长得一样，读者一眼就看出是填出来的。</p>
+  <p><span class="lab">当时怎么判</span>先读内容，再定结构；写作过程、来源说明、文件名后缀、校验话术不进成品。</p>
+  <p><span class="lab">后来验证</span>本轮重写自己也守这条：先读 7 条线与 11 个交付包，再定“现场—经验—校准”的结构，没有套用上一版的骨架。</p>
+  <p><span class="lab">可迁移规则</span>形式从内容长出来；“看起来专业”不是验收标准。</p>
+  <div class="src">出处：P-09</div>
+</div>
+
+<div class="exp" id="e9">
+  <div class="eh"><span class="eno">经验 09</span><h3>强烈否定即停工</h3></div>
+  <p><span class="lab">现场</span>“不行”“又走极端”这类话，通常不是让你再努力一点。</p>
+  <p><span class="lab">当时怎么判</span>把强烈否定当停止信号：先重读要求、复述对方的话，确认语义后再决定改还是停。</p>
+  <p><span class="lab">可迁移规则</span>收到强烈否定，先复述，再动手；没听懂之前，辩解的成本最高。</p>
+  <p class="edge"><span class="lab">边界</span>否定不一定都对；但在没听懂之前，没有资格判断它对不对。</p>
+  <div class="src">出处：P-09</div>
+</div>
+
+<div class="exp" id="e10">
+  <div class="eh"><span class="eno">经验 10</span><h3>知识按“能否被检索和调用”组织，不按“何时收藏”</h3></div>
+  <p><span class="lab">现场</span>本体论知识树、个人知识库、技能封装——本地 205 个技能（2026-10 实测）、ima 平台实名 88 个（2026-10-14 实测）。</p>
+  <p><span class="lab">当时怎么判</span>一条知识只有能被检索到、被调用、被复用，才算资产；否则只是收藏。</p>
+  <p><span class="lab">后来验证</span>知识库检索问答（RAG）项目、技能包“下次直接调用”、“引用前先核目录实存”的作业纪律。</p>
+  <p><span class="lab">可迁移规则</span>给知识建“检索入口”比建“目录”更要紧。</p>
+  <p class="edge"><span class="lab">边界</span>数量可核，质量参差，要按场景筛选；我们不说“205 个技能都好用”。</p>
+  <div class="src">出处：P-20、P-10</div>
+</div>
+
+<div class="exp" id="e11">
+  <div class="eh"><span class="eno">经验 11</span><h3>边界与判断归人，批量与结构归 AI，验收归人</h3></div>
+  <p><span class="lab">现场</span>七条线共用的四步生产方式（见 1.3）：人定边界与判断 → AI 做批量与结构 → 人做核验与修正 → 沉淀为可复用资产。</p>
+  <p><span class="lab">当时怎么判</span>把“谁定边界、谁做核验、谁签字”写进流程，而不是写成口号。</p>
+  <p><span class="lab">后来验证</span>核验动作是具体的——异组接手、加一条数据看结论是否变、改变条件看方向是否反。</p>
+  <p><span class="lab">可迁移规则</span>把“人机分工”写进岗位说明与验收单。</p>
+  <div class="src">出处：P-01、P-03、P-08</div>
+</div>
+
+<div class="exp" id="e12">
+  <div class="eh"><span class="eno">经验 12</span><h3>同一套判断换场景仍成立，才叫能力</h3></div>
+  <p><span class="lab">现场</span>一套“对象—字段—判定—闸口—输出单”的骨架，从跨境索赔挪到退货判定，从食品标签挪到模型训练质量放行；遥感变化分析挪到跨境电商对账。</p>
+  <p><span class="lab">当时怎么判</span>换场景只改对象与规则表，骨架不动；改不动的，说明不是能力，是熟手。</p>
+  <p><span class="lab">后来验证</span>多个交付包共用同一套结构：规则表（rules.csv）＋校验器＋输出单＋边界声明。</p>
+  <p><span class="lab">可迁移规则</span>搬到新场景前问三句：对象换了吗、判据换了吗、谁签字。</p>
+  <div class="src">出处：P-01、P-02、P-04、P-08</div>
+</div>
+
+<h2 id="c3"><span class="no">三 · Scars</span>踩过的坑与六条底线</h2>
+<div class="cj">这一章写我们怎么被返工教出来的。六条底线不是格言，是反复返工后写进写作与交付技能里的约束；另外几处具体的坑，列出来供同行对号入座。</div>
+
+<div class="tblwrap"><table>
+<thead><tr><th>底线</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><b>先确认语义再动手</b></td><td>“融合／重写／精简／保持”含义可能相反；“大纲不变”≠“原文不动”</td></tr>
+<tr><td><b>正文零制作痕迹</b></td><td>写作过程、来源说明、文件名后缀、校验话术不进成品</td></tr>
+<tr><td><b>先读内容再定形式</b></td><td>图与样式由该篇独有机制决定，禁止模板批量套壳</td></tr>
+<tr><td><b>强烈否定即停工</b></td><td>“不行／又走极端”是停止信号，重读要求后再出新版</td></tr>
+<tr><td><b>成果即证据</b></td><td>引用成果前先核目录实存，不凭记忆</td></tr>
+<tr><td><b>能力即契约</b></td><td>承诺交付前核对能力是否真实具备</td></tr>
+</tbody></table></div>
+
+<p>底线之外，有四处具体的坑值得点名：</p>
+
+<div class="box red"><div class="h">四处具体的坑</div><ul>
+<li><b>把演示数据当经营结果。</b>餐饮连锁 AI 工作台全部使用真实结构的脱敏样例，主体虚构，手册里必须写明“不代表任何真实客户经营结果”；责任人一律写岗位、不写姓名。</li>
+<li><b>把校验器的提醒当噪声。</b>索赔判定校验器提醒“4 条 high 级规则未设闸口”，我们逐条复核后有的保留、有的补闸口，理由与风险出口全部留档——提醒要处置，不要静音。</li>
+<li><b>用文件数冒充成果数。</b>一个交付包 305 个文件不等于 305 项成果；我们的口径是“成果以目录单元与交付物计”。</li>
+<li><b>把方案说成已上线。</b>“方案／已交付／已上线”是三种成熟度，写混了就是虚标；不把方案文档说成已上线系统。</li>
+</ul></div>
+
+<div class="dual">
+  <span class="who">双师批注 · 为什么把坑写进正式报告</span>
+  <p><b>科研评审视角</b>：论文里只写成功实验、不写失败对照，评审时最先被问的就是“你的反例呢”。一份报告若只写经验不写坑，它在方法论上就站不住——因为它没有测量自己的误差。</p>
+  <p><b>企业交付现场</b>：客户信不信你，往往不看你做成了什么，而看你能不能说清“上次哪里错了、怎么发现、怎么改的”。五个错判留档、八条边界签字，比任何宣传都管用。</p>
+</div>
+
+<div class="part" id="p3">
+  <div class="pno">第 三 篇</div>
+  <div class="ptitle">用公开证据校准</div>
+  <p class="pdesc">经验容易自证。这一篇把上一版（v3.0）的公开底账缩成“对我们有用的那几页”，用它们回过来压我们自己的十二条经验：四个分母、三处悬空、本体的窗口与边界、本体税、时长与闸门、权责层的硬约束、四格三档六赛道。凡经验与公开底账打架，以能被第三方复核的为准。</p>
+</div>
+
+<h2 id="c4"><span class="no">四 · Four denominators</span>四个分母：我们站在哪一号</h2>
+<div class="cj">四个被反复引用的“失败率”测的是四件事，分母各不相同。分母一清，现状就清楚了：企业 AI 不在集体失败，也不在普遍成功，而是广泛部署、局部增值、极少被度量。</div>
+
+<div class="stats">
+  <div class="stat"><div class="num">5<small>%</small></div><div class="lab">定制／任务型 GenAI 工具进入生产的组织比例；"成功"定义为越过试点并在 6 个月内显著且持续影响 KPI／损益（300+ 公开项目＋52 家组织访谈＋153 份高管问卷）</div><div class="src">MIT NANDA《The GenAI Divide》2025-07／08-18（N1）· 非同行评审、自称初步</div></div>
+  <div class="stat"><div class="num">42<small>%</small></div><div class="lab">2025 年放弃大多数 AI 项目的公司比例（2024 为 17%）；平均每家放弃 46% 的概念验证；障碍前三为数据隐私 38%、安全 38%、成本</div><div class="src">S&amp;P Global《Voice of the Enterprise》n=1006（N5）</div></div>
+  <div class="stat"><div class="num">&gt;40<small>%</small></div><div class="lab">到 2027 年底将被取消的 agentic AI 项目预测；归因为成本上升、价值不清、治理不足；同期真正具备 agent 能力的厂商约 130 家</div><div class="src">Gartner 2025-06-25（N7）· 预测非实测</div></div>
+  <div class="stat"><div class="num">2<small>%</small></div><div class="lab">标普 500 中<strong>长期追踪</strong> GenAI 可量化影响的企业比例（同期 69% 已实际部署、30% 报告过量化影响）</div><div class="src">a16z 引 Yipit 数据 2026-09（N13）</div></div>
+</div>
+
+<p>这三组数字之外，还有三条常被混用的口径：RAND 的“约 80% AI 项目失败”（N4，其“80%”是引用的行业估计，非自测样本比例）、Gartner 的“到 2025 年底至少 30% 的 GenAI 试点在概念验证后被放弃”（N6，预测）、IDC 与联想的“约 33 个 PoC 中 4 个进入生产”（N12）。按“组织未获损益回报”用 N1，按“项目未按期投产”用 N5／N12，按“分析师预测取消”用 N6／N7——三条不可相加、不可取平均、不可互相替换。</p>
+
+<div class="box red"><div class="h">必须同时呈现的反证</div><ul>
+<li>N1 的“95%”是<strong>组织</strong>口径而非项目口径，样本非随机、报告自称初步研究、未经同行评审；批评者指出做过定制试点的组织中约四分之一成功，而非二十分之一（N3）。</li>
+<li>媒体转述把样本写成“150 次访谈＋350 份问卷”，与报告原文不一致（N2）。回到原文不是学究气，是防止结论被翻转的唯一动作。</li>
+<li>把 6 个月与纯损益作为唯一成功标准，会系统性低估省时、降本与质量提升类价值——这恰是多数企业 AI 项目的真实收益形态。</li>
+<li>中国侧的“62% 项目运行三个月后使用频次大降”“离散制造渗透率不足 27%”等说法均为二手转引（乙底账#10、#6，⚠️部分核实），可作现象侧写，不可充当任何档位选择的分母。</li>
+</ul></div>
+
+<p><b>那我们自己站在哪一号？</b>我们的客户绝大多数属于“广泛部署、局部增值”这一档：会上过一两个工具，没人能说出损益变化。所以我们在每个交付包里自己造一个“小分母”——24 单评测、5 个真实标签、5 个真实案例——基准写清楚、样本可回溯（评测工单号 24/24 可回溯至导出与样本）。行业在争分母，我们解决的办法是：<strong>把自己的分母写进验收单。</strong></p>
+
+<div class="field">
+  <span class="who">现场笔记 · 对客户怎么讲这四个数</span>
+  <p>不要在客户面前比谁的失败率高。把问题换到他们自己的口径上：“您这里上一次因为这条规则判错，损失多少？”数字说不上来，就别谈 AI 成功率——谈一个可以量的小分母，比谈四个不能量的百分数有用。</p>
+</div>
+
+<h2 id="c5"><span class="no">五 · Three islands</span>三处悬空：我们的交付卡在哪一层</h2>
+<div class="cj">把“八项架构性挑战”混在一起谈，解法会打架。用两把轴重切：一把按可见度与解决成本（能力孤岛、语义孤岛、问责孤岛），一把按责任主体（谁付钱、谁担责），合成一个三×三矩阵——它是我们选交付形态的公共坐标系。</div>
+
+<p>第一把轴：<b>能力孤岛</b>（同一件事被建五遍，看得见，买平台可解）、<b>语义孤岛</b>（同词异义，只在错数时暴露，需形式化与仲裁）、<b>问责孤岛</b>（建智能体的人与被影响的流程不是同一批，只在事故与甩锅时显形）。第二把轴：能力层归 IT 与安全、语义层归业务与数据治理、问责层归管理层与制度。</p>
+
+<figure>
+<svg viewBox="0 0 760 366" role="img" aria-label="三种孤岛与三处悬空合成的三乘三矩阵">
+<text x="380" y="22" text-anchor="middle" font-family="var(--serif)" font-size="15" font-weight="700" fill="#26211b">三×三：同一处病灶，可见度、解决成本与责任人各不同</text>
+<g font-family="var(--sans)" font-size="10.6">
+<text x="150" y="52" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="700" fill="#26211b">① 能力孤岛</text>
+<text x="400" y="52" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="700" fill="#26211b">② 语义孤岛</text>
+<text x="650" y="52" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="700" fill="#26211b">③ 问责孤岛</text>
+<text x="150" y="70" text-anchor="middle" fill="#8a7f6d">重复建设·口径外</text>
+<text x="400" y="70" text-anchor="middle" fill="#8a7f6d">知识层悬空</text>
+<text x="650" y="70" text-anchor="middle" fill="#8a7f6d">权责层悬空</text>
+<rect x="30" y="82" width="700" height="72" rx="9" fill="#eaf1ee" stroke="#2f5d62" stroke-width="1.3"/>
+<text x="44" y="104" font-size="11" font-weight="700" fill="#2f5d62">行一 · 可见层（买得到）</text>
+<text x="44" y="124">症状：多套模型／多套 RAG／多套平台并存，算力无法统一纳管</text>
+<text x="44" y="142">解法与责任人：模型网关＋能力聚合（IT 与安全）；MCP／A2A 已进开放治理（N28、N29）</text>
+<rect x="30" y="160" width="700" height="72" rx="9" fill="#faf3e0" stroke="#a9842c" stroke-width="1.3"/>
+<text x="44" y="182" font-size="11" font-weight="700" fill="#a9842c">行二 · 半可见层（要有人签字）</text>
+<text x="44" y="202">症状：同一指标多套定义；企业库取数成功率 21.3%（N34）；语义层加治理仍 22%—26%（N35）</text>
+<text x="44" y="220">解法与责任人：口径唯一化＋变更评审（业务与数据治理，CDO 或等效岗位，N87、N94、N95）</text>
+<rect x="30" y="238" width="700" height="72" rx="9" fill="#f7ece2" stroke="#b5502e" stroke-width="1.3"/>
+<text x="44" y="260" font-size="11" font-weight="700" fill="#b5502e">行三 · 不可见层（只能靠制度）</text>
+<text x="44" y="280">症状：70% 组织授予智能体超过员工的权限、80% 报告越界（N73）；事故在第 30 天才被"验收"（N101）</text>
+<text x="44" y="298">解法与责任人：决策权限三模式＋审计追溯（管理层与制度；政策与标准已给出骨架，N74、N76）</text>
+<text x="380" y="332" text-anchor="middle" fill="#26211b" font-family="var(--serif)" font-size="12">对角线读法：越往右下，可见度越低、解决周期越长、越不可能靠采购解决</text>
+<text x="380" y="354" text-anchor="middle" fill="#8a7f6d" font-size="10.8">八项挑战的归位：算力／模型／厂商绑定→①；知识库／开发平台／组织规范→②；智能体治理／安全风险→③</text>
+</g>
+</svg>
+<figcaption><b>图 2</b>　本报告与并行研究的分类学在此合并：甲按可见度与成本排序，乙按责任主体排序。合并后每格都有明确的"谁付钱、谁担责"，分层才不只是分类。</figcaption>
+</figure>
+
+<p><b>我们自己的交付卡在哪一层？</b>绝大多数卡在第二层——语义。食品标签的“净含量字符高度怎么算”、索赔的“MFI 窗口是新规 30 天还是旧值 60 天”，都是同词异义或口径过期。能力层（网关、协议、平台）我们很少碰，那是买得到的；问责层靠闸口与签字，是我们每单都要谈的。</p>
+
+<p>这也解释了为什么我们做判定型交付而不是一上来做平台：<strong>矩阵的第二行才是我们的活。</strong>三处病灶不是并列的，而是有分布的——德勤口径仅 11% 组织把 AI 实验推入生产（乙底账#4，⚠️部分核实），深度应用 8%（N66），单一职能规模化不足 10%（N9）。多数企业连第二行都还没进，先把语义这一行的活做完，比买一套平台更有用。</p>
+
+<h2 id="c6"><span class="no">六 · Ontology, priced</span>本体的窗口、边界与本体税</h2>
+<div class="cj">“要不要直接建企业级本体”是我们被问得最多的问题之一。本章把它当可检验命题处理：三个成立窗口、四条失效边界，外加一道前置否决门；最后把它换算成一笔账（本体税）。</div>
+
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="本体路线正反证据对照">
+<text x="380" y="22" text-anchor="middle" font-family="var(--serif)" font-size="15" font-weight="700" fill="#26211b">同一方法的两组证据：左列支持，右列限定</text>
+<rect x="20" y="42" width="352" height="222" rx="11" fill="#eaf1ee" stroke="#2f5d62" stroke-width="1.5"/>
+<text x="196" y="66" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="700" fill="#2f5d62">成立窗口（正证）</text>
+<g font-family="var(--sans)" font-size="11" fill="#4a4137">
+<text x="38" y="92">W1 多跳与全局综合：F1 61.66 vs 60.04（N38）</text>
+<text x="38" y="116">W2 受监管硬验证：compliance-by-construction</text>
+<text x="50" y="133">＋临床 98%／幻觉 1.7%（N37，⚠️转述）</text>
+<text x="38" y="158">W3 口径统一：语义 KG 化后 join／嵌套显著改善（N36）</text>
+<text x="38" y="182">＋接地为投产核心机制（N68）</text>
+<text x="38" y="206">＋过程数据要求已入指南（N78）</text>
+<text x="38" y="238" fill="#2f5d62" font-weight="700">共同前提：口径稳定 + 有责任人 + 变更慢</text>
+</g>
+<rect x="388" y="42" width="352" height="222" rx="11" fill="#f7ece2" stroke="#b5502e" stroke-width="1.5"/>
+<text x="564" y="66" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="700" fill="#b5502e">失效边界（反证）</text>
+<g font-family="var(--sans)" font-size="11" fill="#4a4137">
+<text x="406" y="92">B1 成本三分栏：查询 377×／构建 57×／维护待核（N39）</text>
+<text x="406" y="116">B2 图质量：实体覆盖仅 65.8%（N38）</text>
+<text x="406" y="140">B3 校验盲区：SHACL 漏检 100%（N96）</text>
+<text x="406" y="164">B4 自动化不省人：F1 0.724、评测不可复现（N41）</text>
+<text x="406" y="188">　学术规模化主张证据不足（#63—65）</text>
+<text x="406" y="212">对立实践：Manus 明示不建语义层，靠上下文工程</text>
+<text x="418" y="229">（跨库／长记忆时又必须回到检索层，#39）</text>
+<text x="406" y="256" fill="#b5502e" font-weight="700">净判断：不是"是否先进"，而是"在哪一格、谁付钱"</text>
+</g>
+<text x="380" y="290" text-anchor="middle" font-size="11.5" fill="#8a7f6d">两栏共用同一批底账编号，读者可逐条回查附录 A</text>
+</svg>
+<figcaption><b>图 3</b>　本体的证据对照（正证与反证并排）：两栏共用同一批底账编号，可逐条回查附录 A。把反证与正证并排写、不当事实用，是本报告的证据纪律。</figcaption>
+</figure>
+
+<p>三条边界的量纲值得记住：<b>成本</b>（全局搜索平均每次问答 331,375 token，向量为 879，约 377 倍；全量图索引耗时约为向量索引的 57 倍；长期维护成本被估到 1,000 万—2,000 万美元量级，⚠️待核实）、<b>图质量</b>（自动抽取的图对答案实体覆盖率仅约 65.8%）、<b>校验器盲区</b>（开放世界语义下 SHACL 对 300 张含捏造术语的图漏检率 100%；改用封闭世界词汇门则 300/300 命中）。第四条是组织：自动化省不掉建模人力，维护需要 owner。</p>
+
+<p><b>我们实际走的是哪一档？</b>轻契约。我们没有给客户建过全企业图谱，我们交付的是这样一套东西：<b>规则表</b>（rules.csv——食品标签 23 条、跨境索赔 11 条生效 2 条 retired）＋<b>校验器</b>（语义表校验与冲突台账校验，实跑阻断 0）＋<b>输出单</b>（OUT-001 共 13 字段，与客户台账列对齐）＋<b>人工闸口</b>＋<b>边界声明</b>。它不叫本体，但它做到了本体最值钱的那件事：把口径写下来、版本化、能被机器校验、有人签字。</p>
+
+<div class="tblwrap"><table>
+<thead><tr><th>税基</th><th>驱动因素</th><th>可核锚点</th><th>免不掉的环节</th></tr></thead>
+<tbody>
+<tr><td>初次建模</td><td>对象数 × 关系密度 × 口径分歧度</td><td>唯一给出完整成本账的公开案例：专家知识工程 120 人时、SWRL 规则 50+ 场景迭代、推理每次增加 8—12 秒、手工录入量 −87%、发现 14 处不一致、净省约 96,000 英镑、回收期不足 2 年（并行研究#48，MDPI Polymers 2026）</td><td>范围界定与层级推理（自动工具最弱处，N41）</td></tr>
+<tr><td>评审与仲裁</td><td>跨部门口径冲突数</td><td>基准金标自身错误率过半（N53）说明"谁说了算"必须有真人</td><td>唯一口径的最终签字权</td></tr>
+<tr><td>变更同步</td><td>文档与表结构月变更率</td><td>churn 超 10%／月时更新成本显著放大（N43 同源工程复盘）；强制国标六域含审计追溯（N76）</td><td>与 CI/CD 绑定的版本控制（引子三建议）</td></tr>
+<tr><td>实体消解</td><td>同物异名规模</td><td>自动抽取图的答案实体覆盖率约 65.8%（N38）</td><td>别名表与合并规则</td></tr>
+<tr><td>运行时注入</td><td>检索与上下文预算</td><td>裸选 13.62% → 检索路由 43.13%（N31）；全量注入引发上下文互斥（并行研究#52 同源）</td><td>按需最小充分上下文</td></tr>
+</tbody></table></div>
+
+
+<p><b>本体税我们怎么估？</b>三样东西必须算进去：一次规则集升级的人时（五处错判修复＋回归评测）、每年巡检的时间（快照 90 天超期就要重新核）、以及“口径冲突时谁来裁定”。这三笔加起来，我们见过的大多数客户还付得起；全企业图谱的版本，只有口径稳定且必须机器执行的场景才付得起。</p>
+
+<div class="field">
+  <span class="who">现场笔记 · 怎么把“做不做本体”问成一张账单</span>
+  <p>企业负责人问“要不要上知识图谱”，这个问题没法答。换三个问句就能落地：过去一年，这个口径错一次损失多少？每年为了对齐这个口径，业务同事花掉多少人天？如果两者之和小于本体税，就不做。算不出第一笔账的组织，恰恰是最不该先做重本体的那一类。</p>
+</div>
+
+<h2 id="c7"><span class="no">七 · Reliability &amp; gates</span>时长、工具与闸门</h2>
+<div class="cj">这一章管“能不能用”。可靠性是任务时长的函数，上下文与工具数量是一道独立于本体的墙；所以我们的交付把任务切到 15—30 分钟一段，每段都要有可判定产出与人工闸门。</div>
+
+<p>把可靠性按任务时长展开，会得到一条陡降曲线：METR 口径下 50% 可靠性对应任务时长约每 7 个月翻倍，2025 年约 1 小时（N97），2026 年初已接近 12 小时（N73）；短任务接近 100%，超过 4 小时低于 10%；若把可靠性要求从 50% 提到 80%，可用时长缩至约 15 分钟（N97）。端到端真实工作的测量更冷：Remote Labor Index 取 240 个已付费自由职业项目，最佳智能体端到端完成率仅 2.5%（N98）。</p>
+
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="可靠性随时长衰减与两种成本口径的对照">
+<text x="380" y="22" text-anchor="middle" font-family="var(--serif)" font-size="15" font-weight="700" fill="#26211b">左：可靠性随任务时长衰减　右：单位价格降、单位任务成本升</text>
+<line x1="60" y1="230" x2="345" y2="230" stroke="#d9cfb9" stroke-width="1.8"/>
+<line x1="60" y1="52" x2="60" y2="230" stroke="#d9cfb9" stroke-width="1.8"/>
+<text x="200" y="252" text-anchor="middle" font-size="11" fill="#8a7f6d">任务时长（对数）</text>
+<text x="46" y="140" font-size="11" fill="#8a7f6d" transform="rotate(-90 46 140)" text-anchor="middle">成功率</text>
+<path d="M 70 66 L 140 92 L 210 138 L 268 186 L 330 216" fill="none" stroke="#b5502e" stroke-width="2.4"/>
+<path d="M 70 74 L 140 104 L 210 152 L 268 200 L 330 222" fill="none" stroke="#2f5d62" stroke-width="2.4" stroke-dasharray="6 3"/>
+<g font-size="10.5" fill="#4a4137" font-family="var(--sans)">
+<text x="72" y="286">2 分钟</text><text x="134" y="286">15 分钟</text><text x="200" y="286">1 小时</text><text x="256" y="286">4 小时</text><text x="312" y="286">12 小时</text>
+<text x="150" y="60" fill="#b5502e" font-weight="700">要求 80% 可靠</text>
+<text x="238" y="80" fill="#2f5d62" font-weight="700">要求 50% 可靠</text>
+<text x="66" y="272" font-size="10" fill="#8a7f6d">据 N97／N73 绘制，2025—2026 两个时点；曲线为示意</text>
+</g>
+<line x1="430" y1="230" x2="716" y2="230" stroke="#d9cfb9" stroke-width="1.8"/>
+<line x1="430" y1="52" x2="430" y2="230" stroke="#d9cfb9" stroke-width="1.8"/>
+<path d="M 440 70 L 540 108 L 640 152 L 706 186" fill="none" stroke="#2f5d62" stroke-width="2.4"/>
+<path d="M 440 214 L 540 182 L 640 132 L 706 84" fill="none" stroke="#b5502e" stroke-width="2.4"/>
+<g font-size="10.5" font-family="var(--sans)">
+<text x="448" y="62" fill="#2f5d62" font-weight="700">同质量单位 token 价（三年约 1/1000，N48）</text>
+<text x="448" y="206" fill="#b5502e" font-weight="700">单位任务成本（agent 化后 5—30 倍，N49）</text>
+<text x="436" y="252" font-size="11" fill="#8a7f6d">2021</text><text x="690" y="252" font-size="11" fill="#8a7f6d">2028E</text>
+<text x="436" y="272" font-size="10" fill="#8a7f6d">交叉之后，"模型更便宜"与"项目更花钱"同时为真</text>
+</g>
+<line x1="380" y1="52" x2="380" y2="290" stroke="#d9cfb9" stroke-width="1" stroke-dasharray="3 3"/>
+</svg>
+<figcaption><b>图 4</b>　左图解释为什么"多步长流程"必须拆段并保留人工闸门；右图解释为什么"等模型便宜了再上"是错误排期（N48、N49、N97、N73）。</figcaption>
+</figure>
+
+<p>工具数量是同一问题的另一面：128 个工具只暴露 5 个，选择准确率 +4.7 个百分点、每步输入 token −80%（N30）；大规模 MCP 工具下裸选准确率仅 13.62%，改检索式路由升至 43.13%（N31）。推论直接约束架构：<strong>网关层的工具动态检索是必需件，不是优化项；把企业知识全量塞进上下文的方案在这道墙前不成立。</strong></p>
+
+<figure>
+<svg viewBox="0 0 760 268" role="img" aria-label="五步闭环与30/60/90天三闸门">
+<text x="380" y="22" text-anchor="middle" font-family="var(--serif)" font-size="15" font-weight="700" fill="#26211b">五步闭环（上）与 30／60／90 天三闸门（下）</text>
+<g font-family="var(--sans)" font-size="11">
+<rect x="16" y="44" width="126" height="86" rx="10" fill="#faf6ec" stroke="#d9cfb9"/><text x="79" y="66" text-anchor="middle" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#26211b">① 选段</text><text x="79" y="86" text-anchor="middle" fill="#4a4137">一段完整工作</text><text x="79" y="102" text-anchor="middle" fill="#4a4137">可判对错</text><text x="79" y="120" text-anchor="middle" fill="#8a7f6d">交付：段清单＋基线</text>
+<rect x="160" y="44" width="126" height="86" rx="10" fill="#eaf1ee" stroke="#2f5d62"/><text x="223" y="66" text-anchor="middle" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#2f5d62">② 写契约</text><text x="223" y="86" text-anchor="middle" fill="#4a4137">对象/动作/规则</text><text x="223" y="102" text-anchor="middle" fill="#4a4137">/门禁/口径签字</text><text x="223" y="120" text-anchor="middle" fill="#8a7f6d">交付：契约文件 v0.1</text>
+<rect x="304" y="44" width="126" height="86" rx="10" fill="#eaf1ee" stroke="#2f5d62"/><text x="367" y="66" text-anchor="middle" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#2f5d62">③ 挂能力</text><text x="367" y="86" text-anchor="middle" fill="#4a4137">网关统一出口</text><text x="367" y="102" text-anchor="middle" fill="#4a4137">工具按需检索</text><text x="367" y="120" text-anchor="middle" fill="#8a7f6d">交付：权限矩阵</text>
+<rect x="448" y="44" width="126" height="86" rx="10" fill="#f7ece2" stroke="#b5502e"/><text x="511" y="66" text-anchor="middle" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#b5502e">④ 加护栏</text><text x="511" y="86" text-anchor="middle" fill="#4a4137">预览单＋写回审批</text><text x="511" y="102" text-anchor="middle" fill="#4a4137">只读白名单</text><text x="511" y="120" text-anchor="middle" fill="#8a7f6d">交付：审计样例</text>
+<rect x="592" y="44" width="152" height="86" rx="10" fill="#faf3e0" stroke="#a9842c"/><text x="668" y="66" text-anchor="middle" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#a9842c">⑤ 按件验收与回填</text><text x="668" y="86" text-anchor="middle" fill="#4a4137">缺件即拦·影响分析</text><text x="668" y="102" text-anchor="middle" fill="#4a4137">跑通即写回契约</text><text x="668" y="120" text-anchor="middle" fill="#8a7f6d">交付：验收卡</text>
+</g>
+<path d="M 142 88 h 18" stroke="#8a7f6d" stroke-width="1.5"/><path d="M 286 88 h 18" stroke="#8a7f6d" stroke-width="1.5"/><path d="M 430 88 h 18" stroke="#8a7f6d" stroke-width="1.5"/><path d="M 574 88 h 18" stroke="#8a7f6d" stroke-width="1.5"/>
+<path d="M 668 130 L 668 152 L 223 152 L 223 130" fill="none" stroke="#2f5d62" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M 223 130 l -4 9 l 8 0 z" fill="#2f5d62"/>
+<g font-family="var(--sans)" font-size="10.6">
+<rect x="16" y="170" width="234" height="60" rx="9" fill="#fff" opacity=".7" stroke="#d9cfb9"/>
+<text x="133" y="190" text-anchor="middle" font-weight="700" fill="#b5502e">第 30 天闸门 · 判据是否被真用</text>
+<text x="133" y="208" text-anchor="middle" fill="#4a4137">人工复核率、被引用判据条数</text>
+<text x="133" y="224" text-anchor="middle" fill="#8a7f6d">未过＝停扩面，回②补判据</text>
+<rect x="264" y="170" width="234" height="60" rx="9" fill="#fff" opacity=".7" stroke="#d9cfb9"/>
+<text x="381" y="190" text-anchor="middle" font-weight="700" fill="#a9842c">第 60 天闸门 · 基线是否未劣化</text>
+<text x="381" y="208" text-anchor="middle" fill="#4a4137">错误率、返工率、周期三项</text>
+<text x="381" y="224" text-anchor="middle" fill="#8a7f6d">未过＝缩范围或改形态</text>
+<rect x="512" y="170" width="232" height="60" rx="9" fill="#fff" opacity=".7" stroke="#d9cfb9"/>
+<text x="628" y="190" text-anchor="middle" font-weight="700" fill="#2f5d62">第 90 天闸门 · 能否进年度预算</text>
+<text x="628" y="208" text-anchor="middle" fill="#4a4137">本体税与责任人是否落账</text>
+<text x="628" y="224" text-anchor="middle" fill="#8a7f6d">未过＝按试点结束，不续投</text>
+</g>
+<text x="380" y="256" text-anchor="middle" font-size="11" fill="#8a7f6d">闸门设计依据：三起事故形态均为"上线后才开始验收判据"（N101，⚠️形态可用、数字不作依据）</text>
+</svg>
+<figcaption><b>图 5</b>　五步闭环与三闸门。①与⑤最易被省：选段太宽会让②写不完；⑤不做则三个月后无人知道契约与系统是否还一致。</figcaption>
+</figure>
+
+<p>这三个闸门写进我们的合同：<b>30 天</b>看判据是否被真用（人工复核率、被引用判据条数）；<b>60 天</b>看基线是否未劣化（错误率、返工率、周期三项）；<b>90 天</b>看能否进年度预算（本体税与责任人是否落账）。闸门的依据写得很直白：三起事故形态都是“上线之后才开始验收判据”（N101，⚠️形态可用、数字不作依据）。</p>
+
+<h2 id="c8"><span class="no">八 · Accountability</span>权责层与硬约束</h2>
+<div class="cj">智能体被授权做什么、由谁批准、出错能否查回去——这是最难也最少被写进方案的一层。信通院的框架表述是治理重心正从“模型治理”转向“行为治理”（N73）。</div>
+
+<p>可核的事实：2026 年调查显示 70% 的组织已授予智能体超过员工的权限、80% 报告过越界行为（N73）；一项对 15,465 个 MCP 服务器的审计称 0 个具备一致可核查的治理机制、工具投毒攻击成功率 72.8%（N99，⚠️单一审计源）；协议规范本身写明“授权是可选的”。对照我们自己的交付：<strong>4 个人工闸口、8 条禁止事项、6 条已知限制、8 条交付边界经客户书面确认</strong>——这些不是合规装饰，是把责任写成流程。</p>
+
+<p>政策与标准的硬约束也已就位：智能体专项实施意见（N74）与互联系列文件（N75）已发布，安全基本要求强制性国标立项（N76，六域：身份鉴别、权限管控、运行时防护、数据安全、供应链、审计追溯）；DCMM 2.0 新增“数据资产”能力域并在 L4 显式写入“引入 AI”（N87）。金融等强监管行业已提前收紧：要求调用外部生成式 AI 模型必须选用已备案模型——备案由厂商义务变为下游采购门槛。</p>
+
+<div class="box blue"><div class="h">一句话 · 可核查的最小集</div><ul>
+<li>能力已经跑在身份前面：授权可选（N99）、权限超授（N73）、评估缺位（N80）三者同时存在。</li>
+<li>因此权责层不是“上线后再补”的合规动作，而是决定能不能把写操作交给智能体的前置条件。</li>
+<li>可核查的最小集：<b>身份可认</b>（谁在调）、<b>权限可限</b>（能调什么）、<b>动作可回查</b>（依据哪条判据）。</li>
+</ul></div>
+
+<h2 id="c9"><span class="no">九 · Routes</span>四格、三档与六赛道</h2>
+<div class="cj">两轴四格定“该不该”，三档定“做多深”，六赛道定“按什么顺序做”，另加一道前置否决门：无判据责任人（无人签字、无变更评审）时，D 格亦不做。</div>
+
+<figure>
+<svg viewBox="0 0 760 452" role="img" aria-label="两轴四格与三档路线，含判据责任人否决门">
+<text x="380" y="24" text-anchor="middle" font-family="var(--serif)" font-size="16" font-weight="700" fill="#26211b">两轴四格定"该不该"，三档定"做多深"</text>
+<rect x="180" y="52" width="250" height="164" fill="#faf6ec" stroke="#d9cfb9" stroke-width="1.5"/>
+<rect x="430" y="52" width="250" height="164" fill="#eaf1ee" stroke="#2f5d62" stroke-width="1.9"/>
+<rect x="180" y="216" width="250" height="164" fill="#f2efe6" stroke="#d9cfb9" stroke-width="1.5"/>
+<rect x="430" y="216" width="250" height="164" fill="#f7ece2" stroke="#b5502e" stroke-width="1.6"/>
+<g font-family="var(--sans)" font-size="11.2" fill="#4a4137">
+<text x="196" y="74" font-size="10.4" fill="#8a7f6d">C · 提示工程区</text>
+<text x="446" y="74" font-size="10.4" font-weight="700" fill="#2f5d62">D · 对症区（值得形式化）</text>
+<text x="196" y="238" font-size="10.4" fill="#8a7f6d">A · 别折腾</text>
+<text x="446" y="238" font-size="10.4" font-weight="700" fill="#b5502e">B · 只值轻契约</text>
+<text x="196" y="100" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#8a7f6d">口径稳、不需机器执行</text>
+<text x="196" y="122">· 内部报表、文档问答、培训材料</text>
+<text x="196" y="140">· 术语表＋检索即可</text>
+<text x="196" y="166" fill="#8a7f6d">判据：答错代价＝重做一遍</text>
+<text x="446" y="100" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#2f5d62">口径稳、要机器执行</text>
+<text x="446" y="122">· 受监管流程／指标口径／多跳取数</text>
+<text x="446" y="140">· 对象—关系—规则—动作＋写回</text>
+<rect x="446" y="152" width="222" height="48" rx="8" fill="#fff" opacity=".82"/>
+<text x="458" y="170" font-weight="700" fill="#26211b">三档中的"重本体"仅在此格成立</text>
+<text x="458" y="188" font-size="10.4" fill="#2f5d62">且必须先过否决门（见下）</text>
+<text x="196" y="264" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#8a7f6d">既不稳也不需要执行</text>
+<text x="196" y="286">· 探索性问答、灵感、草稿</text>
+<text x="196" y="304">· 大模型＋提示词，勿加结构</text>
+<text x="196" y="332" fill="#8a7f6d">加结构只会把探索变成填表</text>
+<text x="446" y="264" font-family="var(--serif)" font-size="12.6" font-weight="700" fill="#b5502e">要执行，但口径与结构常变</text>
+<text x="446" y="286">· 新业务、流程未定、组织未定</text>
+<text x="446" y="304">· 版本化契约文件＋校验器</text>
+<text x="446" y="322">· 影响分析与缺件拦截先代替图谱</text>
+<text x="446" y="350" fill="#b5502e" font-weight="600">变稳后再升 D，不要反过来</text>
+</g>
+<line x1="180" y1="380" x2="680" y2="380" stroke="#4a4137" stroke-width="1.8"/>
+<line x1="180" y1="380" x2="180" y2="52" stroke="#4a4137" stroke-width="1.8"/>
+<path d="M 680 380 l -9 -5 l 0 10 z" fill="#4a4137"/><path d="M 180 52 l -5 9 l 10 0 z" fill="#4a4137"/>
+<text x="430" y="404" text-anchor="middle" font-size="12.8" font-weight="700" fill="#26211b" font-family="var(--serif)">业务与口径的变更速度 →</text>
+<text x="158" y="216" font-size="12.8" font-weight="700" fill="#26211b" font-family="var(--serif)" transform="rotate(-90 158 216)" text-anchor="middle">语义需不需要被机器执行 →</text>
+<rect x="24" y="416" width="712" height="30" rx="8" fill="#f7ece2" stroke="#b5502e" stroke-width="1.2"/>
+<text x="380" y="436" text-anchor="middle" font-size="11.6" font-weight="700" fill="#b5502e" font-family="var(--serif)">前置否决门：无判据责任人（无人签字、无变更评审）时，D 格亦不做——先设岗位，再谈建模（N74、N87、N95）</text>
+</svg>
+<figcaption><b>图 6</b>　本报告的两轴四格（v1.0 保留）与并行研究的责任人要求合并：甲定域、乙定门。否决门写在图底，是因为它优先于一切方法选择。</figcaption>
+</figure>
+
+<div class="tblwrap"><table>
+<thead><tr><th>档位</th><th>做法</th><th>年成本量级</th><th>能兑现</th><th>不能兑现</th><th>对应格</th></tr></thead>
+<tbody>
+<tr><td><b>一 · 不做语义</b></td><td>大模型＋文档库＋提示词工程；口径留在人脑与代码</td><td>低（只付推理与集成）</td><td>知识问答、材料摘要、代码辅助、单点提效</td><td>任何写回、跨系统口径一致、可审计决策</td><td>A／C</td></tr>
+<tr><td><b>二 · 轻契约</b></td><td>把口径、前置条件、权限、验收判据写成版本化、可机器校验的契约文件（YAML 一类），配校验器与影响分析；不建图、不建平台</td><td>中低（几人周起，随范围线性）</td><td>可审计、可回归、跨工具复用；换模型换厂商不改判据</td><td>复杂多跳推理、跨域统一检索的规模化</td><td><b>B（多数企业的正确档位）</b></td></tr>
+<tr><td><b>三 · 重本体</b></td><td>对象—关系—规则—事件—场景—主体形式化，配图谱、写回动作、审批链与沙箱</td><td>高（持续本体税＋owner 编制）</td><td>多跳取数、受监管硬验证、唯一口径、可无人值守的边界</td><td>在无 owner 的组织里什么都不能兑现，只会漂移</td><td>D</td></tr>
+</tbody></table></div>
+
+
+<p>三档之间不是升级阶梯，而是格子迁移。我们自己在这张表里的位置：<b>单点工具接近一档</b>（只做问答、摘要、单点提效，不动写回）；<b>判定型交付是二档</b>（把口径、前置条件、权限、验收判据写成版本化、可机器校验的契约文件，不建图、不建平台）；<b>重本体（三档）我们只在口径稳定、审批链条清晰、客户明确要求跨域多跳时才会谈</b>——而且谈之前先过否决门。</p>
+
+<figure>
+<svg viewBox="0 0 760 216" role="img" aria-label="六条赛道的依赖顺序">
+<text x="380" y="20" text-anchor="middle" font-family="var(--serif)" font-size="14.5" font-weight="700" fill="#26211b">六赛道依赖顺序：顺序颠倒的代价是返工，不是慢</text>
+<g font-family="var(--sans)" font-size="10.8">
+<rect x="20" y="42" width="118" height="56" rx="9" fill="#faf6ec" stroke="#a9842c"/><text x="79" y="64" text-anchor="middle" font-weight="700" fill="#26211b">一 判据盘点</text><text x="79" y="82" text-anchor="middle" fill="#8a7f6d">业务负责人</text>
+<rect x="156" y="42" width="118" height="56" rx="9" fill="#eaf1ee" stroke="#2f5d62"/><text x="215" y="64" text-anchor="middle" font-weight="700" fill="#26211b">二 契约化</text><text x="215" y="82" text-anchor="middle" fill="#8a7f6d">IT＋业务</text>
+<rect x="292" y="42" width="118" height="56" rx="9" fill="#eaf1ee" stroke="#2f5d62"/><text x="351" y="64" text-anchor="middle" font-weight="700" fill="#26211b">三 单段闭环</text><text x="351" y="82" text-anchor="middle" fill="#8a7f6d">8 周</text>
+<rect x="428" y="42" width="118" height="56" rx="9" fill="#f7ece2" stroke="#b5502e"/><text x="487" y="64" text-anchor="middle" font-weight="700" fill="#26211b">四 权责落地</text><text x="487" y="82" text-anchor="middle" fill="#8a7f6d">与安全同期</text>
+<rect x="564" y="42" width="118" height="56" rx="9" fill="#faf6ec" stroke="#a9842c"/><text x="623" y="64" text-anchor="middle" font-weight="700" fill="#26211b">五 数据过程</text><text x="623" y="82" text-anchor="middle" fill="#8a7f6d">持续</text>
+<rect x="292" y="126" width="254" height="52" rx="9" fill="#eaf1ee" stroke="#2f5d62" stroke-width="1.6"/><text x="419" y="148" text-anchor="middle" font-weight="700" fill="#2f5d62">六 选择性升级（第 12 个月后）</text><text x="419" y="166" text-anchor="middle" fill="#8a7f6d">唯一可与一～五并行的例外：无</text>
+<line x1="138" y1="70" x2="156" y2="70" stroke="#8a7f6d" stroke-width="1.5"/><line x1="274" y1="70" x2="292" y2="70" stroke="#8a7f6d" stroke-width="1.5"/><line x1="410" y1="70" x2="428" y2="70" stroke="#8a7f6d" stroke-width="1.5"/><line x1="546" y1="70" x2="564" y2="70" stroke="#8a7f6d" stroke-width="1.5"/>
+<path d="M 623 98 L 623 152 L 546 152" fill="none" stroke="#2f5d62" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M 546 152 l 9 -4 l 0 8 z" fill="#2f5d62"/>
+</g>
+<text x="380" y="200" text-anchor="middle" font-size="11.2" fill="#b5502e" font-family="var(--serif)">先做三、后补一：图谱建在无人签字的口径上 —— 这是最常见的颠倒，也是第九章四条边界同时生效的情形</text>
+</svg>
+<figcaption><b>图 7</b>　六赛道顺序（吸收并行研究的赛道格式，新增"不做什么"栏）。赛道六被放在最后，是因为它唯一依赖前五条的产出物。</figcaption>
+</figure>
+
+<div class="tblwrap"><table>
+<thead><tr><th>赛道</th><th>做什么</th><th>谁做</th><th>时间</th><th>验收</th><th>不做什么</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>一 · 判据盘点</td><td>列出部门 3—5 条最贵、最常争、谁也说服不了的口径争议，写成带签字人的定义</td><td>业务负责人（不是 IT）</td><td>1—3 个月（⚠️经验区间）</td><td>每条有唯一定义、变更日期、签字人</td><td>不建企业级统一本体；不做全量术语表</td><td>N34、N35、N53</td></tr>
+<tr><td>二 · 契约化</td><td>把判据落成版本化文件，配机器校验与影响分析</td><td>IT＋业务共担</td><td>与赛道一并行</td><td>校验零红；改一处能列出波及面</td><td>不做可视化大屏；不追求覆盖全业务</td><td>N80、N85、N96</td></tr>
+<tr><td>三 · 单段闭环</td><td>选一段 15—30 分钟可判定的工作做端到端闭环</td><td>交付方＋流程 owner</td><td>8 周（第十二章）</td><td>30／60／90 天三闸门：错误率、返工率、人工复核率不劣于基线</td><td>不做多场景并行；不在第 90 天前扩面</td><td>N97、N98、N101</td></tr>
+<tr><td>四 · 权责落地</td><td>身份、权限、审计三件套；写操作走预览＋确认＋幂等</td><td>安全＋管理层</td><td>与赛道三同期</td><td>每步可回查依据哪条判据；越权可拦截</td><td>不在授权可选的协议上裸奔</td><td>N73—N76、N99</td></tr>
+<tr><td>五 · 数据与过程</td><td>补齐"任务—决策—行动—反馈"过程数据与别名表</td><td>数据治理岗</td><td>持续</td><td>实体消解覆盖率有基线并有改善曲线</td><td>不用合成数据替代真实过程数据</td><td>N78、N87、N38</td></tr>
+<tr><td>六 · 选择性升级</td><td>仅对口径稳定＋需机器执行的场景升级为形式化语义（图谱或本体）</td><td>架构＋业务</td><td>第 12 个月后</td><td>本体税有年度预算与责任人</td><td>不因"别人做了"而做</td><td>N39、N41、#48、N46</td></tr>
+</tbody></table></div>
+
+
+<p>六赛道的顺序，我们自己的实践是“前三条常年做、第四条靠闸口与签字、第六条等口径稳定再说”：判据盘点（食品标签的净含量、索赔的窗口）→ 契约化（rules.csv 与校验器）→ 单段闭环（24 单评测）→ 权责落地（4 个闸口）→ 数据与过程（兜底率、缺字段补录清单）→ 选择性升级（暂未做）。</p>
+
+<h2 id="c10"><span class="no">十 · What we actually believe</span>结论：六句我们自己信的话</h2>
+<div class="box blue"><div class="h">六句结论（前三句是公开证据，后三句是我们自己的判断）</div><ul>
+<li><b>第一句（实证）：</b>企业 AI 没有普遍失败，也没有普遍兑现——位置是“广泛部署 69%、偶尔量化 30%、长期追踪 2%”（N13）。所有关于成功率的争论，本质是在争分母。</li>
+<li><b>第二句（机制）：</b>卡点在语义与问责的所有权，不在模型。企业库取数由 91.2% 跌到 21.3%（N34），加治理层仍只有 22%—26%（N35）；质量是 32% 受访者的上线首因，而 29.5% 的组织完全不做评估（N80）；70% 的组织授予智能体超过员工的权限、80% 报告越界（N73）。</li>
+<li><b>第三句（条件式）：</b>本体建模对症但极贵，成立范围由两个变量决定——语义是否需要被机器执行 × 业务与口径的变更速度（图 6）。判据不是“要不要做”，而是“每年付多少本体税、谁签字、值不值”。</li>
+<li><b>第四句（我们的现场）：</b>客户认可的从来不是“聪明”，是“结论带依据、错了能查回去”。所以我们的交付里，每条规则带 basis，每个结论带规则编号与快照号，每个写操作有闸口。</li>
+<li><b>第五句（我们的选择）：</b>先用轻契约把口径钉死——规则表、校验器、输出单、边界声明；等口径稳定且必须机器执行，再谈要不要升级为图谱或本体。</li>
+<li><b>第六句（我们的路线）：</b>能接住一单交付的不是模型，是“现场 → 规则 → 验收 → 回流”这一圈；能接住下一单的，是这一圈里沉淀下来的东西。</li>
+</ul></div>
+
+<p><b>关于这份报告自己的保留意见。</b>我们的经验是小样本——24 单评测、5 个真实标签、5 个真实案例、1 个餐饮工作台；客户多为几十人到几百人的中小制造、食品、餐饮与物流企业，大型组织的预算与编制条件我们看到的不多。因此：<strong>经验不可外推为规律；引用前先看样本量。</strong>经验也有有效期，与公开底账一致：超过 12 个月需重新取证。另外，这份报告对本体建模的保留意见，针对的不是方法本身，而是把本体当作一次性采购项的做法——采购有交付日，维护没有。</p>
+
+<div class="outro" id="outro">
+  <h2><span class="no">结语 · What we dare to sign</span>我们敢写进合同的话</h2>
+  <p>把整份报告压到一张纸上，是五句敢写进合同的话：</p>
+  <p>① <b>不承诺</b>裁员人数与未经实测的效果数字，交付结论仅以可核对的业务结果为据；<br>
+     ② <b>不接</b>没有明确验收人的项目——验收必须有甲方指定人签字；<br>
+     ③ <b>不做</b>需求一直变动的项目——范围变更书面确认、另行报价；<br>
+     ④ 数据<b>不出</b>客户环境；源码、文档、培训一并交付；<br>
+     ⑤ 项目结束后<b>不依赖</b>服务方持续在场，维护按年、按需。</p>
+  <p>对这五句，我们愿意在每个交付包的最后一页签上名字。也欢迎同行拿同样的五句来对账——如果对不上，缺的那一条，恰恰是下一次返工开始的地方。</p>
+</div>
+
+<hr class="sep">
+
+<h2 id="apxP"><span class="no">附录 P · Practice ledger</span>我方实践证据台账（P 级 · 目录实存）</h2>
+<p class="caption">等级：P1＝带验收／测试报告／规则集／客户签字的可复核产物；P2＝方案、手册、指导书、方法论；P3＝一线复盘与口述判断。本表由 2026-12-20《产教研用融合成果目录与业务分析》与「AI人机共生」知识库中的交付包、验收报告核对而来；引用前请回目录实存复核。成果以目录单元与交付物计，不以文件数计。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>编号</th><th>证据（目录／文件实存）</th><th>类型·等级</th><th>能证明什么</th><th>不能证明什么</th></tr></thead>
+<tbody>
+<tr><td>P-01</td><td>FDE 交付_跨境物流异常索赔判定系统（38 项；含《系统测试与验收报告》JM-ACC-05B v1.2.0、规则集 SEM-CB-CLAIM 1.2.0 共 11 条生效＋2 条 retired、4 个闸口、24 单评测、8 条交付边界四岗签字）</td><td>交付包·P1</td><td>规则化判定可在小样本上做到修复后 0 错判、可回查</td><td>24 单为自选样本，不代表长期准确率；不判定丢件成立与责任归属</td></tr>
+<tr><td>P-02</td><td>食品标签合规审核放行系统（规则集 SEM-FOOD-LABEL 23 条，其中 3 条因标准更新停用保留；5 个真实标签走查；按 GB 28050-2025 补规并回归复测 26 个案例）</td><td>交付包·P1</td><td>规则可版本化、停用留档、可回归</td><td>规则覆盖有限；放行仍由人签字</td></tr>
+<tr><td>P-03</td><td>餐饮连锁 AI 工作台实例方案（四角色、六段流转、三认知入口；26 项浏览器实测＋145 项自检；脱敏样例「嘉应客味」）</td><td>案例方案·P1</td><td>认知骨架与测试可复跑</td><td>数据为脱敏虚构，不代表任何真实经营结果；未上真实门店</td></tr>
+<tr><td>P-04</td><td>餐饮门店月度经营体检／经营方案生成器／电子制造退货判定（3 个案例，111 项）</td><td>案例·P2</td><td>判定规则可迁移到经营诊断与退货</td><td>未做第三方审计；效果为交付方自述</td></tr>
+<tr><td>P-05</td><td>无人机生产制造设备故障诊断 Agent（FDE 交付包，305 项）</td><td>交付包·P1</td><td>设备诊断类 Agent 可落地</td><td>文件数含依赖库，仅示规模</td></tr>
+<tr><td>P-06</td><td>行业协会商会 AI 工作台（FDE 交付包，143 项）</td><td>交付包·P1</td><td>协会业务工作台可做</td><td>同上</td></tr>
+<tr><td>P-07</td><td>AI 智能体培训活动运营编排系统（FDE 交付包，37 项）</td><td>交付包·P1</td><td>运营流程可编排</td><td>小体量工具</td></tr>
+<tr><td>P-08</td><td>CV 模型训练方案生成器／无人机遥感解译质量管理／模型训练执行智能体（95 项；31 条数据质量与训练放行判定口径＋5 个操作案例）</td><td>交付包＋规则集·P1</td><td>训练质量把关可成文</td><td>口径为经验规则，未做行业互认</td></tr>
+<tr><td>P-09</td><td>FDE 实战指导书 v1／企业场景实例章节／写作与交付底线</td><td>方法论·P2</td><td>方法论可复制、底线可追溯</td><td>是指导书，不是标准</td></tr>
+<tr><td>P-10</td><td>ai-fde-diagnosis／fde-enterprise-diagnosis-studio 技能包</td><td>工具·P2</td><td>诊断能力已产品化</td><td>为工具，不含客户数据</td></tr>
+<tr><td>P-11</td><td>FDE 业务服务描述与理念（六条业务线、三种形态、五档报价、三条边界）</td><td>商务文档·P2</td><td>服务与验收口径公开</td><td>报价为自定，非市场共识</td></tr>
+<tr><td>P-12</td><td>低空无人机模型训练业务（方法论报告、业务总图、指导书 v1.3.1、甲方需求采集模板、训练报告模板、案例集、uav-model-training-pack）</td><td>方法论包·P2</td><td>售前到交付模板齐全</td><td>案例集为自述</td></tr>
+<tr><td>P-13</td><td>小型水库监测平台（12 份 GB/T 文档）</td><td>工程·P1</td><td>全栈＋GIS 二三维一体化交付</td><td>文档数不等于成果数</td></tr>
+<tr><td>P-14</td><td>林翼巡 forest-fire-uav（YOLOv8＋ByteTrack＋Qwen3-VL＋Jetson＋大疆机场2）</td><td>工程·P1</td><td>无人机巡检全链路</td><td>精度以自测为准</td></tr>
+<tr><td>P-15</td><td>固废遥感检测／高分遥感（高分遥感＋YOLO＋前后端）</td><td>工程·P1</td><td>遥感应用全链路</td><td>项目数据不公开</td></tr>
+<tr><td>P-16</td><td>梅州地下管线（二期）／多规合一／三维规划仿真</td><td>政府工程·P1</td><td>三个完整验收经历</td><td>项目细节不公开</td></tr>
+<tr><td>P-17</td><td>空间数据库原理及应用 实验课程体系（444 文件）</td><td>课程·P2</td><td>实验体系完整、可开课</td><td>文件数含素材</td></tr>
+<tr><td>P-18</td><td>AI 时代的大学生学习方法论（21 篇）</td><td>教程·P2</td><td>教程体系已成稿</td><td>未做教学效果对照实验</td></tr>
+<tr><td>P-19</td><td>本体论-AI 时代的工程方法论（高校版／职场版）</td><td>教材·P2</td><td>教程→教材→实训</td><td>—</td></tr>
+<tr><td>P-20</td><td>技能生态：本地 205 个（2026-10 实测）／ima 平台实名 88 个（2026-10-14 实测）</td><td>工具·P2</td><td>可复用资产库</td><td>数量可核，质量参差</td></tr>
+<tr><td>P-21</td><td>中医问诊系统 v2（患者／医生／管理员三端；19 张业务数据表；216 项功能测试通过后上线）</td><td>系统·P1</td><td>业务系统可上线</td><td>上线后运行数据未披露</td></tr>
+<tr><td>P-22</td><td>电商数据看板（方案设计；12 个功能模块、40 张数据表迁移、62 项单元测试）</td><td>方案·P2</td><td>看板体系可复用</td><td>方案阶段，未上线</td></tr>
+<tr><td>P-23</td><td>酒店订单核对工具（30 人时交付）</td><td>工具·P2</td><td>重复核对可工具化</td><td>第三方改版需另适配</td></tr>
+<tr><td>P-24</td><td>论文可视摘要（MapUP）／VLM-LU 复现／PLUS-InVEST 碳储量 等</td><td>科研·P2</td><td>前沿复现与成果表达</td><td>复现不等于发表</td></tr>
+</tbody></table></div>
+
+<div class="bounds">
+  <div class="h">陈述纪律（写成果时按此约束）</div>
+  <ul>
+    <li>不用营销式四字口号与 AI 空话（凡“赋能／闭环／重构”式的模板句一律不用）；不用文件数代替成果数；不把方案文档说成已上线系统。</li>
+    <li>只陈述目录里真实存在的能力，按证据等级由强到弱排列；强度变化需附新证据，不凭印象上调。</li>
+    <li>P3 级（口述复盘）不进结论链条，只作线索。</li>
+  </ul>
+</div>
+
+<hr class="sep">
+
+
+<h2 id="apxA"><span class="no">附录 A · Ledger</span>合并底账（103 条 · 四态标注）</h2>
+<p class="caption">✅已核实（多源交叉或已读原文）｜⚠️部分核实（单源或经转述）｜⚠️口径冲突（已并列呈现）｜⚠️待核实（仅厂商或自媒体口径，正文不作论据）。等级 A＝一手或权威直引，B＝权威二手，C＝利益相关自述。N56—N103 为本版新增（含并行研究吸收项，标"融合自乙底账"）。本表由 <code>scripts/build_ledger.py</code> 生成，与正文引用同源。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>编号</th><th>事项</th><th>数值／结论（含口径）</th><th>来源（机构＋文件）</th><th>日期或截止</th><th>矩阵类别</th><th>等级</th><th>四态</th><th>备注与效力边界</th></tr></thead>
+<tbody>
+<tr><td>N1</td><td>企业生成式AI试点投产率</td><td>300+公开项目+52家组织访谈+153份高管问卷：定制/任务型GenAI工具仅5%进入生产；95%组织未获可衡量P&L回报</td><td>MIT Media Lab 项目NANDA《The GenAI Divide: State of AI in Business 2025》</td><td>2025-07发布/08-18公开</td><td>⑧学术期刊与报告</td><td>B</td><td class="warn">部分核实</td><td>分母是组织不是项目；非同行评审、自称preliminary；“成功”定义为越过试点且6个月内影响KPI</td></tr>
+<tr><td>N2</td><td>NANDA样本口径被媒体放大</td><td>媒体称“150次访谈+350名员工问卷”，报告原文为52家组织/153名高管/300+项目</td><td>Fortune 报道 vs N1报告原文</td><td>2025-08-18</td><td>⑥主流媒体报道</td><td>A</td><td class="ok">已核实</td><td>引用样本量一律回到N1原文</td></tr>
+<tr><td>N3</td><td>对NANDA的反证</td><td>批评集中于：6个月纯P&L口径过窄、样本小、5%是所有组织占比而非试点成功率（做过定制试点者约1/4成功）、未经同行评审</td><td>Marketing AI Institute/80000 Hours/Futuriom 三方批评</td><td>2025-08起</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">口径冲突</td><td>用于给N1设边界，不用来否定“多数试点未产生可衡量价值”这一方向</td></tr>
+<tr><td>N4</td><td>AI项目失败率（另一口径）</td><td>约80%的AI项目失败，为非AI IT项目失败率的两倍；基于65次资深从业者访谈；五类根因</td><td>RAND《Why AI Projects Fail》PT-A2680-1</td><td>2025-03-26发布</td><td>⑧学术期刊与报告</td><td>A</td><td class="ok">已核实</td><td>“80%”系RAND引用的行业估计，非其自测样本比例</td></tr>
+<tr><td>N5</td><td>放弃AI项目的企业占比</td><td>42%的公司2025年放弃了大多数AI项目（2024为17%）；平均每家放弃46%的PoC；障碍前三为数据隐私38%、安全风险38%、成本</td><td>S&P Global Market Intelligence《Voice of the Enterprise》</td><td>2025-03</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="ok">已核实</td><td>样本1006名北美与欧洲IT及业务负责人；与旧口径“25%/quarter”并存</td></tr>
+<tr><td>N6</td><td>GenAI试点取消预测</td><td>到2025年底至少30%的GenAI项目在概念验证后被取消（数据质量/风控/成本/价值不清）</td><td>Gartner 新闻稿</td><td>2024-07-29</td><td>⑦行业媒体与研究机构</td><td>A</td><td class="ok">已核实</td><td>预测非实测</td></tr>
+<tr><td>N7</td><td>智能体项目取消预测</td><td>到2027年底>40%的agentic AI项目将被取消；当下多数为“agent washing”，真正具备agent能力的约130家厂商</td><td>Gartner</td><td>2025-06-25</td><td>⑦行业媒体与研究机构</td><td>A</td><td class="ok">已核实</td><td>成本上升/价值不清/治理不足为三个官方归因</td></tr>
+<tr><td>N8</td><td>智能体渗透预测</td><td>到2028年15%的日常工作决策由agentic AI自主做出（2024为0%）；33%企业软件内嵌agentic AI（2024<1%）</td><td>Gartner《Top Strategic Technology Trends 2025》</td><td>2024-10</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>“2029年30%工业AI部署为agentic”未检得原文，正文不用</td></tr>
+<tr><td>N9</td><td>企业AI采用与规模化</td><td>88%组织至少一职能定期使用AI（上年78%）；约2/3仍处实验或试点、仅约1/3实现规模化；62%在试agent、23%已在≥1职能规模化、单一职能规模化者<10%；39%将任何EBIT影响归因于AI且多数<5%</td><td>McKinsey《The State of AI in 2025》第8次全球调查</td><td>2025-11-05</td><td>⑦行业媒体与研究机构</td><td>A</td><td class="ok">已核实</td><td>高管自报、样本偏大企业；agent规模化集中在IT与知识管理职能</td></tr>
+<tr><td>N10</td><td>规模化门槛与ROI自报</td><td>74%称其最先进的GenAI项目达到或超出ROI预期；但多数企业预计六个月内<30%的AI实验能达到full scale；合规障碍由28%升至38%</td><td>Deloitte《State of Generative AI in the Enterprise》Q4 2024</td><td>2025-01</td><td>⑦行业媒体与研究机构</td><td>A</td><td class="warn">口径冲突</td><td>与N1的95%零回报直接冲突：差异源于“是否已规模化”与“自报 vs P&L”</td></tr>
+<tr><td>N11</td><td>一线使用与理解落差</td><td>>3/4领导者每周多次使用GenAI，但一线员工“经常使用”由64%停滞于51%；仅13%认为agent已深度集成日常工作流、仅1/3理解其运作机制</td><td>BCG《AI at Work 2025》10600+人/11国</td><td>2025-06-26</td><td>⑦行业媒体与研究机构</td><td>A</td><td class="ok">已核实</td><td>BCG出售AI咨询，利益相关</td></tr>
+<tr><td>N12</td><td>PoC到生产的漏斗</td><td>约33个AI PoC中仅4个进入生产</td><td>IDC×联想 CIO Playbook 2025</td><td>2025-03</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="ok">已核实</td><td>另一常被引用的“85%失败源自数据质量”仅见二手转述，正文不用</td></tr>
+<tr><td>N13</td><td>已部署但很少被度量</td><td>标普500口径：69%已实际部署GenAI、30%报告可量化影响、仅2%在长期追踪该指标</td><td>a16z引Yipit数据</td><td>2026-09</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="ok">已核实</td><td>分母为标普500；此条最能调和N1与N10</td></tr>
+<tr><td>N14</td><td>企业GenAI投入规模</td><td>企业侧GenAI投入由2023年约17亿美元升至2025年约370亿美元</td><td>Menlo Ventures《State of GenAI in the Enterprise 2025》</td><td>2025-07</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>投资额与“是否产生回报”不可互推</td></tr>
+<tr><td>N15</td><td>中国智能体普及率政策目标</td><td>到2027年新一代智能终端、智能体等应用普及率超70%；2030年超90%；并部署国家人工智能应用中试基地、完善全国一体化算力网、发展模型即服务与智能体即服务</td><td>国务院《关于深入实施“人工智能+”行动的意见》国发〔2025〕11号</td><td>成文2025-08-21/公布08-26</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>普及率对象是“智能终端+智能体”，不可当作企业AI采用率使用</td></tr>
+<tr><td>N16</td><td>政策延续性</td><td>“人工智能+”连续三年写入政府工作报告（2024首提、2025持续推进、2026深化拓展并出现智能体/智能原生表述）</td><td>全国人大政府工作报告</td><td>2024-03/2025-03/2026-03</td><td>②国家部委与政策文件</td><td>A</td><td class="warn">部分核实</td><td>2026条为媒体转述，引用时注明</td></tr>
+<tr><td>N17</td><td>数据要素与知识供给政策</td><td>到2026年底打造300个以上典型应用场景；提出“以科学数据支持大模型开发”“细粒度知识抽取与多来源知识融合”</td><td>国家数据局等17部门《“数据要素×”三年行动计划（2024—2026年）》</td><td>2023-12-31印发</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>知识侧要求在政策文本中已出现，但无实施效果统计</td></tr>
+<tr><td>N18</td><td>中国AI产业与算力规模</td><td>AI核心产业规模突破1.2万亿元、AI企业超6600家、智能算力规模2592 EFLOPS、“人工智能+制造”高价值场景覆盖20个细分领域1000余个</td><td>工业和信息化部口径（媒体转述）</td><td>2026-10-20</td><td>① 政府统计与公报</td><td>B</td><td class="no">待核实</td><td>EFLOPS统计时点与口径需回工信部官网确认</td></tr>
+<tr><td>N19</td><td>生成式AI服务备案</td><td>截至2025-08-31累计538款生成式AI服务完成备案、263款应用/功能完成登记；另一口径称2025年底490余款大模型备案、生成式AI用户2.3亿</td><td>中央网信办公告／央视</td><td>2025-09-01/09-10</td><td>②国家部委与政策文件</td><td>A</td><td class="warn">口径冲突</td><td>两口径统计对象与截止日不同，引用必须带截止日</td></tr>
+<tr><td>N20</td><td>中国模型调用量（厂商口径）</td><td>豆包大模型日均tokens调用量：2025-03底12.7万亿→2025-09底超30万亿；2026-09出现180万亿、一年增超10倍口径</td><td>火山引擎发布会（厂商自述）</td><td>2025-04/2025-10/2026-09</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>采信方向不采信绝对数值；不同月份口径不同</td></tr>
+<tr><td>N21</td><td>MaaS市场份额</td><td>2025上半年中国公有云大模型服务市场火山引擎份额49.2%（2026-06更新49.5%）</td><td>IDC（仅经厂商与媒体转引）</td><td>2025-10/2026-09</td><td>⑦行业媒体与研究机构</td><td>C</td><td class="no">待核实</td><td>IDC报告原文未检得，正文不用作论据</td></tr>
+<tr><td>N22</td><td>本体平台落地效果（厂商与咨询口径）</td><td>电信宽带退单场景原因识别准确率65%→90%+、跨系统协同60%→90%+、智能体建设周期2—3个月→2—3周；某全球性商业银行反洗钱告警处理速度+60%、合规运营成本−90%；配电网停电响应由数十分钟降至分钟级</td><td>中国信通院《本体智能研究报告》相关转述／罗戈网</td><td>2026</td><td>⑦行业媒体与研究机构</td><td>C</td><td class="no">待核实</td><td>单点案例、无第三方核验；只用作“量级线索”并明确标注</td></tr>
+<tr><td>N23</td><td>运营商与厂商的本体产品化</td><td>中国移动“梧桐·本体智能平台KnoVa”（称通信行业首个规模化落地本体平台）、百度“胜算”</td><td>厂商发布会（转述）</td><td>2026-04-29/2026-05-15</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>发布事实可引，效果不可引</td></tr>
+<tr><td>N24</td><td>Palantir的财务结果</td><td>2025全年营收约44.75亿美元（+56%）；2025Q3美国商业收入同比+121%；客户数497（2023）→711（2024）→954（2025Q4）</td><td>Palantir财报（经市场媒体转述）</td><td>2025-11/2026-02</td><td>④上市公司财报</td><td>B</td><td class="ok">已核实</td><td>商业成功与“本体方法普适有效”是两件事</td></tr>
+<tr><td>N25</td><td>Palantir客户自报收益</td><td>通用磨坊：AI建议>70%被人工接受、约每日4万美元／年约1400万美元节省；李尔Lear：2025H1节省超3000万美元、11000+员工日常使用Foundry</td><td>客户在AIPCon/厂商联合发布（自报）</td><td>2024—2025</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>无第三方审计；作为“何种条件成立”的样本使用</td></tr>
+<tr><td>N26</td><td>“本体即数据库建模换皮”论</td><td>批评者认为Palantir式本体与ER→OOP→OWL→语义层的旧想法同构，护城河实为FDE式咨询与锁定而非技术；头部20客户年均约9390万美元、954客户均约470万美元/年</td><td>技术博客与自媒体批评（非学术）</td><td>2026</td><td>⑨社交与自媒体</td><td>C</td><td class="warn">口径冲突</td><td>经同行评审的专门批评未检得；作为“概念税”争议记录</td></tr>
+<tr><td>N27</td><td>微软/谷歌跟进本体</td><td>微软Fabric IQ（2025-11-18 Ignite发布，本体组件至2026-06仍预览）；谷歌2026-04 Agentic Data Cloud与Knowledge Catalog（以Gemini自动构建语义图谱）</td><td>厂商发布（转述）</td><td>2025-11/2026-04</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>巨头跟进是战略信号，不是效果证据</td></tr>
+<tr><td>N28</td><td>MCP协议与生态规模</td><td>Anthropic于2024-11-25发布MCP；OpenAI于2025-03-26集成进Agents SDK；官方registry去重后2026-09约31309个distinct server（原始条目101219，含69%旧版本）</td><td>Anthropic公告+registry普查</td><td>2024-11-25起</td><td>⑤企业一手渠道</td><td>B</td><td class="ok">已核实</td><td>网传“10万MCP服务器”按版本条目计，虚高约3.2倍</td></tr>
+<tr><td>N29</td><td>A2A协议与治理整合</td><td>Google 2025-04发起A2A（100+厂商支持），2025-06-23捐给Linux基金会，支持组织增至150+；MCP与A2A随后归入Linux基金会旗下Agentic AI Foundation</td><td>Linux基金会/Google公告</td><td>2025-04/2025-06-23/2026-08</td><td>⑤企业一手渠道</td><td>A</td><td class="ok">已核实</td><td>治理整合说明协议层正在收敛，不证明应用层问题已解决</td></tr>
+<tr><td>N30</td><td>工具数量与选择准确率</td><td>工具注册表达20—3251个时，全量呈现需约200 token/工具；自适应短表相较固定5工具选择准确率93.1% vs 87.1%（中等难度76.8% vs 60.9%）</td><td>Meta《How Many Tools Should an LLM Agent See?》</td><td>2026</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>函数调用准确率随目录规模与语义相近工具数增加而退化</td></tr>
+<tr><td>N31</td><td>大规模MCP工具裸选准确率</td><td>13.62%；改检索式工具路由后43.13%（3倍+），提示token降50%以上；工具表继续增大后检索精度本身再次下降</td><td>《RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection》</td><td>2025</td><td>⑧学术期刊与论文</td><td>B</td><td class="ok">已核实</td><td>“网关层做工具检索”有量化依据，但不是终点</td></tr>
+<tr><td>N32</td><td>长上下文有效长度远小于标称</td><td>去掉词面匹配后10+模型在32K跌破短上下文基线50%；GPT-4o 99.3%→69.7%；NoLiMa-Hard 32K下o1仅31.1%；RULER测标称≥32K的17模型中约半数在32K保持合格性能</td><td>Adobe/LMU《NoLiMa》（ICML2025）；NVIDIA《RULER》</td><td>2024—2025</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>“上下文窗口大”不等于“可全部利用”</td></tr>
+<tr><td>N33</td><td>上下文退化与干扰项</td><td>18个前沿模型在1K—1M输入下系统性非均匀退化，语义相关干扰项越多退化越快</td><td>Chroma《Context Rot》技术报告</td><td>2025-07-14</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="ok">已核实</td><td>常被转引的“92%→71%”分档表系自媒体演绎，非原文</td></tr>
+<tr><td>N34</td><td>企业级Text-to-SQL真实成绩</td><td>632个企业级任务（库常>1000列、多方言）：o1-preview在agent框架下成功率21.3%，而Spider1.0为91.2%、BIRD为73.0%——约70个百分点的落差；嵌套schema任务仅10.3%</td><td>《Spider 2.0》（ICLR2025 Oral）</td><td>2024/2025</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>直接回答“大模型能不能自己看懂企业数据”</td></tr>
+<tr><td>N35</td><td>加了治理层仍然低</td><td>SemPlan基准1800例企业NL2SQL，四种架构（裸LLM→语义层→…）全部仅22.25%—25.67%</td><td>arXiv:2608.13612 SemPlan</td><td>2026</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>对“语义层自动解决”是直接反证</td></tr>
+<tr><td>N36</td><td>语义层提升的正面证据</td><td>把碎片化schema抽象为语义知识图谱（对象抽象/同义消解/业务逻辑对齐）后，多agent查询编排在LLaMA-3-70B与GPT-o3上显著优于朴素提示，优势集中在join/嵌套/歧义查询</td><td>MAIA（Vulqan.ai+Cambridge，OpenReview）</td><td>2025</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>与N35并列：语义层提高上限但仍<1/4</td></tr>
+<tr><td>N37</td><td>本体路线降幻觉最强实证</td><td>RDF/OWL本体+KG+GraphRAG用于临床问答：准确率98%（对照ChatGPT-4为37%、DeepSeek-R1为52%），幻觉率由约63%/48%降至1.7%</td><td>《Ontology-grounded KGs for mitigating hallucinations in LLM clinical QA》J. Biomedical Informatics</td><td>2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="warn">部分核实</td><td>经研究简报转述，原刊正文未通读；高风险强结构域的特例</td></tr>
+<tr><td>N38</td><td>RAG与GraphRAG的互补与胜负条件</td><td>单跳/细节QA：向量RAG胜（NovelQA 57.12% vs GraphRAG-Local 53.03% vs Global 39.17%）；多跳：GraphRAG-Local胜（HotpotQA F1 61.66 vs 60.04）；Global在拒答测试崩至19.27%（RAG 96.01%）；自动抽取图的实体覆盖仅约65.8%</td><td>《RAG vs. GraphRAG: A Systematic Evaluation》arXiv:2502.11371</td><td>2025</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>图谱不是全面替代，只在特定题型占优</td></tr>
+<tr><td>N39</td><td>GraphRAG成本量级</td><td>查询token：GraphRAG全局搜索平均331375 vs 向量RAG 879（约377倍）；LightRAG 100832、GraphRAG局部38707；全局搜索延迟约72.2秒；微软自陈向量RAG索引成本约为全量GraphRAG的0.1%</td><td>GraphRAG-Bench（转述）+工程复现</td><td>2025—2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="ok">已核实</td><td>比率比绝对值更可迁移；绝对成本随模型与语料线性放大</td></tr>
+<tr><td>N40</td><td>图质量是新瓶颈</td><td>LLM开放式实体抽取规模化后产出噪声图谱；fast模式生成的图“明显更噪、不宜直接查询”；不完美KG直接引入检索漂移与新幻觉</td><td>微软GraphRAG文档与arXiv:2603.14828</td><td>2025—2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="ok">已核实</td><td>本体自动化不省建模钱</td></tr>
+<tr><td>N41</td><td>LLM自动建本体尚不可全托管</td><td>36篇系统综述：任务定义、数据集与评估指标不统一，多篇不公开评测协议或代码，结果难复现；企业本体自动生成在数据域fuzzy-match F1仅0.724</td><td>《LLMs for Ontology Engineering: SLR》Semantic Web Journal 17；ICSC 2026</td><td>2026</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>“用大模型建本体”仍是研究课题而非工程现货</td></tr>
+<tr><td>N42</td><td>本体工程的老问题</td><td>学术本体方法论与真实工程语境长期脱节，专家参与、演化维护才是主矛盾；本体工程成本可建模为按人月计量的任务</td><td>Gangemi & Pisanelli《Ontology Engineering: A Reality Check》；Bontas成本模型</td><td>2006/2005</td><td>⑧学术期刊与论文</td><td>B</td><td class="ok">已核实</td><td>LLM之前即成立的结构性诊断</td></tr>
+<tr><td>N43</td><td>企业知识图谱项目试点存活率</td><td>不到15%的企业知识图谱项目走出试点；失败三层：组织（无owner）、技术（本体漂移、schema刚性、实体消解）、经济（“本体税”>收益）</td><td>行业综述汇编（Atlan等）</td><td>2026</td><td>⑨社交与自媒体</td><td>C</td><td class="no">待核实</td><td>无一手统计，仅作“死法谱系”参考，正文标注为行业口径</td></tr>
+<tr><td>N44</td><td>智能体可靠性基准</td><td>GPT-4o在零售域任务成功率<50%、航空域约1/4；同一任务连续8次全对（pass^8）零售<25%</td><td>Sierra《τ-bench》arXiv:2406.12045</td><td>2024</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>“偶尔对”与“可无人值守”相差数倍</td></tr>
+<tr><td>N45</td><td>多智能体常无增益</td><td>1600+轨迹、7个多agent框架：14种失败模式归为系统设计/agent间失调/任务验证三类，标注一致性kappa=0.88；相对单agent常常无增益</td><td>UCB/USC《Why Do Multi-Agent LLM Systems Fail?》(MAST)</td><td>2025</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>换模型不解决结构问题</td></tr>
+<tr><td>N46</td><td>长周期经营能力差距</td><td>365天电商仿真、26工具：最好LLM配置的最终净资产仅达人类平均的27.3%</td><td>阿里系《MerchantBench》arXiv:2607.28956</td><td>2026</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>延迟反馈与长程规划是主要缺口</td></tr>
+<tr><td>N47</td><td>人在环的增益</td><td>GAIA类任务自主完成率30.3%→有模拟用户协助51.9%（相对+71%），平均每任务仅需人类介入1.1次</td><td>Microsoft Magentic-UI（媒体转述）</td><td>2025</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>“确认再执行”是当下最经济的可靠性杠杆</td></tr>
+<tr><td>N48</td><td>推理成本长期下降</td><td>同等能力价格：GPT-3级质量由约60美元/百万token（2021-11）降至0.06美元（2024），三年约1000倍；HAI口径为18个月降280倍</td><td>a16z LLMflation；Stanford HAI《AI Index 2025》</td><td>2024/2025-04</td><td>⑧学术期刊与报告</td><td>A</td><td class="ok">已核实</td><td>每token降价不等于单位任务降价：agent耗token为普通对话5—30倍</td></tr>
+<tr><td>N49</td><td>杰文斯悖论再现</td><td>agentic查询token为普通聊天5—30倍；Gartner测算到2028年单agentic工作负载推理成本升逾5倍；OpenAI 2025推理账单约84亿美元（约4倍于上年）</td><td>Gartner/The Information（转述）</td><td>2025—2026</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>解释“模型便宜了但项目更贵了”</td></tr>
+<tr><td>N50</td><td>中国模型价格V型</td><td>2024-05起厘/分时代价格战；2025全行业均价降幅被报道为约87%；2026出现分层回升（部分厂商多次提价、券商口径主流模型输入均价+48%/输出+80%）</td><td>厂商定价页+券商研报（综述转述）</td><td>2024—2026</td><td>⑨社交与自媒体</td><td>C</td><td class="no">待核实</td><td>涨价幅度未一手核验，正文只用方向（低价期→结构性分化）</td></tr>
+<tr><td>N51</td><td>技能与责任缺口</td><td>63%雇主视技能缺口为转型最大障碍；41%雇主计划因AI自动化缩减人力；OECD口径下金融业42%员工预期AI压低工资</td><td>WEF《Future of Jobs 2025》；OECD雇主与员工调查</td><td>2025-01-08/2023-07</td><td>⑧国际组织报告</td><td>A</td><td class="ok">已核实</td><td>原因章的组织侧证据</td></tr>
+<tr><td>N52</td><td>集成≠部署</td><td>信通院口径：2025年约40%企业应用软件集成了任务专用智能体，但组织内真正部署的仅17%</td><td>中国信通院演讲/综述转述</td><td>2026-10</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>“装了按钮”与“改变了流程”的差距，本报告主证据之一</td></tr>
+<tr><td>N53</td><td>Text-to-SQL基准本身有错</td><td>抽检发现BIRD 52.8%、Spider2.0-Snow 66.1%样本的金标SQL存在错误；修正后系统分数相对变化最高31%、排名移动最高9位</td><td>VLDB 2026（经二手转述）</td><td>2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="no">待核实</td><td>提醒：不要拿榜单数字当企业结论</td></tr>
+<tr><td>N54</td><td>中国本体相关国标</td><td>GB/T 42131-2022《人工智能 知识图谱技术框架》；GB/T 45628-2025《知识图谱 知识交换协议》；GB/T 46686.1-2025《标准知识图谱 第1部分：实现指南》（2025-12-02发布、2026-07-01实施，含本体构建7步流程与版本更新规则）</td><td>国家标准化管理委员会/全国信标委</td><td>2022/2025</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>国内做本体有标准可依，非“无规可依”</td></tr>
+<tr><td>N55</td><td>智能体标准与测试床</td><td>AIIA/T 0219-2025《面向软件工程智能体的技术和应用要求》（感知/记忆/规划/执行四维）；信通院联合十余家建可信AI智能体测试床；工信部“六要六不要”</td><td>信通院+工商银行/华为/百度/阿里等</td><td>2025-04/2025-05</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>2025被称智能体标准化元年</td></tr>
+<tr><td>N56</td><td>AI 融入 4A 而非第五架构</td><td>AI 融入 4A 而非第五架构；多厂商各自建模型/RAG/平台形成垂直烟囱式 AI 信息孤岛（算力·模型·知识库·治理八挑战）；AI原生＝模型原生＋知识原生＋价值原生</td><td>人月聊IT（何明璐，远行科技 CTO）《企业级AI智能体：平台化破局，生态化共生》</td><td>2025-12-24</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>作者自有 AI-PaaS 产品，主张与利益一致；采信问题框架不采信方案倾向</td></tr>
+<tr><td>N57</td><td>消灭 Agent 孤岛：以本体驱动的语义编排替代人工…</td><td>消灭 Agent 孤岛：以本体驱动的语义编排替代人工拖节点的工作流（类比单体时代 ESB＋BPEL 的 SOA）</td><td>人月聊IT《消灭Agent孤岛—AI时代新SOA架构体系》</td><td>2026-10-16</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>同一作者第四篇，构成思路演进纵线；本报告用作隐喻不作论据</td></tr>
+<tr><td>N58</td><td>传统开发四痛点：语义断层、业务逻辑与技术强耦合、缺统…</td><td>传统开发四痛点：语义断层、业务逻辑与技术强耦合、缺统一语义定义的数据孤岛、知识散失；主张本体作中间表示实现人机共读与可追溯</td><td>人月聊IT《本体模型+AI大模型驱动的AI原生应用架构设计方案》</td><td>2026-03</td><td>⑨社交与自媒体</td><td>C</td><td class="warn">部分核实</td><td>知乎专栏；实践者立场，与 N56 同源</td></tr>
+<tr><td>N59</td><td>开放世界（OWL/SHACL 默认无=不成立）与封闭…</td><td>开放世界（OWL/SHACL 默认无=不成立）与封闭世界（企业数据与 AI 推理）的辨析，解释校验器对凭空造词漏检的机理</td><td>人月聊IT《开放世界与封闭世界：经典本体论推理和AI大模型推理》</td><td>2026-10-09</td><td>⑨社交与自媒体</td><td>C</td><td class="ok">已核实</td><td>与 N96（SHACL 漏检 100%）机理互证</td></tr>
+<tr><td>N60</td><td>称“埃森哲准备退出整个大中华区业务、IT 咨询进入严…</td><td>称“埃森哲准备退出整个大中华区业务、IT 咨询进入严冬”</td><td>人月聊IT《AI时代—软件的终局》</td><td>2026-10-20</td><td>⑨社交与自媒体</td><td>C</td><td class="no">待核实</td><td>未见任何一手证据，本报告不引用，仅记为信源可靠性反例</td></tr>
+<tr><td>N61</td><td>作者身份与利益关系：何明璐（远行科技 CTO），自有…</td><td>作者身份与利益关系：何明璐（远行科技 CTO），自有远行 AI-PaaS／Harness 产品</td><td>腾讯云开发者社区个人主页</td><td>2026-10-21</td><td>⑤企业一手渠道</td><td>C</td><td class="ok">已核实</td><td>N56—N60 统一降级为 C 的定级依据</td></tr>
+<tr><td>N62</td><td>FDE 角色源自 Palantir Echo（识别值…</td><td>FDE 角色源自 Palantir Echo（识别值得解决的问题）＋Delta（工程实现）；AWS VP 提出“45/45/45”法则，新价值货币是速度；FDE 终产是企业可复用的语义层</td><td>FDE生态圈《从Demo到生产：FDE如何重构企业AI落地》（引 Echo/Delta 与 AWS 说法）</td><td>2026-09-23</td><td>⑨社交与自媒体</td><td>C</td><td class="warn">部分核实</td><td>Echo/Delta 分工为较公认细节；45/45/45 未回溯一手</td></tr>
+<tr><td>N63</td><td>FDE 交付物分三级：A 平台层（月级，零业务知识）…</td><td>FDE 交付物分三级：A 平台层（月级，零业务知识）、B 企业知识资产与领域中枢（客户周期，企业最该自持）、C 部门自助技能（天级）；知识只叠加不删除，A 永不持领域、C 永不定义契约；交付的是生产线而非技能包</td><td>OneCode《FDE的真正交付物：A/B/C三级服务架构》</td><td>2026-10-04</td><td>⑤企业一手渠道</td><td>C</td><td class="warn">部分核实</td><td>厂商技术博客；与本报告三档路线结构相似但口径不同，不合并</td></tr>
+<tr><td>N64</td><td>全球 88% 组织用 AI 但仅 6% 跑出业绩、A…</td><td>全球 88% 组织用 AI 但仅 6% 跑出业绩、AI 工具席位利用率不足 40%；国资委“AI+”专项已落地超 1000 个应用场景、发布首批 40 项央企 AI 战略性高价值场景清单</td><td>第46期深圳人机沙龙（龙岗区 AI 署主办，转述国资委口径）</td><td>2026-10-21</td><td>②国家部委与政策文件</td><td>B</td><td class="warn">部分核实</td><td>88%/6% 与 N9 交叉印证；“1000 场景/40 清单”未见官方 PDF 原件</td></tr>
+<tr><td>N65</td><td>工业企业 AI 应用率由 2024 年 9.6% 升…</td><td>工业企业 AI 应用率由 2024 年 9.6% 升至 2025 年 47.5%；智能体应用率由 1.7% 升至 35%</td><td>赛迪智库《2025 工业智能体应用现状、挑战及对策建议报告》（经转引）</td><td>2026-09-08</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">口径冲突</td><td>35% 为“智能体应用率”，不可与 IDC 大模型应用率互换；数值跃升幅度激进，样本口径未获取</td></tr>
+<tr><td>N66</td><td>工业智能体成熟度：深度应用 8%、计划中 25%、缺…</td><td>工业智能体成熟度：深度应用 8%、计划中 25%、缺场景 24%、未规划 43%；部署场景生产制造 44%＞研发 34%＞工艺 32%；障碍成本 63%＞人才 46%＞技术不成熟 40%＞兼容 33%＞安全 28%；选型首要标准稳定性 69%</td><td>西门子×至顶科技《2025 工业智能体应用现状与趋势展望报告》</td><td>2026-09-08</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>厂商委托调研，利益相关；结构与 N9 一致（停在试点）</td></tr>
+<tr><td>N67</td><td>82% 的 IT 决策者认为系统集成是 AI 应用最…</td><td>82% 的 IT 决策者认为系统集成是 AI 应用最大挑战（工作流与旧栈难接、数据孤岛碎片化）；2025 年超 1/3 组织试点或实施智能体（为上年 3.7 倍）；案例称车企巡检 15%→97%、辽港采购 17 步→2 步</td><td>甲子光年《2026 企业级智能体白皮书》（以单一厂商为案例）</td><td>2026-03</td><td>⑦行业媒体与研究机构</td><td>C</td><td class="warn">部分核实</td><td>82% 可用；案例数值为厂商披露，正文只作方向</td></tr>
+<tr><td>N68</td><td>56% 制造企业已将 AI 智能体投产、37% 部署…</td><td>56% 制造企业已将 AI 智能体投产、37% 部署超过 10 个；核心机制是接地（Grounding）——把企业专属知识注入模型</td><td>Endava×Google Cloud《2026 年 AI 智能体趋势报告·制造业篇》</td><td>2026-04</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>云厂商委托调研，利益相关；“接地”与本报告语义所有权命题同向</td></tr>
+<tr><td>N69</td><td>中国工业大模型应用市场 2024 年约 12.1 亿…</td><td>中国工业大模型应用市场 2024 年约 12.1 亿元；2025 上半年 MaaS＋解决方案 43.6 亿元</td><td>IDC 中国（经媒体转引）</td><td>2025-10</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">口径冲突</td><td>工业口径，勿与智能体总盘混用；原始报告未获取</td></tr>
+<tr><td>N70</td><td>2025 年中国工业 AI 智能体渗透率 7.4%、…</td><td>2025 年中国工业 AI 智能体渗透率 7.4%、规模 148 亿元，2030 年预计超 420 亿元；同赛道另一机构称“万亿级”</td><td>智研咨询 vs 弗若斯特沙利文《2026 白皮书》</td><td>2026-04/2026-08</td><td>⑦行业媒体与研究机构</td><td>C</td><td class="warn">口径冲突</td><td>148 亿与万亿并存即“叙事已起飞、收入还在爬坡”的直接证据；本报告不引用规模预测</td></tr>
+<tr><td>N71</td><td>具身智能 2025 年融资 419.29 亿元（一口…</td><td>具身智能 2025 年融资 419.29 亿元（一口径 554 亿元），而摩根士丹利统计同期中国具身订单总额仅 20 亿元出头</td><td>亿邦／量子位／摩根士丹利（经转引）</td><td>2026-01</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">口径冲突</td><td>融资与订单相差一个数量级，是概念热度与真实需求背离的最强样本</td></tr>
+<tr><td>N72</td><td>《2026 智能经济新形态：智能体创新实践汇编》收录…</td><td>《2026 智能经济新形态：智能体创新实践汇编》收录 116 个案例（从 300+ 申报中遴选），行业应用占比超七成、上海单位占四成；含运营商黑灯运维根因定位≤60 秒、美的 MevoX 等</td><td>中国信通院华东分院（牵头编）</td><td>2026-10-18</td><td>③行业协会官方发布</td><td>B</td><td class="warn">部分核实</td><td>系申报案例汇编、数值各家自报，宜作案例索引不作评测结论</td></tr>
+<tr><td>N73</td><td>智能体治理由“模型治理”迈向“行为治理”</td><td>智能体治理由“模型治理”迈向“行为治理”；GAIA 准确率 30%（2025-01）→74.5%（2025-09）→头部 93.36% 首超人类均值（2026-06）；METR 50% 可靠性任务时长 2026 年初近 12 小时；Anthropic 披露熟练用户会话中智能体完全自主权已超 40%；2026 年调查称 70% 组织授予智能体超过员工的权限、80% 报告过越界行为</td><td>中国信通院政策所李强治《智能体治理研究报告（2026）》专访</td><td>2026-10-15</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>“能力跑在身份前面”的官方一手背书；METR 时长须带时点引用</td></tr>
+<tr><td>N74</td><td>国内首个智能体专项顶层文件：定义自主感知／记忆／决策…</td><td>国内首个智能体专项顶层文件：定义自主感知／记忆／决策／交互／执行；列 19 类典型场景；决策权限三模式（用户本人、用户授权、智能体自主，保留用户最终决策权）；正面清单＋负面清单分类分级</td><td>网信办、发改委、工信部《智能体规范应用与创新发展实施意见》</td><td>2026-05-08</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>可直接作为“权责层”落地约束的政策支点</td></tr>
+<tr><td>N75</td><td>《人工智能 智能体互联》系列 8 项国家标准化指导性…</td><td>《人工智能 智能体互联》系列 8 项国家标准化指导性技术文件（总体架构／身份码／身份管理／描述／发现／交互／工具调用），目标是连得上、信得过、管得住、查得清</td><td>信通院等（经李强治专访转述）</td><td>2026-05</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>属指导性技术文件（非强制），与 GB/T 强制/推荐标准区分</td></tr>
+<tr><td>N76</td><td>《智能体应用安全基本要求》强制性国标立项（计划号 2…</td><td>《智能体应用安全基本要求》强制性国标立项（计划号 20263116-Q-252，2026-07）：身份鉴别、权限管控、运行时防护、数据安全、供应链、审计追溯六域</td><td>国标计划（经技术社区梳理）</td><td>2026-10-18</td><td>②国家部委与政策文件</td><td>B</td><td class="ok">已核实</td><td>计划号可查；正文按“立项中”表述，不写成已发布</td></tr>
+<tr><td>N77</td><td>《智能体开发管理平台能力要求》团体标准 Q/KXY …</td><td>《智能体开发管理平台能力要求》团体标准 Q/KXY CS156-2026：5 领域／22 检验项／124 测试要求；有数据集团成为全国首家通过该评估者</td><td>信通院等团标＋评估公告</td><td>2026-10-21</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>可直接用作平台选型与验收的可核指标</td></tr>
+<tr><td>N78</td><td>智能体数据集须记录“任务—决策—行动—反馈”闭环过程…</td><td>智能体数据集须记录“任务—决策—行动—反馈”闭环过程数据；痛点为高质量过程数据不足、数据孤岛、标注规范缺失、权属与隐私；明确合成数据只能补充不能替代真实数据</td><td>中国信通院 AI 所联合联想《面向智能体能力构建的高质量数据集建设指南（2026）》</td><td>2026-10-18</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>知识层的数据侧前提，补强“判据要资产化必须先有过程数据”</td></tr>
+<tr><td>N79</td><td>中央文件明确纠偏：发展新质生产力“不能脱实向虚、贪大…</td><td>中央文件明确纠偏：发展新质生产力“不能脱实向虚、贪大求全、搞泡沫化”，与“全面实施‘人工智能+’行动”同文并列</td><td>中共中央、国务院《关于发展新质生产力的意见》</td><td>2026-10-09</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>顶层已预警泡沫化，是反方最权威背书</td></tr>
+<tr><td>N80</td><td>LangChain 智能体工程现状调查（n=1340…</td><td>LangChain 智能体工程现状调查（n=1340）：57.3% 已投产（百人以下 50%、万人以上 67%）；质量（32%）是上线首要阻碍，高于延迟 20%、安全 24.9%；可观测性覆盖 89%（投产者 94%、71.5% 全步 tracing），但 29.5% 完全不做评估（离线评估 52.4%、在线 37.3%）；超 75% 用多模型、57% 不微调</td><td>LangChain《State of Agent Engineering》（经第三方独立分析）</td><td>2026-06-12</td><td>⑤企业一手渠道</td><td>B</td><td class="warn">部分核实</td><td>自有社区样本偏乐观；“最卡住的东西恰好最没人测”直接命中判据未资产化</td></tr>
+<tr><td>N81</td><td>在有限注意力预算下最大化每 token 效用</td><td>在有限注意力预算下最大化每 token 效用；突破单上下文天花板的三种手法：压缩（compaction）、结构化笔记、多智能体子架构</td><td>Anthropic Applied AI《Effective context engineering for AI agents》</td><td>2025-09-29</td><td>⑤企业一手渠道</td><td>B</td><td class="ok">已核实</td><td>与 N32/N33 同向，属工程侧一手做法</td></tr>
+<tr><td>N82</td><td>EU AI Act 时间线修正：2024-08-01…</td><td>EU AI Act 时间线修正：2024-08-01 生效；2025-08-02 GPAI 义务；2026-08-02 一般适用与透明度义务及执法启动；AI Digital Omnibus（2026-07-27 生效）将 Annex III 高风险合规由 2026-08-02 推迟至 2027-12-02，Annex I 嵌入式高风险推至 2028-08-02；2026-12-02 新禁令生效</td><td>Regulation (EU) 2024/1689 ＋ 2026 Omnibus（多方印证）</td><td>2026-10</td><td>②国家部委与政策文件</td><td>A</td><td class="warn">口径冲突</td><td>通行口径“2026-08 高风险生效”已作废；对外引用必须用新规时点</td></tr>
+<tr><td>N83</td><td>合规成本量级：纯软件 Annex III 高风险系统…</td><td>合规成本量级：纯软件 Annex III 高风险系统约 5 万—20 万欧元外部法务与技术费用；含公告机构的医疗器械类约 30 万—150 万欧元；2026 年公告机构排队以月计</td><td>律所知识页（lawr 等，需二次核）</td><td>2026-10-17</td><td>⑦行业媒体与研究机构</td><td>B</td><td class="warn">部分核实</td><td>为“本体税”之外的第二笔持续支出：合规审计</td></tr>
+<tr><td>N84</td><td>美国前沿模型监管：第 14409 号行政令设“受监管…</td><td>美国前沿模型监管：第 14409 号行政令设“受监管前沿模型”阈值，并要求发布前最长 30 天前置访问</td><td>EO 14409（经治理研究转述）</td><td>2026-06-02</td><td>②国家部委与政策文件</td><td>B</td><td class="ok">已核实</td><td>国际治理对标，不用于中国侧结论</td></tr>
+<tr><td>N85</td><td>新加坡 AI Verify 将 11 项治理原则细化…</td><td>新加坡 AI Verify 将 11 项治理原则细化为 85 项可测试标准，映射 EU AI Act／NIST／ISO 42001；另发布全球首部《代理式 AI 模型治理框架》（轻监管、重工具、强连接）</td><td>新加坡 IMDA／CSA（经转述）</td><td>2026</td><td>③行业协会官方发布</td><td>B</td><td class="ok">已核实</td><td>“可测试标准”是治理落地的范式参照</td></tr>
+<tr><td>N86</td><td>欧盟以 DMA 维护 AI 接入秩序：2026-04…</td><td>欧盟以 DMA 维护 AI 接入秩序：2026-04 初步认定安卓给自家模型系统级优先须向第三方开放；2026-06-09 责令五个工作日内免费恢复第三方 AI 助手接入 WhatsApp</td><td>欧盟委员会（经转述）</td><td>2026</td><td>②国家部委与政策文件</td><td>B</td><td class="ok">已核实</td><td>平台守门人维度，补 N28/N29 的协议治理</td></tr>
+<tr><td>N87</td><td>GB/T 36073-2025（DCMM 2.0）2…</td><td>GB/T 36073-2025（DCMM 2.0）2025-12-31 发布、2026-07-01 实施：能力域由 8 增至 9（新增数据资产：权属、价值评估、资产运营），33 能力项、486 指标；L4 量化管理级显式写入“引入 AI”</td><td>全国信标委《数据管理能力成熟度评估模型》</td><td>2026-07-01</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>给“语义与数据治理”提供了可评估的成熟度刻度</td></tr>
+<tr><td>N88</td><td>DCMM 贯标规模三处口径不一：10,448 家（5…</td><td>DCMM 贯标规模三处口径不一：10,448 家（5 级 33 家）／独立企业 11,417 家（仅 266 家达 L4L5，2.25%；5 级 47 家）／11,985 家</td><td>中国电子信息行业联合会（经行业社群转述）</td><td>2026-06-28</td><td>⑨社交与自媒体</td><td>C</td><td class="warn">口径冲突</td><td>家数与级数三处并存，引用必须带时点与出处</td></tr>
+<tr><td>N89</td><td>DCMM 结构：L2 占 73.9%，L2→L3 淘…</td><td>DCMM 结构：L2 占 73.9%，L2→L3 淘汰率 69.8%（L3 为分水岭）；东部占 73%；5 级中央企占超八成；高等级已成为政企招投标参考资质</td><td>同上（转述）</td><td>2026-06-28</td><td>⑨社交与自媒体</td><td>C</td><td class="warn">部分核实</td><td>“分水岭”与“招投标资质”两条可用；具体比例待一手化</td></tr>
+<tr><td>N90</td><td>数据资产入表制度：财会〔2023〕11 号自 202…</td><td>数据资产入表制度：财会〔2023〕11 号自 2024-01-01 施行；2024-12《数据资产全过程管理试点方案》部署台账、登记、授权运营、收益分配与交易流通试点</td><td>财政部</td><td>2024</td><td>②国家部委与政策文件</td><td>A</td><td class="ok">已核实</td><td>资产化制度的时间起点</td></tr>
+<tr><td>N91</td><td>A 股数据资源入表实证：2024 年报 98 家、2…</td><td>A 股数据资源入表实证：2024 年报 98 家、21.40 亿元（无形资产 13.49／开发支出 7.70／存货 0.21）；2025 年报 136 家、37.92 亿元（+77.2%，中国移动 11.05 亿元居首）</td><td>新浪财经据上市公司年报统计</td><td>2026-07-17</td><td>④上市公司财报</td><td>A</td><td class="ok">已核实</td><td>年报口径，可核；另有 Wind 统计 22.45 亿元的差异版本</td></tr>
+<tr><td>N92</td><td>入表实际影响有限：数据资产占总资产普遍不足 1%，2…</td><td>入表实际影响有限：数据资产占总资产普遍不足 1%，2024 年仅 7 家超 1%（最高 3.52%）、2025 年 13 家超 1%（最高 7.12%）；行业分布上信息传输与软件业占 77.58%，北京因总部经济占 74.07%</td><td>同上（年报统计结论）</td><td>2026-07-17</td><td>④上市公司财报</td><td>A</td><td class="ok">已核实</td><td>对“入表＝价值实现”叙事的最硬反证</td></tr>
+<tr><td>N93</td><td>数据资产金融化仍属个案：高速路段入表获 6000 万…</td><td>数据资产金融化仍属个案：高速路段入表获 6000 万元授信、区县平台入表 1585.14 万元并做首笔数据资产质押贷 130 万元、民企数据作价入股估值 204 万元→增资 51.9 万元；律师指出权属、评估、处置三难，尚无法大规模推广</td><td>地方数据局答复函与媒体报道（律师梳理）</td><td>2026-10</td><td>⑥主流媒体报道</td><td>B</td><td class="warn">部分核实</td><td>结论审慎，可用于降温“资产化”叙事</td></tr>
+<tr><td>N94</td><td>数据治理人才缺口：仅 37% 企业具备专业团队、全国…</td><td>数据治理人才缺口：仅 37% 企业具备专业团队、全国缺口约 80 万人；地方政策首次探索企业首席数据官（CDO）制度</td><td>德勤（转引）＋湖南省 2025-07 新政</td><td>2025-07</td><td>⑦行业媒体与研究机构</td><td>C</td><td class="no">待核实</td><td>德勤数字未回溯一手报告，只作方向；CDO 制度为政策事实</td></tr>
+<tr><td>N95</td><td>数据治理组织一手样本：券商设“数据治理领导小组＋工作…</td><td>数据治理组织一手样本：券商设“数据治理领导小组＋工作小组＋数据治理专员”三级架构，对标 DSMM 并配套 10 余项数据管理细则</td><td>国泰海通 2025 年报／可持续发展报告（经汇编）</td><td>2026-07-17</td><td>④上市公司财报</td><td>A</td><td class="ok">已核实</td><td>可直接作为“owner 编制”的公开范本</td></tr>
+<tr><td>N96</td><td>校验器语义盲区：开放世界下 SHACL 对 300 …</td><td>校验器语义盲区：开放世界下 SHACL 对 300 张含捏造术语的图漏检率 100%；改用封闭世界词汇门 300/300 命中且零误报——不是工具缺陷，是 OWL/SHACL 按规范工作</td><td>融合自乙底账#52（学术源）</td><td>2026</td><td>⑧学术期刊与论文</td><td>A</td><td class="ok">已核实</td><td>对“有校验器就安全”的必要降温</td></tr>
+<tr><td>N97</td><td>可靠性—任务时长：METR 口径 50% 可靠性任务…</td><td>可靠性—任务时长：METR 口径 50% 可靠性任务时长约每 7 个月翻倍，2025 年约 1 小时；短任务接近 100%、超 4 小时低于 10%；要求 80% 成功率时可用时长缩至约 15 分钟</td><td>融合自乙底账#17（METR）</td><td>2025—2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="warn">部分核实</td><td>与 N73 的 2026 初近 12 小时并列引用，必须带时点</td></tr>
+<tr><td>N98</td><td>端到端真实工作交付：Remote Labor Ind…</td><td>端到端真实工作交付：Remote Labor Index 取 240 个已付费自由职业项目（23 领域、原始收入 143,991 美元、中位 200 美元／11.5 小时），最佳智能体端到端完成率仅 2.5%（实时榜 20.83%）；失败结构 45.6%／35.7%／17.6%／14.8%</td><td>融合自乙底账#22—23（Scale＋CAIS）</td><td>2025—2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="warn">口径冲突</td><td>常被误写为 4%；Scale 为利益相关方，其榜单口径须注明</td></tr>
+<tr><td>N99</td><td>MCP 授权与攻击面：OWASP 列出 MCP To…</td><td>MCP 授权与攻击面：OWASP 列出 MCP Top 10 风险；对 15,465 个服务器的审计称 0 个具备一致可核查治理；仅约 8% 满足 2026-07 OAuth 规范；工具投毒攻击成功率 72.8%；“MCP 的授权是可选的”</td><td>融合自乙底账#35—38（OWASP／审计）</td><td>2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="warn">部分核实</td><td>权责层的安全底座证据；单一审计源，需二次核</td></tr>
+<tr><td>N100</td><td>冗余不等于安全：18,000 次预注册评测中，在“至…</td><td>冗余不等于安全：18,000 次预注册评测中，在“至少一个实例失败”的任务里，同源双实例同时失败的比例为 90.0%（φ=0.916）</td><td>融合自乙底账#24</td><td>2026</td><td>⑧学术期刊与论文</td><td>B</td><td class="no">待核实</td><td>分母限定极重要，禁止写成“90% 任务都失败”</td></tr>
+<tr><td>N101</td><td>三起一线事故形态：保险理赔智能体 4 分钟初审、90…</td><td>三起一线事故形态：保险理赔智能体 4 分钟初审、90 天后投产、30 天下线（14 件漏审、2300 件误派、约 120 万美元）；国有大行信贷模型准确率 97% 但核心环节全线下线；化工误报率 8%→35% 后第 3 个月被关停</td><td>融合自乙底账#11—15（匿名转引）</td><td>2025—2026</td><td>⑨社交与自媒体</td><td>C</td><td class="no">待核实</td><td>形态可用、数字不作依据；用于说明“第 30 天才开始验收判据”</td></tr>
+<tr><td>N102</td><td>中国正面案例（上市公司披露口径）：家电龙头 1.35…</td><td>中国正面案例（上市公司披露口径）：家电龙头 1.35 万员工自建智能体、累计 1500 万小时、约 7 亿元；股份制银行 1388 万小时（约 7000 人年）、1386 个场景、成本收入比 20%</td><td>融合自乙底账#89—96（年报／半年报）</td><td>2026</td><td>④上市公司财报</td><td>B</td><td class="warn">部分核实</td><td>自报口径但可查披露文件；归纳结论只作相关性</td></tr>
+<tr><td>N103</td><td>交付侧经济学：数据智能厂商中报显示约三成交付人员转 …</td><td>交付侧经济学：数据智能厂商中报显示约三成交付人员转 FDE，收入同比 +605.7% 而毛利率由 55.9% 降至 51.3%；工业 AI 厂商技术负责人称“指望客户自己写出生产逻辑不现实，我们得先交一版初稿”</td><td>融合自乙底账#44／#106（中报＋访谈）</td><td>2026</td><td>④上市公司财报</td><td>B</td><td class="warn">部分核实</td><td>“谁替企业写判据”的成本证据：写判据的人最终不在客户组织内</td></tr>
+</tbody></table></div>
+
+<h2 id="apxB"><span class="no">附录 B · Sources</span>信源清单（十类矩阵覆盖核对）</h2>
+<p>十类信源矩阵覆盖 <strong>9／10</strong> 类（纪律：≥6 类）。三轮检索记录（打地基→补结构→反面与纠偏）与降级说明见 <code>data/信源清单.md</code>；本表为逐类条目数与编号索引，由脚本生成。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>矩阵类别</th><th>条目数</th><th>代表编号</th><th>等级</th></tr></thead>
+<tbody>
+<tr><td>①政府统计与公报</td><td>1</td><td>N18</td><td>B</td></tr>
+<tr><td>②国家部委与政策文件</td><td>14</td><td>N15, N16, N17, N19, N54, N64, N74, N76, N79, N82, N84, N86, N87, N90</td><td>A/B</td></tr>
+<tr><td>③行业协会官方发布</td><td>7</td><td>N55, N72, N73, N75, N77, N78, N85</td><td>B</td></tr>
+<tr><td>④上市公司财报</td><td>6</td><td>N24, N91, N92, N95, N102, N103</td><td>A/B</td></tr>
+<tr><td>⑤企业一手渠道</td><td>12</td><td>N20, N23, N25, N27, N28, N29, N56, N57, N61, N63, N80, N81</td><td>A/B/C</td></tr>
+<tr><td>⑥主流媒体报道</td><td>2</td><td>N2, N93</td><td>A/B</td></tr>
+<tr><td>⑦行业媒体与研究机构</td><td>26</td><td>N3, N5, N6, N7, N8, N9, N10, N11, N12, N13, N14, N21, N22, N33, N47, N49, N52, N65, N66, N67, N68, N69, N70, N71, N83, N94</td><td>A/B/C</td></tr>
+<tr><td>⑧学术期刊与论文</td><td>21</td><td>N30, N31, N32, N34, N35, N36, N37, N38, N39, N40, N41, N42, N44, N45, N46, N53, N96, N97, N98, N99, N100</td><td>A/B</td></tr>
+<tr><td>⑨社交与自媒体</td><td>10</td><td>N26, N43, N50, N58, N59, N60, N62, N88, N89, N101</td><td>C</td></tr>
+<tr><td>⑩地图POI数据</td><td>0</td><td>未覆盖</td><td>—</td></tr>
+</tbody></table></div>
+<p class="caption">⑩地图 POI 数据未覆盖：本课题为技术—产业议题，无空间分布数据需求，按矩阵纪律记为未覆盖类，不计入六类底线。</p>
+
+<h2 id="apxC"><span class="no">附录 C · Redlines</span>撤下、纠偏与被夸大的数字（合并 18 条）</h2>
+<div class="box red"><ul>
+<li><b>❌撤下</b>「MIT 报告基于 150 次访谈与 350 份员工问卷」——与报告原文（52 家组织／153 名高管／300+ 项目）不一致（N1、N2）。</li>
+<li><b>❌撤下</b>「95% 的 AI 试点失败」这一通俗表述——原文测的是"95% 的组织未获可衡量损益回报"，且为组织口径、初步研究、未经同行评审（N1、N3）。</li>
+<li><b>❌撤下</b>「85% 的 AI 项目失败源于糟糕的数据质量」——仅见二手转述，一手材料未检得（N12 备注）。</li>
+<li><b>❌撤下</b>「MCP 生态已有 10 万个服务器」——按版本条目计（原始 10.1 万条含 69% 旧版本），去重后约 3.13 万（N28）。</li>
+<li><b>❌撤下</b>「埃森哲准备退出整个大中华区业务」——仅自媒体断言，无任何一手证据（N60），本报告不引用，仅记为信源可靠性反例。</li>
+<li><b>⚠️修正</b>「纽约出租车牌照从 100 万跌到不足 10 万、跌 90%」——主流成交口径跌幅约六成（峰值 100—130 万，2016-10 约 50 万）；取极端个例接近八成五，90% 不是任何口径下的主流值（并行研究#84 同源，本报告保留其机制含义）。</li>
+<li><b>⚠️修正</b>「几个月内补齐 Adobe 全部功能」——作者先称"一个月内 100% 对齐"，后在 Hacker News 改为"99% 对齐以月计"，以后者为准（并行研究#86）。</li>
+<li><b>⚠️修正</b>「10 天做出产品即获 3000 万投资，说明速度可取胜」——投资发生在第二个产品之后，且第一产品已积累约 3.77 万 star 与顶级实验室身份；速度是必要非充分（并行研究#87）。</li>
+<li><b>⚠️纠偏</b>「到 2029 年 30% 工业 AI 部署将为 agentic」——未检得 Gartner 原文，仅有 2028 年 15% 决策与 33% 企业软件、2029 年客服自主化等相邻指标（N8）。</li>
+<li><b>⚠️纠偏</b>「语义层能解决企业取数」——正面证据（N36）与 SemPlan 22.25%—25.67%（N35）、金标自身错误率过半（N53）必须并列，语义层不是充分条件。</li>
+<li><b>⚠️纠偏</b>「Remote Labor Index 显示 AI 只能完成 4% 的工作」——原文为最佳配置端到端 2.5%（首发口径），实时榜 20.83% 属不同模型与脚手架；4% 为常见误写（N98）。</li>
+<li><b>⚠️纠偏</b>「90% 的 AI 任务都失败」——原命题是"在至少一个实例失败的任务中，同源双实例同时失败占 90.0%"，分母限定不可丢（N100）。</li>
+<li><b>⚠️降级</b>中国工信部口径（2592 EFLOPS、1.2 万亿元核心产业规模）——仅获媒体转述，正文标注"据媒体转述，统计时点待确认"（N18）。</li>
+<li><b>⚠️降级</b>信通院本体案例量级（电信退单 65%→90%+、银行合规成本 −90%、建设周期 2—3 个月→2—3 周）与厂商发布类事实（N22、N23、N25、N27、N67）——一律"据 X 称"，只作方向与量级线索。</li>
+<li><b>⚠️降级</b>市场规模与渗透率叙事（148 亿对"万亿级"、35% 对 7.4%、融资 419—554 亿对订单约 20 亿）——只并列趋势，不引用绝对预测（N65、N70、N71）。</li>
+<li><b>⚠️降级</b>DCMM 贯标家数与等级分布（10,448／11,417／11,985；5 级 33／47）——三处口径并存，引用必须带时点与出处（N88、N89）。</li>
+<li><b>⚠️提示</b>EU AI Act 高风险合规时点——通行口径"2026-08 生效"已被 Omnibus 修正为 2027-12-02（Annex III）与 2028-08-02（Annex I），透明度义务与执法仍自 2026-08-02（N82）。</li>
+<li><b>⚠️利益相关声明</b>§11.1 与 §12.2 引用的"契约化二档"实践来自本人自建的写作能力契约库；该实践与本报告的档位推荐存在立场关联，故只用于证明档位可行，不用于证明普适收益。</li>
+</ul></div>
+
+<h2 id="apxD"><span class="no">附录 D · To-verify</span>待核实清单（12 项）</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>待核实事项</th><th>核实渠道</th><th>影响的结论</th></tr></thead>
+<tbody>
+<tr><td>工信部 2592 EFLOPS 与 1.2 万亿元产业规模的统计时点与口径</td><td>工信部官网／国新办发布会实录</td><td>§3.3 中国供给端量级</td></tr>
+<tr><td>2026 年中国模型价格回升的具体百分比</td><td>券商研报原文与厂商定价页存档</td><td>§7.4 只取方向</td></tr>
+<tr><td>信通院"集成 40%／部署 17%"的样本框与方法</td><td>信通院报告原文或演讲实录</td><td>§3.3 核心反差</td></tr>
+<tr><td>企业知识图谱项目试点存活率"&lt;15%"</td><td>需一手行业调查</td><td>§9.2 边界四（现按死法谱系使用）</td></tr>
+<tr><td>临床本体问答 98%／幻觉率 1.7% 的实验设置与对照</td><td>《J. Biomedical Informatics》原刊</td><td>§9.1 窗口二</td></tr>
+<tr><td>Palantir 客户收益（通用磨坊、李尔）是否有第三方审计</td><td>公司年报／SEC 文件</td><td>§9.1、§10.1 采信范围</td></tr>
+<tr><td>MCP 捐赠 Linux 基金会的确切时点与主体</td><td>Linux 基金会公告原文</td><td>§5.1、§8.1 时间表述</td></tr>
+<tr><td>对 15,465 个 MCP 服务器治理状况的审计方法与样本</td><td>OWASP／审计机构原始报告</td><td>§8.1 攻击面结论</td></tr>
+<tr><td>三起一线事故（保险、银行、化工）的可指名来源</td><td>企业公告或权威媒体报道</td><td>§8.2、§12.1 闸门阈值（现只取形态）</td></tr>
+<tr><td>德勤"数据治理缺口 80 万人、37% 有专业团队"的一手报告</td><td>德勤原报告 PDF</td><td>§6.1 组织侧论证（现只取方向）</td></tr>
+<tr><td>语义层上一次失败（早期指标层废弃）的可引用出处</td><td>厂商工程博客原文或论文</td><td>§6.2 历史循环论证</td></tr>
+<tr><td>中国政府采购 AI 项目的标准化评分办法与评审要点</td><td>财政部门采购文件范本</td><td>§12.3 合同条款（现仅有金融备案与 DCMM 资质两条旁证）</td></tr>
+</tbody></table></div>
+
+<h2 id="apxE"><span class="no">附录 E · Conflicts</span>口径冲突对照（15 组）</h2>
+<p class="caption">同一指标的不一致数值全部保留并列，不做平均、不做折算——这是第三章的方法基础，也是本版与并行版合并时处理分歧的规则。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>冲突指标（底账编号）</th><th>处理办法与更可信判断</th></tr></thead>
+<tbody>
+<tr><td>失败率：95%（N1组织口径）／80%（N4行业估计）／42%（N5公司口径）／≥30%（N6预测）／>40%（N7预测）／4of33（N12）</td><td>分母与定义各不相同：按“组织未获可衡量P&L回报”用N1；按“项目未按期投产”用N5/N12；按“分析师预测将被取消”用N6/N7。并列呈现，不折算成单一数字</td></tr>
+<tr><td>ROI：95%零回报（N1）vs 74%达或超ROI（N10）vs 69%部署/30%量化/2%追踪（N13）</td><td>差异源于“是否已规模化”与“自报 vs 财务追踪”。N13最能调和：价值多停在个人生产力层，未进入被长期追踪的P&L</td></tr>
+<tr><td>MCP服务器数量：约5867（目录）／4000+（早期）／31309去重／网传10万</td><td>去重distinct最可信；10万按版本条目计（含69%旧版本），虚高约3.2倍（N28）</td></tr>
+<tr><td>中国备案数：538款（服务备案，截至2025-08-31）vs 490余款（另一口径）vs 用户2.3亿</td><td>统计对象与截止日不同；引用优先网信办公告并带截止日（N19）</td></tr>
+<tr><td>GraphRAG相对向量RAG：更准（N37/N38多跳）vs 更贵更脆（N38/N39/N40/N43）</td><td>不是矛盾而是条件不同：多跳+全局综合+强监管域占优；简单查找、高文档churn、无owner场景为成本中心（X7）</td></tr>
+<tr><td>推理成本：三年降约1000倍（N48）vs 2026分层回升（N50）</td><td>等价性能单价仍在降；需求爆发致账单上升（N49）与局部提价并存；N50为C级，只取方向不取百分比</td></tr>
+<tr><td>MCP 生态规模：registry 去重 31,309（N28）vs 10,000+ 活跃／9,700 万月度下载 vs 被审计 15,465（N99）</td><td>三数各测不同对象（去重条目／活跃／审计样本），不可互换；保留“版本条目重复致虚高 3.2 倍”的纠偏</td></tr>
+<tr><td>MCP 捐赠 Linux 基金会时点：2025-12（一说）vs 2026-08 归入 AAIF（N29）</td><td>两说均无一手链接；正文改用“2025 年底起陆续纳入开放治理”，具体月份列入待核实</td></tr>
+<tr><td>同一论文（arXiv:2502.11371）两组数字：分档表（N38）vs 作者统一协议重跑（单跳 64.8 vs 63.0、多跳 70.3 vs 67.0）</td><td>同论文不同实验协议，合并为一条双口径；正文只保留方向（图胜多跳、单跳持平或负）</td></tr>
+<tr><td>GraphRAG 成本的三个量纲：查询 token 约 377 倍（N39）／构建耗时约 57 倍／全生命周期美元量级（待核）</td><td>分列运行时、构建时、维护时三栏；绝对金额一律标待核实，比率优先</td></tr>
+<tr><td>中国工业侧渗透率：智能体应用率 35%（N65）vs 渗透率 7.4%（N70）vs 大模型应用率 47.5%（N65）</td><td>统计对象不同，并列呈现不折算；三者混用会造出“一年跃升 20 倍”的假结论</td></tr>
+<tr><td>DCMM 贯标家数：10,448／11,417／11,985（N88）</td><td>时点与是否含集团成员不同；引用必须带时点与出处</td></tr>
+<tr><td>数据资源入表金额：21.40 亿（N91，年报统计）vs 22.45 亿（Wind 口径，2024）</td><td>分母与家数统计差异；取年报可核值并并列注明</td></tr>
+<tr><td>智能体可靠性时长：2025 约 1 小时（N97）vs 2026 初近 12 小时（N73）</td><td>同指标不同年，属能力上移；引用必须带时点，不得用后值否定前值</td></tr>
+<tr><td>端到端完成率：2.5%（N98 首发）vs 20.83%（实时榜）</td><td>不同模型与脚手架的时点差异；正文取区间并说明榜单持续更新</td></tr>
+</tbody></table></div>
+
+<h2 id="apxF"><span class="no">附录 F · Glossary</span>术语与两版对照</h2>
+<p>本版合并两份并行研究，术语存在同义不同名的情况。处理原则：<strong>同一概念只保留一个主词</strong>，另一说法列为别名，避免再造一套词表。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>本报告主词</th><th>并行版说法</th><th>差异与取舍理由</th></tr></thead>
+<tbody>
+<tr><td><b>语义所有权</b>（判断说明由谁定义、签字、维护）</td><td>判据悬空（判据存在但无人负责）</td><td>同一现象的两种表述；"所有权"直接指向岗位与预算，故为主词，"悬空"作为症状描述保留在第五章</td></tr>
+<tr><td><b>三种孤岛</b>（能力／语义／问责，按可见度与成本排序）</td><td>三处悬空（知识层／工具层／权责层，按责任主体排序）</td><td>两把轴合并为三×三矩阵（图 2），不再二选一</td></tr>
+<tr><td><b>本体税</b>（语义一致性的年度持续支出，五项税基）</td><td>判据成本／长期总成本（美元量级，⚠️待核实）</td><td>主词强调"每年付"，且要求比率优先；绝对金额一律标待核实</td></tr>
+<tr><td><b>轻契约</b>（版本化、可机器校验的判据文件，不建图不建平台）</td><td>最小可判据集（3—5 条核心判据）</td><td>前者是做法档位，后者是其内容规模；两者互补，合并为"二档＋3—5 条判据"</td></tr>
+<tr><td><b>按件验收</b>（以可数对象而非工时定义收益）</td><td>90 天闸门（30／60／90 天三闸）</td><td>主词是原则，闸门是其时间化形态；第十二章同时使用</td></tr>
+<tr><td><b>渐进式本体</b>（单场景→关键对象→可控动作→审批写回）</td><td>赛道六（选择性升级）</td><td>同一路线的两种命名，本版用"渐进式本体"作概念、"赛道六"作排期项</td></tr>
+<tr><td>重本体／企业级统一本体</td><td>企业级本体工程（并行版明确"不建议启动"）</td><td>本版立场更弱：不普遍建议，但在 D 格且过否决门时应当做（§11.1、图 7）</td></tr>
+</tbody></table></div>
+
+<h2 id="apxG"><span class="no">附录 G · Disclosure</span>借鉴与立场声明</h2>
+<p><b>引子与借鉴。</b>本报告的问题意识与部分框架取自同一作者（何明璐，"人月聊IT"，远行科技 CTO）的四篇文章：《企业级AI智能体：平台化破局，生态化共生》《本体+AI驱动的AI智能体工厂：从设计到实现》《传统企业AI赋能和AI转型：构建AI原生企业架构和能力交付平台》《消灭Agent孤岛：AI时代新SOA架构体系》，及其知乎与腾讯云的同主题文章（N56—N61）。借的是"怎么问"与架构隐喻，不是结论：全部数据、判断、检验与文责归执笔者；未照搬任何原文句子，凡引用其观点均标注出处与利益关系（该作者有同名产品，四篇一律定级 C）。</p>
+<p><b>并行研究。</b>本版吸收另一份并行研究（《企业AI赋能与智能体建设_深度研究_v1》，11 章、12 图、106 条底账）的下列内容：三处悬空的责任主体轴、中国 11 家案例、机制三章（知识层／工具层／权责层）、六赛道格式、给三类人的建议，以及 MDPI 建模成本案例、SHACL 漏检、RLI、MCP 安全审计、冗余评测等条目。合并时按本报告的信源十类矩阵与四态标注重新定级（差异处理见附录 F 与 §4.1），其匿名与待核实条目一律降回原级，不用于承载结论。</p>
+<p><b>利益相关。</b>执笔人以 OPC／FDE 形态向中小企业与教育机构交付 AI 智能体，合同第一纪律为"绑定可验证结果与验收标准"；同时自建一套写作能力契约库（57 条契约、16 条流程、12 类机器校验），与本报告推荐的"二档·轻契约"存在立场关联。相关引用均在正文与附录 C 中标注，只作档位存在性证明，不作普适收益推论。</p>
+<p><b>方法与局限。</b>① 二次文献属性：103 条底账中 A 级 34、B 级 46、C 级 23，C 级不进任何结论链条；12 项待核实见附录 D。② 样本与时点：企业侧数据以 2024—2026 公开报告为主，欧美样本与中国样本不可互换；结论有效期以底账日期为准，超 12 个月需重做取证。③ 概念工具："本体税"是本报告引入的提问方式，尚无计量标准，引用时请连同这一声明一起。④ 未消化的对立证据：主流智能体工程路线刻意不建企业级语义层（并行研究#39），本版仅在 §9.2 呈现，未在其上作判断。</p>
+
+<footer>
+  <div class="sig">版本与归档：v1.0（2026-10-21，8 章 4 图 55 条底账）→ v2.0（2026-10-22，14 章 10 图 103 条底账）→ v3.0 双师讲读版（2026-12-21，按“原理—逻辑—工程”重排语体）→ v4.0 一线实践版（2026-12-21，以 7 条业务线与 11 个 FDE 交付包为行文主干，公开底账退居“校准”一篇；附录 A—G 原样保留，未改一字）。旧版不覆盖，另存于同目录；变更集中在第五章矩阵化、第六至八章机制三分、第九至十一章检验与路线、第十三章分读者建议，以及新增 48 条证据（N56—N103）与 9 组口径冲突。</div>
+  <div>执笔人　钟广锐（嘉应学院地理信息科学系 · 双师型教师）｜性质　宏观深度研究 · 学者风（独立成案）｜成稿　2026-10-22 · v2.0；双师讲读重写　2026-12-21 · v3.0；一线实践重写　2026-12-21 · v4.0｜方法　课题调研报告业务能力包 v4.2 九步法 · 研究域轨道｜机检　scripts/finalize.py 三级验证（结构／内容／文体）</div>
+  <div style="margin-top:8px">凡标 ⚠️ 处均为来源限定、口径冲突或待核实项，正文已相应降级表述；本文件为自包含单文件，可离线打开、可直接打印为 PDF。</div>
+</footer>
+
+
+</article>
+</div>
+<script>
+(function(){
+  var t=document.getElementById('tocToggle'), toc=document.getElementById('toc');
+  if(t){t.addEventListener('click',function(){toc.classList.toggle('open');});}
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var map={};
+  links.forEach(function(a){var id=a.getAttribute('href').slice(1);map[id]=a;});
+  var targets=Object.keys(map).map(function(id){return document.getElementById(id);}).filter(Boolean);
+  function setActive(id){links.forEach(function(a){a.classList.remove('active');});if(map[id])map[id].classList.add('active');}
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){setActive(e.target.id);}});
+    },{rootMargin:'-30% 0px -60% 0px',threshold:0});
+    targets.forEach(function(el){obs.observe(el);});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){if(window.innerWidth<1040)toc.classList.remove('open');});});
+})();
+</script>
+</body>
+</html>

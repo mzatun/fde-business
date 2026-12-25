@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 岗位调研手册 · OPC×FDE 业务指导书</title>
+<style>
+:root{
+  --ink:#1a1a2e; --sub:#5a5a72; --line:#e4e4ee; --bg:#f7f8fc;
+  --brand:#4f46e5; --brand-soft:#eef0ff; --gold:#d97706; --green:#0f766e; --red:#b91c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;padding:0 0 60px}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+/* 头部 */
+header{background:linear-gradient(135deg,#1a1a2e,#4f46e5);color:#fff;padding:60px 0 44px;text-align:center}
+header .wrap{max-width:760px}
+header h1{font-size:2.1rem;letter-spacing:1px;font-weight:800}
+header .tag{margin-top:12px;font-size:1rem;opacity:.92}
+header .meta{margin-top:10px;font-size:.85rem;opacity:.7}
+header .slogan{margin-top:22px;font-size:1.02rem;background:rgba(255,255,255,.12);display:inline-block;padding:10px 22px;border-radius:40px;border:1px solid rgba(255,255,255,.25)}
+/* 章节 */
+section{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin:26px 0;padding:30px 28px;border:1px solid var(--line)}
+section h2{font-size:1.45rem;color:var(--brand);border-left:5px solid var(--brand);padding-left:12px;margin-bottom:6px}
+section h2 .num{color:var(--gold);font-family:Georgia,serif;margin-right:6px}
+.lead{color:var(--sub);font-size:.95rem;margin:4px 0 18px}
+/* 引用块 */
+blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);padding:12px 16px;margin:14px 0;border-radius:0 8px 8px 0;font-size:1rem}
+blockquote.quote{font-size:1.05rem;font-weight:600;color:var(--ink)}
+blockquote small{display:block;margin-top:8px;font-weight:400;color:var(--sub);font-size:.85rem}
+/* 小字注释 */
+.note{background:#fffbe8;border:1px dashed var(--gold);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.88rem;color:#6b5b2e}
+.note b{color:var(--gold)}
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th{background:#f0f1ff;color:var(--brand);font-weight:700;text-align:left;padding:10px 12px;border:1px solid var(--line)}
+td{padding:10px 12px;border:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fafaff}
+/* 步骤卡片 */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+.step .s{font-weight:700;color:var(--brand);font-size:1.05rem}
+.step p{font-size:.87rem;color:var(--sub);margin-top:4px}
+/* 标签 / 徽章 */
+.badge{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:2px 9px;font-size:.8rem;font-weight:600;margin:2px 2px}
+.badge.gold{background:#fff4e5;color:var(--gold)}
+.badge.green{background:#e6f7f4;color:var(--green)}
+.badge.red{background:#fdecec;color:var(--red)}
+/* 代码块 */
+pre{background:#1f2430;color:#d6deeb;border-radius:8px;padding:16px;overflow-x:auto;font-size:.82rem;line-height:1.6;margin:14px 0}
+code{font-family:"SFMono-Regular",Consolas,monospace}
+/* 图容器 */
+.svgwrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;text-align:center}
+.svgwrap .cap{font-size:.8rem;color:var(--sub);margin-top:8px}
+/* 列表 */
+ul,ol{padding-left:24px;margin:10px 0}
+li{margin:6px 0}
+.done{list-style:none;padding-left:4px}
+.done li::before{content:"☐ ";color:var(--gold)}
+.foot{margin-top:40px;padding:22px;background:#1a1a2e;color:#c9c9dd;border-radius:14px;text-align:center;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>FDE 岗位调研手册</h1>
+    <div class="tag">OPC×FDE 业务指导书 · 图文并茂版 · v1.0</div>
+    <div class="meta">GIS/遥感副教授 × 软件架构师 · 钟广锐/mzatun</div>
+    <div class="slogan">客户以为在聊天，你带走的是结构化数据</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 目录 ============ -->
+<section>
+  <h2>目录</h2>
+  <ul>
+    <li>1. FDE 价值四要素 —— 采集工具自己就得是「输入像真实文件、判断有依据、输出能流转」</li>
+    <li>2. FDE 岗位调研四件套 —— 诊断书（地图）→ 在线采集表（骨架）→ 问题卡手册（血肉）→ 录音三道闸（证据链）</li>
+    <li>3. 七步诊断路线 S1–S7 —— 从岗位普查到链路演示</li>
+    <li>4. 问题卡与引导话术 —— 处理不确定性需求的采集纪律</li>
+    <li>5. AI 三步分析 —— 回办公室后的人机交互</li>
+    <li>6. 本体论 × FDE —— 把现场经验沉淀为可复用资产</li>
+    <li>7. 收工自检清单 —— 每天 2 分钟</li>
+    <li>8. 最高境界 —— 把结构化数据带走的完整循环</li>
+  </ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section>
+  <h2><span class="num">1</span>FDE 价值四要素</h2>
+  <p class="lead">FDE 的价值在于接住「具体岗位 + 输入材料 + 业务规则 + 交付结果」这条链。</p>
+
+  <table>
+    <tr><th>要素</th><th>含义</th><th>现场验证问题</th></tr>
+    <tr><td><b>具体岗位</b></td><td>不是泛泛的"业务"，而是某个真实的岗位/角色</td><td>这个岗位到底是谁？他负责什么？</td></tr>
+    <tr><td><b>输入材料</b></td><td>该岗位实际处理的原始文件（图纸/单据/报告）</td><td>AI 根据什么来分析？哪些数据要接入？</td></tr>
+    <tr><td><b>业务规则</b></td><td>判断的依据（法规条款/审查细则/老师傅经验）</td><td>哪个判断由人确认？依据写在细则里还是脑子里？</td></tr>
+    <tr><td><b>交付结果</b></td><td>判断后产生的正式成果，能否继续流转</td><td>结果能否继续用于报价/排产/申报/整改？</td></tr>
+  </table>
+
+  <blockquote class="quote">三条铁律：一个环节值得进入场景库，必须同时满足
+  <small>① 输入像客户手里真实存在的文件 &nbsp; ② 判断过程有据可依（有规则/数据/历史） &nbsp; ③ 输出像企业里真正会继续流转的东西</small></blockquote>
+
+  <div class="note"><b>方法要点：</b>不要从产品功能出发（"文档能总结、表格能分析"），那样列出的场景又多又泛。要换入口：<b>先岗位，再问题，最后才谈 AI</b>。追问每个岗位——他接收什么材料？要做哪些判断？结果交给谁？哪一步最容易卡住？</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <h2><span class="num">2</span>FDE 岗位调研四件套</h2>
+  <p class="lead">FDE 调研是一套四层递进的结构，每一层解决一个问题。</p>
+
+  <!-- SVG 四层图 -->
+  <div class="svgwrap">
+    <svg viewBox="0 0 720 430" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c6cf5"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+        <linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+        <linearGradient id="g4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+      </defs>
+      <!-- 四层 -->
+      <g>
+        <rect x="60" y="30" width="600" height="70" rx="10" fill="url(#g1)"/>
+        <text x="80" y="66" fill="#fff" font-size="17" font-weight="700">① 诊断书（地图）</text>
+        <text x="80" y="88" fill="#eef0ff" font-size="12">摸清企业各岗位链路 → 输出岗位×场景清单</text>
+      </g>
+      <g>
+        <rect x="60" y="115" width="600" height="70" rx="10" fill="url(#g2)"/>
+        <text x="80" y="151" fill="#fff" font-size="17" font-weight="700">② 在线采集表（骨架）</text>
+        <text x="80" y="173" fill="#e6f7f4" font-size="12">手机端收确定性结构：岗位 / 频次 / 代价 / 依据</text>
+      </g>
+      <g>
+        <rect x="60" y="200" width="600" height="70" rx="10" fill="url(#g3)"/>
+        <text x="80" y="236" fill="#fff" font-size="17" font-weight="700">③ 问题卡手册（血肉）</text>
+        <text x="80" y="258" fill="#fff4e5" font-size="12">收不确定性信号：模糊 / 黑话 / 矛盾 / 特殊约束</text>
+      </g>
+      <g>
+        <rect x="60" y="285" width="600" height="70" rx="10" fill="url(#g4)"/>
+        <text x="80" y="321" fill="#fff" font-size="17" font-weight="700">④ 录音三道闸（证据链）</text>
+        <text x="80" y="343" fill="#fdecec" font-size="12">原话 → 转写 → 摘录 → 归属核对 → 结构化，可回溯</text>
+      </g>
+      <!-- 递进箭头 -->
+      <g stroke="#c7c7d8" stroke-width="2" marker-end="url(#arr)">
+        <line x1="360" y1="100" x2="360" y2="114"/>
+        <line x1="360" y1="185" x2="360" y2="199"/>
+        <line x1="360" y1="270" x2="360" y2="284"/>
+      </g>
+      <defs>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c7c7d8"/></marker>
+      </defs>
+      <text x="360" y="390" text-anchor="middle" fill="#8a8aa0" font-size="13">一层解决一个问题，层层递进</text>
+    </svg>
+    <div class="cap">图1 · FDE 岗位调研四件套（递进结构）</div>
+  </div>
+
+  <!-- SVG 数据流循环图 -->
+  <div class="svgwrap">
+    <svg viewBox="0 0 720 400" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrc" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+      </defs>
+      <text x="360" y="26" text-anchor="middle" fill="#4f46e5" font-size="15" font-weight="700">这是一个循环，不是一次性流程</text>
+      <!-- 采集 -->
+      <rect x="180" y="50" width="360" height="52" rx="10" fill="#eef0ff" stroke="#4f46e5"/>
+      <text x="360" y="74" text-anchor="middle" fill="#4f46e5" font-size="13" font-weight="600">现场采集</text>
+      <text x="360" y="92" text-anchor="middle" fill="#6b6b8a" font-size="11">确定性结构→采集表 · 不确定性信号→问题卡</text>
+      <!-- 下箭头 -->
+      <line x1="360" y1="102" x2="360" y2="122" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrc)"/>
+      <!-- AI三步 -->
+      <rect x="200" y="124" width="320" height="52" rx="10" fill="#f0f1ff" stroke="#7c6cf5"/>
+      <text x="360" y="148" text-anchor="middle" fill="#4f46e5" font-size="13" font-weight="600">回办公室 · AI 三步分析</text>
+      <text x="360" y="166" text-anchor="middle" fill="#6b6b8a" font-size="11">解读 → 证据 → 追问梯子</text>
+      <!-- 下箭头 -->
+      <line x1="360" y1="176" x2="360" y2="196" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrc)"/>
+      <!-- 核实 -->
+      <rect x="200" y="198" width="320" height="52" rx="10" fill="#fff4e5" stroke="#d97706"/>
+      <text x="360" y="222" text-anchor="middle" fill="#d97706" font-size="13" font-weight="600">追问核实 · 回填升级</text>
+      <text x="360" y="240" text-anchor="middle" fill="#8a6b2e" font-size="11">核实状态：已核实 / 已证伪 / 持续跟踪</text>
+      <!-- 三分支 -->
+      <line x1="200" y1="250" x2="120" y2="290" stroke="#0f766e" stroke-width="2"/>
+      <line x1="360" y1="250" x2="360" y2="290" stroke="#0f766e" stroke-width="2"/>
+      <line x1="520" y1="250" x2="600" y2="290" stroke="#0f766e" stroke-width="2"/>
+      <rect x="40" y="292" width="160" height="40" rx="8" fill="#e6f7f4" stroke="#0f766e"/>
+      <text x="120" y="316" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="600">已核实 → 并入采集表</text>
+      <rect x="290" y="292" width="140" height="40" rx="8" fill="#fdecec" stroke="#b91c1c"/>
+      <text x="360" y="316" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="600">已证伪 → 存档</text>
+      <rect x="500" y="292" width="180" height="40" rx="8" fill="#fff4e5" stroke="#d97706"/>
+      <text x="590" y="316" text-anchor="middle" fill="#d97706" font-size="12" font-weight="600">跟踪 → 待办池</text>
+      <!-- 汇合 -->
+      <line x1="120" y1="332" x2="120" y2="355"/>
+      <line x1="360" y1="332" x2="360" y2="355"/>
+      <line x1="590" y1="332" x2="590" y2="355"/>
+      <line x1="120" y1="355" x2="590" y2="355" stroke="#0f766e" stroke-width="2"/>
+      <!-- 沉淀 -->
+      <rect x="230" y="352" width="260" height="44" rx="8" fill="#e6f7f4" stroke="#0f766e"/>
+      <text x="360" y="372" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="600">沉淀：术语表 + 追问案例库</text>
+      <text x="360" y="389" text-anchor="middle" fill="#0f766e" font-size="10">团队复利资产</text>
+    </svg>
+    <div class="cap">图2 · 数据流循环（采集→AI分析→核实→沉淀→再进场）</div>
+  </div>
+
+  <div class="note"><b>关键认知：</b>这四件套是<b>循环而非瀑布</b>——每次现场带回来的是更强的提问能力。诊断书会随行业变化（制造业版、食品咨询业版字段完全不同），采集表字段验证期必须用零成本工具（在线表单），模板固化后才值得投入开发。</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <h2><span class="num">3</span>七步诊断路线 S1–S7</h2>
+  <div class="steps">
+    <div class="step"><div class="s">S1 岗位普查</div><p>要组织架构图，逐岗列职责</p></div>
+    <div class="step"><div class="s">S2 流程挂链</div><p>放回同一条业务链核对上下游</p></div>
+    <div class="step"><div class="s">S3 材料取证</div><p>收各岗位真实输入/输出样例</p></div>
+    <div class="step"><div class="s">S4 四源核实</div><p>四类信源交叉验证事实与假设</p></div>
+    <div class="step"><div class="s">S5 痛点排序</div><p>按频次×耗时×代价打分</p></div>
+    <div class="step"><div class="s">S6 减法收敛</div><p>三条减法标准过滤场景</p></div>
+    <div class="step"><div class="s">S7 链路演示</div><p>选3–5个做完整链路 Demo</p></div>
+  </div>
+
+  <table>
+    <tr><th>岗位</th><th>输入材料</th><th>关键判断</th><th>输出交付物</th><th>潜在 AI 切入点〔H〕</th></tr>
+    <tr><td>结构/工艺工程师</td><td>客户图纸、3D数模、公差要求</td><td>可制造性评估、工艺路线选择</td><td>工艺方案、DFM 报告</td><td>图纸特征提取 → 自动DFM清单</td></tr>
+    <tr><td>CNC/加工程序员</td><td>3D数模、刀具库</td><td>走刀路径、夹具方案</td><td>加工程序</td><td>数模 → 工艺参数初稿，人复核</td></tr>
+    <tr><td>复材/3D打印工艺员</td><td>材料规格、打印参数历史</td><td>参数匹配、缺陷预判</td><td>打印参数单</td><td>历史参数库检索+异常案例匹配</td></tr>
+    <tr><td>质量工程师(QC/QA)</td><td>检测报告、检验记录、客诉</td><td>不合格品归类、根因分析</td><td>8D报告、纠正措施</td><td>异常记录结构化 → 8D初稿</td></tr>
+    <tr><td>航空质量体系员</td><td>AS9100/客户审核条款</td><td>体系符合性自查</td><td>审核应答材料</td><td>审核条款 → 文件证据映射比对</td></tr>
+  </table>
+  <div class="note">上表为生产技术类岗位诊断模板；食品证照咨询类可按厂房规划 / 产品标准 / 体系认证 / 政策申报 / 知识产权合规五大业务线套用相同四栏结构。</div>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:20px 0 6px">四类信源核实矩阵（S4）</h3>
+  <table>
+    <tr><th>信源类型</th><th>验证目标</th><th>具体动作</th></tr>
+    <tr><td>客户一线交流</td><td>问题真伪</td><td>问现场：这步真的卡吗？多久一次？出错代价多大？</td></tr>
+    <tr><td>落地案例</td><td>做法可行性</td><td>找同类已落地的 AI 案例</td></tr>
+    <tr><td>公开资料</td><td>职责与术语</td><td>补齐行业术语、法规版本台账</td></tr>
+    <tr><td>完整业务流程</td><td>上下游一致性</td><td>核对：这个岗位输出是不是下一个岗位的真实输入？</td></tr>
+  </table>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:20px 0 6px">减法标准（S6 收敛过滤器）</h3>
+  <ul>
+    <li><b>合并</b>：底层判断逻辑重复的环节合并，不为凑数单独立项</li>
+    <li><b>不硬包</b>：核心动作必须现场完成的，不强行包装成 AI 场景</li>
+    <li><b>说不清即出局</b>：讲不清输入/判断/交付物的，暂不进场景库</li>
+    <li><b>风险一票否决（咨询业增补）</b>：法规时效无法溯源的文本生成，降级为"检索辅助"</li>
+  </ul>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+  <h2><span class="num">4</span>问题卡与引导话术（不确定性需求采集）</h2>
+  <p class="lead">现场表达不明确，往往不是对方没说清，而是问题缺了四要素中的几个。</p>
+
+  <table>
+    <tr><th>缺的要素</th><th>现场表现</th><th>例子</th></tr>
+    <tr><td><b>上下文</b></td><td>一句话孤立成立</td><td>"我们审标签总出问题"——哪类产品？哪个环节？</td></tr>
+    <tr><td><b>术语对齐</b></td><td>专业黑话或行话</td><td>"走刀空行程太多"、"客户卡我们3C"</td></tr>
+    <tr><td><b>企业特殊性</b></td><td>环境+岗位叠加特有约束</td><td>"质检必须老板签字，但老板常在外地"</td></tr>
+    <tr><td><b>因果未核实</b></td><td>对方给结论不是事实</td><td>"AI 肯定做不了"——为什么？谁说的？</td></tr>
+  </table>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:20px 0 6px">问题卡模板</h3>
+  <pre><code>id: Q-___
+原话: "____________________"          # 逐字记,不润色
+说话人/场景: ____ / ____              # 谁说的 + 在聊什么时说的
+语气异常点: ____                      # 犹豫/叹气/笑/回避→往往指向真痛点
+标签: []                              # ❓听不懂 | ⚠️存疑 | 🕳️缺上下文
+我的理解(假设): "________"〔H〕       # 你的第一猜测,明确标注是猜测
+缺什么: ①____ ②____ ③____
+追问梯子:
+  1. "____________________"
+  2. "____________________"
+  3. "____________________"
+核实状态: H → 待核实 / 已核实 / 已证伪
+audio_id: REC-______-___ @__:__</code></pre>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:20px 0 6px">现场引导话术工具箱</h3>
+  <table>
+    <tr><th>缺的要素</th><th>引导话术</th></tr>
+    <tr><td>具体事例</td><td><b>"能给我讲一个最近的具体例子吗？上次发生是什么时候？"</b>（万能第一问）</td></tr>
+    <tr><td>频次与规模</td><td>"这种事一个月大概碰到几回？上个月有几次？"</td></tr>
+    <tr><td>因果链</td><td>"你说是哪一步出了问题？它之前和之后各发生了什么？"</td></tr>
+    <tr><td>责任与后果</td><td>"这个搞错了最后谁担责任？损失多大？"</td></tr>
+    <tr><td>现有做法</td><td>"现在你们怎么办？用什么工具/表格/系统？"</td></tr>
+    <tr><td>理想状态</td><td>"假如有个助手做了这块，你希望它交给你的是什么？"</td></tr>
+    <tr><td>反面确认</td><td>"那我理解得对不对：你的意思是____？"（复述确认）</td></tr>
+  </table>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:20px 0 6px">对"结论式表达"的拆解话术（⚠️存疑专用）</h3>
+  <ul>
+    <li><b>拆事实</b>："当时用的哪种方式？输入给它的什么文件？"（很多"试过"是产品不对，不是场景不行）</li>
+    <li><b>拆来源</b>："您自己试出来的，还是听同行说的？"（区分一手/二手信息）</li>
+    <li><b>拆条件</b>："假如____这个前提能解决，您会不会重新考虑？"</li>
+    <li><b>问代价</b>："现在这环节谁在做？他一天花多少时间？"</li>
+  </ul>
+
+  <blockquote class="quote">现场三不原则
+  <small>① 不当场承诺：只说"我记下来，回去验证后答复您" &nbsp; ② 不当场纠正：先记录后核实，不现场辩论 &nbsp; ③ 不诱导答案：用"能讲讲当时情况吗？"而不是"是不是因为____？"</small></blockquote>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2><span class="num">5</span>AI 三步分析（回办公室后）</h2>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:6px 0">第 1 步：喂原话，要三样</h3>
+  <pre><code>我现场采集到一条模糊需求，信息如下：
+[粘贴问题卡]
+
+请你做三件事，只做这三件：
+1. 给出2-3种可能的解读，并说明每种解读成立的前提；
+2. 指出区分这些解读分别需要什么证据/信息；
+3. 针对每种解读，生成2-3个下次追问的具体问题（由浅入深）。
+不要下结论，不要替我判断哪种解读是对的。</code></pre>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:18px 0 6px">第 2 步：追问核实，回填升级</h3>
+  <ul>
+    <li>解读证实 → 状态改"已核实"，〔H〕改写为确认结论，流入采集表</li>
+    <li>解读证伪 → 状态改"已证伪"（证伪也有价值：排除一个方向）</li>
+    <li>仍说不清 → 标注"持续跟踪"，不硬凑结论</li>
+  </ul>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:18px 0 6px">第 3 步：沉淀两个资产</h3>
+  <ul>
+    <li><b>术语表</b>：凡标 ❓ 的词，AI 解释 + 人工核实后写入（术语|含义|语境|来源）</li>
+    <li><b>追问案例库</b>：核实成功的问题卡脱敏存档，形成"模糊表达→追问→结论"成对案例——既是新人教材，也是迭代素材</li>
+  </ul>
+
+  <div class="note"><b>纪律：</b>AI 输出的解读一律是〔H〕，未经一线核实不得写进交付物；AI 生成的追问要先自己过一遍，诱导性的删掉改开放句式；涉及法规/文号的解读必须溯源原文。<b>AI 不负责替你猜，AI 负责帮你把"猜什么、问什么"列清楚。</b></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <h2><span class="num">6</span>本体论 × FDE：把经验沉淀为可复用资产</h2>
+  <p class="lead">核心主张：<b>本体是资产，应用是租客。</b>FDE 交付的不是一次性项目，而是一套会随业务自我进化的企业语义底座。</p>
+
+  <!-- SVG 五步引擎图 -->
+  <div class="svgwrap">
+    <svg viewBox="0 0 720 190" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr5" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+      </defs>
+      <rect x="20" y="30" width="116" height="90" rx="10" fill="#eef0ff" stroke="#4f46e5"/>
+      <text x="78" y="58" text-anchor="middle" fill="#4f46e5" font-size="12" font-weight="700">① 驻场诊断</text>
+      <text x="78" y="76" text-anchor="middle" fill="#6b6b8a" font-size="10">蹲现场·访谈·跑数据</text>
+      <text x="78" y="110" text-anchor="middle" fill="#8a8aa0" font-size="9">诊断报告+基线</text>
+      <rect x="161" y="30" width="116" height="90" rx="10" fill="#f0f1ff" stroke="#7c6cf5"/>
+      <text x="219" y="58" text-anchor="middle" fill="#4f46e5" font-size="12" font-weight="700">② 本体建模</text>
+      <text x="219" y="76" text-anchor="middle" fill="#6b6b8a" font-size="10">对象/关系/动作</text>
+      <text x="219" y="110" text-anchor="middle" fill="#8a8aa0" font-size="9">语义资产</text>
+      <rect x="302" y="30" width="116" height="90" rx="10" fill="#fff4e5" stroke="#d97706"/>
+      <text x="360" y="58" text-anchor="middle" fill="#d97706" font-size="12" font-weight="700">③ 应用组装</text>
+      <text x="360" y="76" text-anchor="middle" fill="#8a6b2e" font-size="10">看板·Agent·工作流</text>
+      <text x="360" y="110" text-anchor="middle" fill="#8a8aa0" font-size="9">可运行应用</text>
+      <rect x="443" y="30" width="116" height="90" rx="10" fill="#e6f7f4" stroke="#0f766e"/>
+      <text x="501" y="58" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="700">④ 影子运行</text>
+      <text x="501" y="76" text-anchor="middle" fill="#5a9a94" font-size="10">新旧并行·口径对齐</text>
+      <text x="501" y="110" text-anchor="middle" fill="#8a8aa0" font-size="9">双跑比对报告</text>
+      <rect x="584" y="30" width="116" height="90" rx="10" fill="#fdecec" stroke="#b91c1c"/>
+      <text x="642" y="58" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="700">⑤ 移交沉淀</text>
+      <text x="642" y="76" text-anchor="middle" fill="#b07171" font-size="10">SOP·培训·责任人</text>
+      <text x="642" y="110" text-anchor="middle" fill="#8a8aa0" font-size="9">移交单</text>
+      <line x1="136" y1="75" x2="160" y2="75" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr5)"/>
+      <line x1="277" y1="75" x2="301" y2="75" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr5)"/>
+      <line x1="418" y1="75" x2="442" y2="75" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr5)"/>
+      <line x1="559" y1="75" x2="583" y2="75" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr5)"/>
+      <!-- 反馈回路 -->
+      <path d="M642,150 Q360,178 78,150" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr5)"/>
+      <text x="360" y="175" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="600">反馈进化：badcase 回灌本体，口径修订，复利增长</text>
+    </svg>
+    <div class="cap">图3 · 五步交付执行引擎 + 反馈回路</div>
+  </div>
+
+  <table>
+    <tr><th>步骤</th><th>关键动作</th><th>产出物</th><th>典型失败模式</th></tr>
+    <tr><td>① 驻场诊断</td><td>蹲现场、结构化访谈、历史数据回跑</td><td>诊断报告+基线指标</td><td>只跑数据不下现场</td></tr>
+    <tr><td>② 本体建模</td><td>复用优先、缺失才新建、建完即登记</td><td>新增/修订本体资产</td><td>绕过本体直接建视图</td></tr>
+    <tr><td>③ 应用组装</td><td>形态选型、技能编排</td><td>可运行业务应用</td><td>用演示数据通过验收</td></tr>
+    <tr><td>④ 影子运行</td><td>新旧双跑、逐日明细比对</td><td>双跑比对报告</td><td>双跑期过短</td></tr>
+    <tr><td>⑤ 移交沉淀</td><td>编写SOP、分层培训、指定责任人</td><td>SOP+培训记录+责任人签署</td><td>培训只讲功能不讲口径来源</td></tr>
+  </table>
+
+  <div class="note"><b>四件套与五步引擎的关系：</b>前面的<b>四件套</b>（诊断书→采集表→问题卡→录音闸）正是五步引擎中 <b>① 驻场诊断</b> 的具体落地工具，把"蹲现场、访谈、跑数据"工程化、可复制。而每完成一个客户的调研，采集到的岗位/判断/痛点/特殊约束，就是 <b>② 本体建模</b> 的原料——同一个行业的岗位模板可沉淀为可复用抽象，下次进同类客户直接映射适配，边际成本递减。</div>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:18px 0 6px">FDE 小队三角色</h3>
+  <table>
+    <tr><th>角色</th><th>核心能力</th><th>能力缺位信号</th></tr>
+    <tr><td>业务翻译官</td><td>懂行业·懂流程，把老板一句话拆成流程/指标/卡点</td><td>访谈纪要里没有业务责任人原话，只有工程师转述</td></tr>
+    <tr><td>数据/本体工程师</td><td>建模·管道·治理，实体消歧、口径统一</td><td>新建对象未登记权威等级</td></tr>
+    <tr><td>应用交付工程师</td><td>组装·上线·培训，技能编排、移交培训</td><td>交付物只有工程师本人会操作</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+  <h2><span class="num">7</span>收工自检清单（每天 2 分钟）</h2>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:6px 0">采集质量五问</h3>
+  <ul class="done">
+    <li>今天的模糊表达都开问题卡了吗？还是被我"当场翻译"掉了？</li>
+    <li>每条记录有照片吗？没照片的保持〔H〕</li>
+    <li>原话都带录音编号+时间点吗？</li>
+    <li>客户名/联系方式在照片里遮盖了吗？</li>
+    <li>有没有违反"三不"（承诺/纠正/诱导）？</li>
+  </ul>
+
+  <h3 style="font-size:1.05rem;color:#4f46e5;margin:18px 0 6px">需求判断五关（真问题清单）</h3>
+  <ul class="done">
+    <li>它可衡量吗？落到具体数字/业务结果？</li>
+    <li>是用户亲历的问题，还是主管转述？转述的打个问号</li>
+    <li>这个问题我亲手验证过真实存在吗？</li>
+    <li>排除了"它其实是客户合理选择"的可能吗？没排除就回去问一句为什么</li>
+    <li>解决它价值够大，且能归因到我头上吗？</li>
+  </ul>
+
+  <div class="note"><b>警示：</b>能同时通过五关的问题，才是值得投入的真问题。<b>客户告诉你的往往不是问题本身，而只是他自己想出来的解决方案——你照着做，不一定能解决他背后的真痛点。</b>很多"看起来不对"的地方，其实是客户在业务实践中积累的 know-how，当成 bug 改掉才是真正的问题。</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <h2><span class="num">8</span>最高境界：把结构化数据带走的完整循环</h2>
+  <blockquote class="quote">FDE 采集的最高境界：客户以为在聊天，你带走的是结构化数据。</blockquote>
+  <p>这句话的落点不是"隐蔽"，而是让<b>专业采集变成无压力的自然对话</b>——用开放引导代替审问，用拍照代替记录，用原话代替翻译，让客户在放松状态下说出真正的痛点、黑话和特殊约束，而你离场时带走的是可以直接喂给 AI、可以进场景库、可以支撑 Demo 的结构化资产。</p>
+
+  <blockquote>FDE 的护城河不是懂多少 AI 功能，而是能把"谁在什么岗位上、拿什么材料、卡在哪一步、AI 接哪一段、产出交给谁"这条链讲清楚、跑出来，并交付能继续流转的成果。</blockquote>
+</section>
+
+<!-- ============ 附录 ============ -->
+<section>
+  <h2>附录 · 工具落地建议（便利性 × 成本）</h2>
+  <table>
+    <tr><th>阶段</th><th>方案</th><th>成本</th><th>适用</th></tr>
+    <tr><td>第 1 周验证期</td><td>腾讯文档/问卷星在线表单 + 拍照</td><td>≈0</td><td>验证字段设计</td></tr>
+    <tr><td>1–2 月稳定期</td><td>轻量 H5 + OSS + 导出 JSON 接口</td><td>几百~一两千</td><td>字段固化后</td></tr>
+    <tr><td>产品化期</td><td>小程序（客户扫码自填+后台看板）</td><td>数万起</td><td>卖给更多同类企业</td></tr>
+  </table>
+  <div class="note"><b>一句话原则：</b>模板还在变的时候，用零成本工具收集；模板固化了，才值得为体验付开发费。</div>
+</section>
+
+<div class="foot">
+  <b>FDE 岗位调研手册 · OPC×FDE 业务指导书 v1.0</b><br>
+  GIS/遥感副教授 × 软件架构师 · 钟广锐/mzatun<br>
+  本体是资产，应用是租客 · 客户以为在聊天，你带走的是结构化数据
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 交付作业指导书 v3.1 增补</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1A1A1A;--gray:#6E6E66;--tick:#8A8A82;
+--line:#D8D5CC;--rule:#4A4A4A;--fill:#EFEEEA;--acc:#9C5C38;--warn:#8C3A2B;--blue:#2C4A6E;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+  font-size:14.5px;line-height:1.78;}
+.wrap{max-width:1000px;margin:0 auto;padding:56px 40px 96px;}
+.dochead{border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0 16px;margin-bottom:12px;}
+.doctype{font-size:11px;letter-spacing:.3em;color:var(--acc);margin-bottom:12px;}
+h1{font-size:26px;line-height:1.35;margin:0 0 10px;font-weight:700;}
+.docsub{font-size:13.5px;color:var(--gray);margin:0 0 16px;}
+table.meta{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.meta td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;}
+table.meta td.k{background:var(--fill);width:96px;font-weight:500;color:var(--gray);white-space:nowrap;}
+h2{font-size:17.5px;margin:50px 0 10px;padding-bottom:7px;font-weight:700;
+  border-bottom:1.5px solid var(--rule);}
+h2 .no{color:var(--acc);margin-right:10px;}
+h3{font-size:14.5px;margin:26px 0 8px;font-weight:700;}
+h3 .no{color:var(--acc);margin-right:8px;font-weight:500;}
+h4{font-size:13.5px;margin:16px 0 5px;font-weight:700;color:var(--gray);}
+p{margin:9px 0;text-align:justify;}
+p.def{background:var(--fill);border-left:2px solid var(--acc);padding:9px 14px;margin:12px 0;}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:12.8px;line-height:1.62;}
+caption{text-align:left;font-size:11.5px;color:var(--gray);padding-bottom:6px;letter-spacing:.04em;}
+th{font-size:12px;font-weight:500;text-align:left;padding:7px 9px;background:var(--rule);color:#fff;border:1px solid var(--rule);}
+td{padding:7px 9px;border:1px solid var(--line);vertical-align:top;}
+tbody tr:nth-child(even){background:#F4F3EF;}
+td.c{text-align:center;white-space:nowrap;}
+td.n{white-space:nowrap;font-weight:700;}
+td.code{white-space:nowrap;color:var(--acc);font-weight:700;font-size:12px;}
+figure{margin:20px 0;padding:10px;border:1px solid var(--line);background:#fff;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:11.5px;color:var(--gray);margin-top:8px;line-height:1.7;}
+.verdict{border:1px solid var(--line);border-left:3px solid var(--acc);background:#fff;padding:12px 16px;margin:14px 0;}
+.verdict .tag{font-size:11px;letter-spacing:.14em;color:var(--acc);display:block;margin-bottom:6px;}
+.verdict p{margin:5px 0;font-size:13.5px;}
+.refute{border-left-color:var(--warn);}
+.refute .tag{color:var(--warn);}
+.accept{border-left-color:var(--blue);}
+.accept .tag{color:var(--blue);}
+ul.plain,ol.plain{padding-left:22px;margin:10px 0;}
+ul.plain li,ol.plain li{margin:6px 0;text-align:justify;}
+footer{margin-top:46px;padding-top:14px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--gray);line-height:1.9;}
+footer b{color:var(--ink);font-weight:500;}
+@media(max-width:760px){.wrap{padding:32px 16px 60px;}h1{font-size:21px}table.meta td.k{width:80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="dochead">
+  <div class="doctype">增 补 件　·　内 部 使 用</div>
+  <h1>FDE 交付作业指导书 v3.1 增补<br>外部观点对照与三处修订</h1>
+  <p class="docsub">对照对象：人月聊IT《FDE 是趋势还是泡沫：企业完成 AI 落地的最后一公理》（2026-11-25）</p>
+  <table class="meta">
+    <tr><td class="k">文件编号</td><td>FDE-WI-003-A1</td><td class="k">版本</td><td>v3.1</td></tr>
+    <tr><td class="k">编制</td><td>钟广锐</td><td class="k">日期</td><td>2026-11-25</td></tr>
+    <tr><td class="k">主文件</td><td colspan="3">FDE 交付作业指导书 v3.0（FDE-WI-003）</td></tr>
+    <tr><td class="k">效力</td><td colspan="3">与 v3.0 并行生效。条文冲突处，涉及 D-05、第 7.2 节、第 2 章者以本件为准；其余不变。</td></tr>
+  </table>
+</div>
+
+<h2><span class="no">1</span>对照对象与主张摘要</h2>
+
+<p>原文为行业观察类文章，作者长期从事企业信息化与架构咨询，此处仅摘录与本文件相关的主张，不作评价性转述。</p>
+
+<table>
+  <caption>表 1-1　原文六项主张</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:26%">主张</th><th>原文要点</th></tr></thead>
+  <tbody>
+    <tr><td class="code">V-1</td><td>FDE 是能力综合体</td><td>相当于 ERP 项目中售前方案顾问、业务顾问、实施顾问与开发的合并；端到端快速交付。</td></tr>
+    <tr><td class="code">V-2</td><td>业务人员转型更易</td><td>技术实现已非难点，业务建模清楚则 AI 编程可实现整个系统。产品经理补 AI 软件工程，技术人员补业务。</td></tr>
+    <tr><td class="code">V-3</td><td>能力应下沉为底座</td><td>技术底座与本体模型底座成熟后，FDE 的关注点是业务建模而非技术平台，即 Palantir Foundry 的路径。</td></tr>
+    <tr><td class="code">V-4</td><td>模型越强越需要现场</td><td>FDE 在业务问题域与大模型之间构建业务语义层，该层由本体建模承载；通用模型无企业私有域知识，建模须面对面迭代。</td></tr>
+    <tr><td class="code">V-5</td><td>定价不宜按人天</td><td>按人天近似外包，按效果受双方成熟度影响。甲方须转变意识：一天完成、报价十万元是否可接受，不能以人天单价评估，因 FDE 加 AI 可能放大十倍能力。</td></tr>
+    <tr><td class="code">V-6</td><td>以知识沉淀为目的</td><td>FDE 不是项目或系统交付，而是知识转移与沉淀；本体论的价值在于企业核心经验的显性化，形成可复用能力，最终走向知识中台。</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">2</span>逐条辨析</h2>
+
+<p>六项主张分为三类处置：三项与本文件一致，予以引用并补足判据；一项方向正确但依据不足，予以补强；两项在本区域市场条件下不成立，予以反驳并说明边界。</p>
+
+<h3><span class="no">2.1</span>一致项：以知识沉淀为目的（V-6）</h3>
+
+<div class="verdict accept">
+  <span class="tag">处置：接受，并前推一步</span>
+  <p>原文将交付目的界定为知识转移与沉淀，与本文件第 1.2 节、第 6 章一致。差别在于沉淀的落点：原文落于"企业知识中心"，本文件落于"具体的人 + 可替换验证"。</p>
+</div>
+
+<p>前推的理由为实证：四案例中两例在系统上线后三个月内出现维护缺位，两例均完成文档交付，未指定承接人。文档交付不构成沉淀，未指定责任人的知识中心在六个月后退化为静态资料。</p>
+
+<p>据此，V-6 的表述在本文中改为：<strong>沉淀的判据不是知识库条目数量，是在原承接人缺席条件下，第二人可独立完成一次规则调整。</strong>该判据即第 6.2 节替换验证程序。</p>
+
+<h3><span class="no">2.2</span>一致项：业务语义层为中间层（V-4）</h3>
+
+<div class="verdict accept">
+  <span class="tag">处置：接受，补一项限定</span>
+  <p>原文指出 FDE 在业务问题域与大模型之间构建语义层，并以本体建模承载，与本文件第 4 章一致。补充限定：语义层解决结构，不解决来源真伪。</p>
+</div>
+
+<p>四案例中 13 处语义级错判，无一属于结构错误，全部属于来源与数值问题：阈值与原文不一致、外部规则已过生效日、模型生成的失效页面被采信为官方来源。此类错误在语义结构完全正确的前提下依然发生。</p>
+
+<p>故第 4 章的依据形态判型与第 5.2 节六项检查，应视为对"本体建模"路径的必要补丁，而非可选项。</p>
+
+<h3><span class="no">2.3</span>一致项：企业内部培养且迭代推进（V-1、V-6 延伸）</h3>
+
+<div class="verdict accept">
+  <span class="tag">处置：接受，补选人判据</span>
+  <p>原文建议企业内部培养 FDE，路径为试点立标杆、建组织机制、形成长期能力，与第 10.3 节承接人路径一致。原文给出了路径，未给出选人判据。</p>
+</div>
+
+<p>本文件第 2.4 节以行为观测替代面试测评，判据为旁路期提出的有效未通过项数量与质量。该项判据已具备可操作性，予以保留。原文提及程序员转型需补沟通能力，与此判据方向一致：能否指出规则层面的问题，本身即沟通与理解能力的观测。</p>
+
+<h3><span class="no">2.4</span>需补强项：能力下沉为底座（V-3）</h3>
+
+<div class="verdict">
+  <span class="tag">处置：接受，用于补强 D-05 的依据缺口</span>
+  <p>原文主张技术能力应下沉为平台底座与本体底座，一线关注业务建模。该论点填补了本文件一处逻辑缺口：D-05 要求工时递减，但未说明递减速率的来源。</p>
+</div>
+
+<p>v3.0 的 D-05 只写了结论（次单工时不超过首单 60%），未写机制。若机制不明，执行时容易归因于"人熟练了"，而人员流动后该假设立即失效。按原文论点，递减的唯一可靠来源是底座变厚，而非个人变熟。</p>
+
+<p>据此修订 D-05，见 3.1 节。</p>
+
+<h3><span class="no">2.5</span>反驳项：业务建模清楚则系统必然实现（V-2）</h3>
+
+<div class="verdict refute">
+  <span class="tag">处置：反驳</span>
+  <p>原文："技术实现已经不是难点，只要你能够把业务建模清楚，那么 AI 编程一定可以完整实现整个系统。"</p>
+  <p>本文件不采纳该表述。建模解决结构正确性，不解决事实正确性。四案例实证：13 处语义级错判全部发生在建模完成之后，且全部由评测发现，人工审阅未发现其中任何一处。</p>
+</div>
+
+<table>
+  <caption>表 2-1　建模完成后仍发生的错误类型（四案例实测）</caption>
+  <thead><tr><th style="width:22%">错误类型</th><th style="width:32%">具体表现</th><th style="width:14%">数量</th><th>发现方式</th></tr></thead>
+  <tbody>
+    <tr><td class="n">数值与原文不符</td><td>规则条件写作 2%，协议原文为 3%</td><td class="c">3</td><td>历史单评测</td></tr>
+    <tr><td class="n">生效日期缺失</td><td>同一期限在前段正确、后段失效，未标注分界日</td><td class="c">2</td><td>历史单评测</td></tr>
+    <tr><td class="n">来源不可信</td><td>模型生成的失效页面被采信为官方来源</td><td class="c">2</td><td>历史单评测</td></tr>
+    <tr><td class="n">单源未降级</td><td>多个数值仅一处来源支撑，未标注证据等级</td><td class="c">3</td><td>历史单评测</td></tr>
+    <tr><td class="n">规则分支缺失</td><td>边界情形未覆盖，遇即停摆</td><td class="c">2</td><td>历史单评测</td></tr>
+    <tr><td class="n">经验值被编为规则</td><td>依据为不可观测形容词，硬编为判定条件</td><td class="c">1</td><td>历史单评测</td></tr>
+  </tbody>
+</table>
+
+<p>六类错误的共同点：建模结构完整，规则可执行，编码无缺陷。问题出在"建得对不对"，不在"建得全不全"。这正是原文本节判断的盲区，也是本文件将判型、检查单、判卷三项设为强制环节的原因。</p>
+
+<p>推论：按 V-2 的路径培养人员（业务人员补 AI 工程知识后即可承担 FDE），会系统性低估核验环节。该路径适用于规则来源单一、可当面确认的场景，不适用于公开渠道型与公开法规型。</p>
+
+<h3><span class="no">2.6</span>部分反驳项：定价不宜按人天（V-5）</h3>
+
+<div class="verdict refute">
+  <span class="tag">处置：接受原则，拒绝其量化方式</span>
+  <p>原文主张甲方不应以人天单价评估，因 FDE 加 AI 放大了能力，并以"一天完成、收费十万"为例。</p>
+  <p>本文件接受"不以时长计价"这一原则（v3.0 第 7.1 节已明确），但拒绝该量化方式：<strong>本区域客户无法就"放大十倍"达成共识</strong>，且该表述与合同条款 T-08（不承诺未经实测的投入产出比例）直接冲突。</p>
+</div>
+
+<p>更关键的是，v3.0 第 7.2 节的定价约束存在一处缺陷：仅设单一锚（同职能用工成本），导致报价逻辑被锁定在"半个岗位"，丧失上浮空间。原文的启发在于指出了单一锚的局限，但其替代方案不可用。</p>
+
+<p>据此修订为双锚制，见 3.2 节与图 B-1。</p>
+
+<h2><span class="no">3</span>三处修订</h2>
+
+<h3><span class="no">3.1</span>D-05 修订：复用来源由"熟练"改为"底座"</h3>
+
+<table>
+  <caption>表 3-1　D-05 修订前后对照</caption>
+  <thead><tr><th style="width:12%">项</th><th style="width:38%">v3.0 原文</th><th>v3.1 修订</th></tr></thead>
+  <tbody>
+    <tr><td class="n">条款</td><td>同类项目第二单工时须不高于首单的 60%，超出则暂停承接新单。</td><td>条款不变，追加三项底座清单作为递减速率的来源。</td></tr>
+    <tr><td class="n">依据</td><td>客户数量不构成复用证据，工时递减构成。</td><td>递减速率的唯一可靠来源为底座变厚。个人熟练不可作为依据，人员流动后立即失效。</td></tr>
+    <tr><td class="n">新增</td><td>—</td><td>三类底座：语义模型模板（对象与规则的通用段）、评测集模板（三类样本的出题框架）、积木库（四层归类的最小单元）。每项目结项须回填，未回填的项目不构成次单递减的前提。</td></tr>
+  </tbody>
+</table>
+
+<p>执行要求：结项时对照三类底座逐项检查，缺失项列入待补。次单启动前须确认底座已可用，否则按首单工时预估报价，不按次单报价。</p>
+
+<h3><span class="no">3.2</span>第 2 章新增：角色二分与三种介入方式</h3>
+
+<p>v3.0 仅设一类承接人，未区分其职能属性。对照原文后确认，企业侧实际需要两类不同角色，其能力结构与培养路径不同，混为一类将导致选人失准。</p>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 540">
+<rect width="960" height="540" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 A-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">客户方能力建设的两个角色与三种介入方式</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">业务侧缺需求定义者，技术侧缺交付者；两者所需底座相同，所需培养路径不同</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<rect x="32" y="100" width="420" height="116" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.4"/>
+<text x="48" y="126" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">业务侧　ITBP</text>
+<text x="48" y="148" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">职责：定义对象与规则、排优先级、协调跨部门</text>
+<text x="48" y="168" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">典型缺口：不会把业务语言转成可执行规格</text>
+<text x="48" y="190" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">适配客户：有信息管理部的 B 类</text>
+<rect x="508" y="100" width="420" height="116" fill="#FFFFFF" stroke="#9C5C38" stroke-width="1.6"/>
+<text x="524" y="126" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">技术侧　FDE</text>
+<text x="524" y="148" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">职责：进现场建模、快速交付、把规则落成系统</text>
+<text x="524" y="168" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">典型缺口：不懂业务语义、不会核验依据真伪</text>
+<text x="524" y="190" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">适配客户：无信息化编制的 A 类</text>
+<text x="32" y="254" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">共同底座（培养与交付均须具备）</text>
+<rect x="32" y="264" width="896" height="66" fill="#EFEEEA" stroke="#4A4A4A" stroke-width="1"/>
+<text x="48.0" y="288" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">业务语义模型</text>
+<text x="48.0" y="308" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">对象、关系、判定规则的结构化表达</text>
+<line x1="330.6666666666667" y1="276" x2="330.6666666666667" y2="318" stroke="#8A8A82" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="346.6666666666667" y="288" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">评测集与基线</text>
+<text x="346.6666666666667" y="308" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">客户出题的判定依据，无此不称完成</text>
+<line x1="629.3333333333334" y1="276" x2="629.3333333333334" y2="318" stroke="#8A8A82" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="645.3333333333334" y="288" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">积木库</text>
+<text x="645.3333333333334" y="308" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">可跨项目复用的最小单元，含三项元数据</text>
+<path d="M242 264 L242 220" stroke="#4A4A4A" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M242 220 l-3.2 5 h6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<path d="M718 264 L718 220" stroke="#4A4A4A" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M718 220 l-3.2 5 h6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<text x="32" y="368" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#9C5C38" font-weight="bold" text-anchor="start" letter-spacing="1.2">三种介入方式</text>
+<rect x="32" y="380" width="288" height="110" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.2"/>
+<rect x="32" y="380" width="288" height="4" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="48" y="408" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">代做</text>
+<text x="48" y="430" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">投入 1 人 1 至 6 周</text>
+<text x="48" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">产出 交付系统与判卷结果</text>
+<text x="48" y="474" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">A 类单场景，止于 L2</text>
+
+<rect x="336" y="380" width="288" height="110" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.2"/>
+<rect x="336" y="380" width="288" height="4" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="352" y="408" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">代行并带人</text>
+<text x="352" y="430" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">投入 1 人 2 至 3 月</text>
+<text x="352" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">产出 交付系统 + 承接人</text>
+<text x="352" y="474" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">B 类，L2 接 L3</text>
+
+<rect x="640" y="380" width="288" height="110" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.2"/>
+<rect x="640" y="380" width="288" height="4" fill="#9C5C38" stroke="#4A4A4A" stroke-width="1"/>
+<text x="656" y="408" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">纯培养</text>
+<text x="656" y="430" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">投入 1 至 2 人 3 月</text>
+<text x="656" y="452" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">产出 交付可用之人 + 底座</text>
+<text x="656" y="474" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9C5C38" font-weight="normal" text-anchor="start" letter-spacing="0">客户方已有项目在执行</text>
+
+<path d="M176 374 L176 330" stroke="#8A8A82" stroke-width="1" fill="none" stroke-dasharray="4 3"/><path d="M176 330 l-3.2 5 h6.4 z" stroke="#8A8A82" stroke-width="0" fill="#8A8A82"/>
+<path d="M480 374 L480 330" stroke="#8A8A82" stroke-width="1" fill="none" stroke-dasharray="4 3"/><path d="M480 330 l-3.2 5 h6.4 z" stroke="#8A8A82" stroke-width="0" fill="#8A8A82"/>
+<path d="M784 374 L784 330" stroke="#8A8A82" stroke-width="1" fill="none" stroke-dasharray="4 3"/><path d="M784 330 l-3.2 5 h6.4 z" stroke="#8A8A82" stroke-width="0" fill="#8A8A82"/>
+<text x="32" y="516" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">判断：客户缺业务侧还是技术侧，决定卖哪一种介入；两者都不缺时，只做代做。</text>
+</svg><figcaption>图 A-1　客户方能力建设的两个角色、共同底座与三种介入方式。角色缺口与服务形态一一对应。</figcaption></figure>
+
+<table>
+  <caption>表 3-3　两个角色的分工与适配</caption>
+  <thead><tr><th style="width:12%">角色</th><th style="width:24%">职责</th><th style="width:24%">典型缺口</th><th style="width:14%">适配客户</th><th>对应服务</th></tr></thead>
+  <tbody>
+    <tr><td class="n">业务侧<br>ITBP</td><td>定义对象与规则、排优先级、协调跨部门</td><td>不会把业务语言转成可执行规格</td><td>有信息管理部的 B 类</td><td>代行并带人（移交包）</td></tr>
+    <tr><td class="n">技术侧<br>FDE</td><td>进现场建模、快速交付、把规则落成系统</td><td>不懂业务语义、不会核验依据真伪</td><td>无信息化编制的 A 类</td><td>代做（首场景交付）</td></tr>
+  </tbody>
+</table>
+
+<p>三种介入方式：代做（1 人，1 至 6 周，产出系统与判卷结果）；代行并带人（1 人，2 至 3 月，产出系统与承接人）；纯培养（1 至 2 人，3 月，产出可用之人与三项底座）。</p>
+
+<p>选择规则：客户缺技术侧则做代做或代行并带人；缺业务侧则做代行并带人；两侧均不缺则仅做代做。任一种方式下，均不改变第 6 章的移交规格，区别仅在移交对象为何种角色。</p>
+
+<h3><span class="no">3.3</span>第 7.2 节修订：单锚改双锚</h3>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 960 452">
+<rect width="960" height="452" fill="#FAFAF7"/>
+<text x="32" y="26" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8A8A82" font-weight="normal" text-anchor="start" letter-spacing="1.2">图 B-1</text>
+<text x="32" y="50" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1A1A1A" font-weight="bold" text-anchor="start" letter-spacing="0">定价双锚：下限由用工成本决定，上限由避免损失决定</text>
+<text x="32" y="68" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">单一用工锚会把价格天花板锁定在半个岗位；引入价值锚后方有上浮空间</text>
+<line x1="32" y1="80" x2="928" y2="80" stroke="#4A4A4A" stroke-width="1.4"/>
+<line x1="120" y1="300" x2="880" y2="300" stroke="#4A4A4A" stroke-width="1.4"/>
+<path d="M840 300 L880 300" stroke="#4A4A4A" stroke-width="1.4" fill="none"/><path d="M880 300 l-5 -3.2 v6.4 z" stroke="#4A4A4A" stroke-width="0" fill="#4A4A4A"/>
+<text x="880" y="322" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="end" letter-spacing="0">报价</text>
+<line x1="300" y1="292" x2="300" y2="150" stroke="#8C3A2B" stroke-width="1.4"/>
+<line x1="640" y1="292" x2="640" y2="150" stroke="#2C4A6E" stroke-width="1.4"/>
+<text x="308" y="132" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8C3A2B" font-weight="bold" text-anchor="start" letter-spacing="0">下限锚</text>
+<text x="308" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">同职能用工的年度成本</text>
+<text x="648" y="132" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2C4A6E" font-weight="bold" text-anchor="start" letter-spacing="0">上限锚</text>
+<text x="648" y="150" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">不作为所致的可计量损失</text>
+<rect x="300" y="196" width="340" height="44" fill="#E8E4DA" stroke="#4A4A4A" stroke-width="1"/>
+<rect x="300" y="196" width="190" height="44" fill="#F0E2D8" stroke="#4A4A4A" stroke-width="1"/>
+<rect x="510" y="196" width="250" height="44" fill="#E4EAF2" stroke="#4A4A4A" stroke-width="1"/>
+<text x="395" y="216" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#9C5C38" font-weight="bold" text-anchor="middle" letter-spacing="0">A 类实成交段</text>
+<text x="395" y="232" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">紧贴下限锚</text>
+<text x="635" y="216" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#2C4A6E" font-weight="bold" text-anchor="middle" letter-spacing="0">B 类可上探段</text>
+<text x="635" y="232" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="9" fill="#6E6E66" font-weight="normal" text-anchor="middle" letter-spacing="0">以损失论证支撑</text>
+<text x="32" y="350" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">用法一（防守）：报价不得低于下限锚，否则等同以用工价格购买专家能力。</text>
+<text x="32" y="372" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#1A1A1A" font-weight="normal" text-anchor="start" letter-spacing="0">用法二（进取）：上限锚须具体化为可核对项，如每周人工工时、每次错判的赔付额、每月返工成本。</text>
+<text x="32" y="394" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#8C3A2B" font-weight="normal" text-anchor="start" letter-spacing="0">约束：上限锚不得使用未经实测的投入产出比例，与合同条款 T-08 一致。</text>
+<text x="32" y="416" font-family="'Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',sans-serif" font-size="10" fill="#6E6E66" font-weight="normal" text-anchor="start" letter-spacing="0">边界：越过上限锚的报价须另立项目，不并入本标准价签。</text>
+</svg><figcaption>图 B-1　定价双锚。下限锚由同职能用工成本确定，上限锚由可计量的不作为损失确定；A 类客户实成交位置紧贴下限，B 类客户可上探至区间中部。</figcaption></figure>
+
+<table>
+  <caption>表 3-2　双锚的定义与使用约束</caption>
+  <thead><tr><th style="width:14%">锚</th><th style="width:30%">定义</th><th style="width:26%">计算方法</th><th>约束</th></tr></thead>
+  <tbody>
+    <tr><td class="n">下限锚</td><td>同职能人员的年度用工成本折算至计价周期</td><td>本区域中型企业 15 至 22 万元／年，折算月值 1.2 至 1.8 万元</td><td>报价低于该值，等同于以用工价格购买专家能力，不接受</td></tr>
+    <tr><td class="n">上限锚</td><td>该环节不作为所致损失的可计量部分</td><td>每周人工工时 × 工时成本；每次错判的直接赔付额；每月返工成本</td><td>须为实测项，不得使用未经实测的投入产出比例（与 T-08 一致）</td></tr>
+  </tbody>
+</table>
+
+<p>使用规则三条：</p>
+<ol class="plain">
+  <li>A 类客户的实成交位置紧贴下限锚，上探空间有限。理由：客户决策依据为用工成本比较，不作为损失难以自行量化。</li>
+  <li>B 类客户可上探至区间中部，但上限锚须由客户方数据支撑。服务方不得代为估算，仅可提供计算表格。</li>
+  <li>越过上限锚的报价，须另立项目，按分期或价值分成处理，不并入标准价签。</li>
+</ol>
+
+<h2><span class="no">4</span>由辨析产生的服务项</h2>
+
+<h3><span class="no">4.1</span>养成服务的定义与边界</h3>
+
+<p>原文主张企业内部培养 FDE，若该主张成立，则外部服务方的角色随之改变：由系统交付方转为能力代行方与培养方。据此增设一项服务形态。</p>
+
+<table>
+  <caption>表 4-1　养成服务规格</caption>
+  <thead><tr><th style="width:18%">项</th><th>规格</th></tr></thead>
+  <tbody>
+    <tr><td class="n">对象</td><td>1 至 2 人，由客户方指定，经旁路期行为观测确认（第 2.4 节）</td></tr>
+    <tr><td class="n">周期</td><td>3 个月，嵌入真实项目，不与项目分离</td></tr>
+    <tr><td class="n">交付</td><td>可独立完成一个场景的人员；语义模型模板、评测集模板、积木库三项底座；该人员独立交付的成果</td></tr>
+    <tr><td class="n">验收</td><td>被培养者独立完成第二个场景，服务方仅作复核。不以其参与时长或课程完成度验收</td></tr>
+    <tr><td class="n">计价</td><td>不单列学费。按"代行并带人"月费计价，或作为项目附加项按合同金额的 30% 至 50% 计</td></tr>
+    <tr><td class="n">禁止</td><td>不承诺招聘到岗（P-12）；不承诺被培养者留任；不承担客户方人事决定（P-14）</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="no">4.2</span>与培训服务的三条界线</h3>
+
+<table>
+  <caption>表 4-2　养成服务与培训服务的区别</caption>
+  <thead><tr><th style="width:16%">维度</th><th style="width:36%">培训服务</th><th>养成服务</th></tr></thead>
+  <tbody>
+    <tr><td class="n">载体</td><td>课程与课时</td><td>真实项目与交付节点</td></tr>
+    <tr><td class="n">组织方式</td><td>按课表推进，学员并行听讲</td><td>按项目节点推进，被培养者承担实际交付任务</td></tr>
+    <tr><td class="n">验收</td><td>结课作品或满意度</td><td>独立交付一个场景，且通过替换验证</td></tr>
+  </tbody>
+</table>
+
+<p>界线意义：培训为成本项，客户以人均单价比较；养成为投资项，客户以产出比较。两者不可混同报价，也不可共用同一份材料，否则养成服务会被压至培训价格区间。</p>
+
+<h2><span class="no">5</span>本次辨析改变与未改变的事项</h2>
+
+<table>
+  <caption>表 5-1　变更汇总</caption>
+  <thead><tr><th style="width:16%">项</th><th style="width:14%">状态</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td class="n">D-05</td><td class="c">改</td><td>追加三类底座作为递减来源，明确个人熟练不可作为依据</td></tr>
+    <tr><td class="n">第 7.2 节</td><td class="c">改</td><td>单锚改双锚，明确上限锚须由客户方数据支撑</td></tr>
+    <tr><td class="n">第 2 章</td><td class="c">增</td><td>角色二分（ITBP 与 FDE）与三种介入方式</td></tr>
+    <tr><td class="n">第 4 章</td><td class="c">增</td><td>养成服务规格与三条界线</td></tr>
+    <tr><td class="n">D-06、第 6 章</td><td class="c">不变</td><td>移交对象为个人、替换验证为一票否决，均不变</td></tr>
+    <tr><td class="n">第 5 章三道防线</td><td class="c">不变</td><td>本次辨析未提供推翻依据，反而强化其必要性</td></tr>
+    <tr><td class="n">第 9 章禁止事项</td><td class="c">不变</td><td>P-01 至 P-16 全部保留</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="tag">结论</span>
+  <p>本次对照支持了本文件的主干判断：交付目的是能力留存，路径为业务建模，形态为端到端。同时在两处收紧：</p>
+  <p><strong>其一，建模不是终点，是可验证对象。</strong>建得清楚与建得对是两件事，后者需要判型、检查单与判卷三道环节，缺一不可承认为完成。</p>
+  <p><strong>其二，定价不宜以时长计，也不宜以能力倍数计。</strong>宜以同职能用工成本定下限、以可计量损失定上限。未经实测的放大倍数不进入报价。</p>
+</div>
+
+<footer>
+<b>引用说明</b>　对照文本：人月聊IT《FDE 是趋势还是泡沫：企业完成 AI 落地的最后一公理》，2026-11-25，约 2400 字。本文仅摘录与本文件相关的主张，不作整体评价。<br>
+<b>证据分级</b>　表 2-1 的 13 处错判为自有交付记录（一级）；双锚中的用工成本区间为区域行情估算（三级，仅供内部判断，不对外呈现为事实）；原文引述为对方观点（二级）。<br>
+<b>未采纳项</b>　"一天完成、报价十万元"的表述未采纳，理由见 2.6 节。<br>
+<b>配图</b>　图 A-1、图 B-1 为矢量图，随文件单件分发。
+</footer>
+
+</div>
+</body>
+</html>
